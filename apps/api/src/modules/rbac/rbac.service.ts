@@ -389,10 +389,33 @@ export class RbacService {
   }
 
   async listAuditLogs(limit = 100) {
-    return this.db
-      .select()
+    const rows = await this.db
+      .select({
+        id: auditLogs.id,
+        actorId: auditLogs.actorId,
+        actorName: users.displayName,
+        actorEmail: users.email,
+        eventCategory: auditLogs.eventCategory,
+        action: auditLogs.action,
+        resourceType: auditLogs.resourceType,
+        resourceId: auditLogs.resourceId,
+        correlationId: auditLogs.correlationId,
+        ipAddress: auditLogs.ipAddress,
+        beforeState: auditLogs.beforeState,
+        afterState: auditLogs.afterState,
+        severity: auditLogs.severity,
+        createdAt: auditLogs.createdAt,
+      })
       .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.actorId, users.id))
       .orderBy(desc(auditLogs.createdAt))
       .limit(Math.min(Math.max(limit, 1), 250));
+
+    return rows.map((r) => ({
+      ...r,
+      actorName: r.actorName ?? 'ระบบ (System)',
+      actorEmail: r.actorEmail ?? null,
+      createdAt: r.createdAt.toISOString(),
+    }));
   }
 }
