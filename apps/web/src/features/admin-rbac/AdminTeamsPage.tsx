@@ -398,18 +398,16 @@ export function AdminTeamsPage() {
                       setError(null);
                       setNotice(null);
                     }}
-                    className={`flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition ${
-                      isSelected
-                        ? 'border-indigo-500 bg-indigo-50/60 shadow-2xs ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
-                    }`}
+                    className={`flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition ${isSelected
+                      ? 'border-indigo-500 bg-indigo-50/60 shadow-2xs ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40'
+                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                      }`}
                   >
                     <div
-                      className={`mt-0.5 rounded-lg p-2.5 ${
-                        isSelected
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300'
-                      }`}
+                      className={`mt-0.5 rounded-lg p-2.5 ${isSelected
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        }`}
                     >
                       <Building2 className="h-5 w-5" />
                     </div>

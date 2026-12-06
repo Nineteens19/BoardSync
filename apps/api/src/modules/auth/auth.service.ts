@@ -453,4 +453,108 @@ export class AuthService {
       severity: 'INFO',
     });
   }
+
+  async recoverPasswordWithMfa(input: {
+    email: string;
+    mfaCode: string;
+    newPassword: string;
+    ipAddress: string;
+    correlationId: string;
+  }): Promise<{ usedRecoveryCode: boolean }> {
+    const strength = validatePasswordStrength(input.newPassword);
+    if (!strength.valid) {
+      throw badRequest('VALIDATION_ERROR', strength.reason);
+    }
+
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(
+        and(
+          sql`LOWER(${users.email}) = ${normalizedEmail}`,
+          eq(users.isActive, true),
+          isNull(users.deletedAt),
+        ),
+      )
+      .limit(1);
+
+    const genericMsg =
+      'ไม่สามารถกู้คืนรหัสผ่านได้ กรุณาตรวจสอบอีเมลและรหัส MFA หรือ Recovery Code ให้ถูกต้อง';
+
+    if (!user || !user.mfaEnabled || !user.mfaSecretEncrypted) {
+      throw unauthorized('UNAUTHORIZED', genericMsg);
+    }
+
+    const now = new Date();
+    if (user.lockedUntil && user.lockedUntil > now) {
+      throw new AppError(423, 'ACCOUNT_LOCKED', 'Account is temporarily locked.');
+    }
+
+    const secretBase32 = decryptSecret(user.mfaSecretEncrypted, this.env.MFA_ENCRYPTION_KEY);
+    const totp = new OTPAuth.TOTP({
+      issuer: 'BoardSync',
+      label: user.email,
+      algorithm: 'SHA1',
+      digits: 6,
+      period: 30,
+      secret: OTPAuth.Secret.fromBase32(secretBase32),
+    });
+
+    const trimmed = input.mfaCode.trim().toUpperCase();
+    let verified = false;
+    let usedRecoveryCode = false;
+    let remainingRecoveryHashes = user.mfaRecoveryHashes ?? null;
+
+    if (/^\d{6}$/.test(trimmed)) {
+      const delta = totp.validate({ token: trimmed, window: 1 });
+      verified = delta !== null;
+    } else if (Array.isArray(user.mfaRecoveryHashes)) {
+      const hashedCandidate = hashSessionToken(trimmed);
+      const idx = user.mfaRecoveryHashes.indexOf(hashedCandidate);
+      if (idx >= 0) {
+        verified = true;
+        usedRecoveryCode = true;
+        remainingRecoveryHashes = user.mfaRecoveryHashes.filter((_, i) => i !== idx);
+      }
+    }
+
+    if (!verified) {
+      await this.recordFailedAttempt(
+        user.id,
+        user.failedLoginAttempts,
+        input.ipAddress,
+        input.correlationId,
+      );
+      throw unauthorized('UNAUTHORIZED', genericMsg);
+    }
+
+    const newHash = await hashPassword(input.newPassword);
+    await this.db
+      .update(users)
+      .set({
+        passwordHash: newHash,
+        mfaRecoveryHashes: remainingRecoveryHashes,
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        updatedAt: now,
+      })
+      .where(eq(users.id, user.id));
+
+    await this.revokeAllUserSessions(user.id);
+
+    await this.auditService.record({
+      actorId: user.id,
+      eventCategory: 'SECURITY',
+      action: 'AUTH_PASSWORD_RECOVERED_VIA_MFA',
+      resourceType: 'user',
+      resourceId: user.id,
+      correlationId: input.correlationId,
+      ipAddress: input.ipAddress,
+      afterState: { usedRecoveryCode },
+      severity: 'ALERT',
+    });
+
+    return { usedRecoveryCode };
+  }
 }

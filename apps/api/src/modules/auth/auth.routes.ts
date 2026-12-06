@@ -20,6 +20,12 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(8).max(128),
 });
 
+const recoverPasswordSchema = z.object({
+  email: z.string().trim().email().max(255),
+  mfaCode: z.string().trim().min(6).max(32),
+  newPassword: z.string().min(8).max(128),
+});
+
 export async function registerAuthRoutes(
   app: FastifyInstance,
   authService: AuthService,
@@ -149,6 +155,33 @@ export async function registerAuthRoutes(
       if (body.defaultDailyHours !== undefined) prefPatch.defaultDailyHours = body.defaultDailyHours;
       await authService.updatePreferences(request.auth!.userId, prefPatch);
       return reply.status(200).send({ status: 'UPDATED' });
+    },
+  );
+
+  app.post(
+    '/api/v1/auth/recover-password',
+    {
+      config: {
+        rateLimit: {
+          max: 5,
+          timeWindow: '1 minute',
+        },
+      },
+    },
+    async (request, reply) => {
+      const body = recoverPasswordSchema.parse(request.body);
+      const result = await authService.recoverPasswordWithMfa({
+        email: body.email,
+        mfaCode: body.mfaCode,
+        newPassword: body.newPassword,
+        ipAddress: request.ip,
+        correlationId: request.id,
+      });
+      reply.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+      return reply.status(200).send({
+        status: 'PASSWORD_RECOVERED',
+        usedRecoveryCode: result.usedRecoveryCode,
+      });
     },
   );
 

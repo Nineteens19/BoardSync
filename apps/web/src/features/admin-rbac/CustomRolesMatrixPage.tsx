@@ -584,11 +584,10 @@ export function CustomRolesMatrixPage() {
                   key={r.id}
                   type="button"
                   onClick={() => startEdit(r)}
-                  className={`w-full rounded-xl border p-4 text-left transition ${
-                    isSelected
-                      ? 'border-indigo-500 bg-indigo-50/60 shadow-2xs ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
-                  }`}
+                  className={`w-full rounded-xl border p-4 text-left transition ${isSelected
+                    ? 'border-indigo-500 bg-indigo-50/60 shadow-2xs ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -604,11 +603,10 @@ export function CustomRolesMatrixPage() {
                       )}
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        r.isSystem
-                          ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                          : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                      }`}
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${r.isSystem
+                        ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                        }`}
                     >
                       {r.isSystem ? t('rbac.systemBadge') : t('rbac.customBadge')}
                     </span>
@@ -840,13 +838,12 @@ export function CustomRolesMatrixPage() {
                           return (
                             <label
                               key={perm.key}
-                              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
-                                isChecked
-                                  ? perm.highRisk
-                                    ? 'border-rose-300 bg-rose-50/50 dark:border-rose-800 dark:bg-rose-950/30'
-                                    : 'border-indigo-300 bg-indigo-50/40 dark:border-indigo-800 dark:bg-indigo-950/30'
-                                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
-                              }`}
+                              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${isChecked
+                                ? perm.highRisk
+                                  ? 'border-rose-300 bg-rose-50/50 dark:border-rose-800 dark:bg-rose-950/30'
+                                  : 'border-indigo-300 bg-indigo-50/40 dark:border-indigo-800 dark:bg-indigo-950/30'
+                                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                                }`}
                             >
                               <input
                                 data-testid="role-permission-checkbox"
