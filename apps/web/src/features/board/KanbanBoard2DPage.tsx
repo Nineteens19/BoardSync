@@ -16,13 +16,15 @@ import {
 } from '@boardsync/shared';
 import {
   AlertTriangle,
-  GripVertical,
+  ChevronDown,
+  ChevronRight,
+  Plus,
   Search,
   Settings2,
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
@@ -53,13 +55,38 @@ const PRIORITY_LABELS: Record<number, string> = {
   4: 'P4 — Low',
 };
 
-const TYPE_BADGE_CLASSES: Record<string, string> = {
-  TASK: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
-  BUG: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
-  STORY: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  FEATURE: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-  EPIC: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+const TYPE_STYLE: Record<string, { stripe: string; chip: string }> = {
+  TASK: {
+    stripe: 'bg-sky-500',
+    chip: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+  },
+  BUG: {
+    stripe: 'bg-rose-600',
+    chip: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+  },
+  STORY: {
+    stripe: 'bg-emerald-500',
+    chip: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+  },
+  FEATURE: {
+    stripe: 'bg-indigo-500',
+    chip: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+  },
+  EPIC: {
+    stripe: 'bg-violet-500',
+    chip: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+  },
 };
+
+function DropIndicatorLine() {
+  return (
+    <div className="pointer-events-none flex items-center py-0.5">
+      <div className="h-2 w-2 rounded-full bg-indigo-600" />
+      <div className="h-[3px] flex-1 rounded-full bg-indigo-600" />
+      <div className="h-2 w-2 rounded-full bg-indigo-600" />
+    </div>
+  );
+}
 
 function BoardCard({
   item,
@@ -123,52 +150,74 @@ function BoardCard({
     );
   }, [item.id, item.swimlaneId, columnId, swimlaneKey, customSwimlaneId]);
 
+  const style = TYPE_STYLE[item.type] ?? TYPE_STYLE.TASK!;
+  const initial = assigneeName.trim().charAt(0).toUpperCase();
+
   return (
-    <div
-      ref={ref}
-      data-testid="board-card"
-      data-card-id={item.id}
-      onClick={() => onSelect(item)}
-      className={`relative cursor-pointer rounded-lg border bg-white p-3 shadow-xs transition hover:border-indigo-400 dark:bg-slate-900 ${
-        dragging
-          ? 'border-indigo-500 opacity-50'
-          : 'border-slate-200 dark:border-slate-800'
-      }`}
-    >
+    <div className="relative">
       {closestEdge === 'top' && (
-        <div className="pointer-events-none absolute -top-1 left-1 right-1 h-0.5 rounded bg-indigo-500" />
-      )}
-      {closestEdge === 'bottom' && (
-        <div className="pointer-events-none absolute -bottom-1 left-1 right-1 h-0.5 rounded bg-indigo-500" />
-      )}
-
-      <div className="mb-1.5 flex items-center justify-between gap-1">
-        <div className="flex items-center gap-1.5">
-          <GripVertical className="h-3.5 w-3.5 text-slate-400" />
-          <span
-            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-              TYPE_BADGE_CLASSES[item.type] ?? 'bg-slate-100 text-slate-600'
-            }`}
-          >
-            {item.type}
-          </span>
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            P{item.priority}
-          </span>
+        <div className="absolute -top-2 left-0 right-0 z-10">
+          <DropIndicatorLine />
         </div>
-        <span className="font-mono text-[11px] font-semibold text-slate-500">
-          {item.remainingWork}h
-        </span>
+      )}
+
+      <div
+        ref={ref}
+        data-testid="board-card"
+        data-card-id={item.id}
+        onClick={() => onSelect(item)}
+        className={`group flex cursor-pointer overflow-hidden rounded-[10px] border bg-white shadow-2xs transition hover:border-indigo-300 hover:shadow-sm dark:bg-slate-900 ${
+          dragging
+            ? 'border-indigo-500 opacity-50'
+            : 'border-slate-200 dark:border-slate-800'
+        }`}
+      >
+        {/* 4px Color-Coded Left Type Accent Stripe (Figma KanbanCard) */}
+        <div className={`w-1 shrink-0 ${style.stripe}`} />
+
+        <div className="flex flex-1 flex-col gap-2 p-3">
+          {/* Top Metadata */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${style.chip}`}>
+                {item.type}
+              </span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                P{item.priority}
+              </span>
+            </div>
+            <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+              {item.remainingWork}h
+            </span>
+          </div>
+
+          {/* 2-line Title */}
+          <div className="line-clamp-2 text-[13px] leading-snug font-medium text-slate-900 dark:text-slate-100">
+            {item.title}
+          </div>
+
+          {/* Footer: Avatar + Assignee + Due Date */}
+          <div className="flex items-center justify-between pt-0.5 text-[11px] text-slate-500">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[10px] font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                {initial}
+              </span>
+              <span className="truncate">{assigneeName}</span>
+            </div>
+            {item.dueDate && (
+              <span className="ml-2 shrink-0 font-mono text-[10px] text-slate-400">
+                {item.dueDate}
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="line-clamp-2 text-xs font-medium text-slate-900 dark:text-slate-100">
-        {item.title}
-      </div>
-
-      <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-        <span className="truncate">{assigneeName}</span>
-        {item.dueDate && <span className="font-mono text-[10px]">{item.dueDate}</span>}
-      </div>
+      {closestEdge === 'bottom' && (
+        <div className="absolute -bottom-2 left-0 right-0 z-10">
+          <DropIndicatorLine />
+        </div>
+      )}
     </div>
   );
 }
@@ -180,6 +229,8 @@ function BoardCell({
   cards,
   memberNameMap,
   onSelectCard,
+  showQuickAdd,
+  onQuickAddClick,
 }: {
   columnId: string;
   swimlaneKey: string;
@@ -187,6 +238,8 @@ function BoardCell({
   cards: WorkItemViewDTO[];
   memberNameMap: Map<string, string>;
   onSelectCard: (item: WorkItemViewDTO) => void;
+  showQuickAdd: boolean;
+  onQuickAddClick: () => void;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [isOver, setIsOver] = useState(false);
@@ -216,10 +269,10 @@ function BoardCell({
       data-testid="board-cell"
       data-column-id={columnId}
       data-swimlane-key={swimlaneKey}
-      className={`min-h-[120px] space-y-2 rounded-lg border p-2 transition ${
+      className={`flex min-h-[124px] flex-col gap-2.5 rounded-[10px] border p-2.5 transition ${
         isOver
-          ? 'border-indigo-400 bg-indigo-50/50 dark:border-indigo-500 dark:bg-indigo-950/30'
-          : 'border-slate-200/80 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-950/40'
+          ? 'border-indigo-400 bg-indigo-50/60 dark:border-indigo-500 dark:bg-indigo-950/30'
+          : 'border-slate-200/80 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-900/40'
       }`}
     >
       {cards.map((card) => (
@@ -229,10 +282,23 @@ function BoardCell({
           columnId={columnId}
           swimlaneKey={swimlaneKey}
           customSwimlaneId={customSwimlaneId}
-          assigneeName={card.assigneeId ? (memberNameMap.get(card.assigneeId) ?? 'Member') : 'Unassigned'}
+          assigneeName={
+            card.assigneeId ? (memberNameMap.get(card.assigneeId) ?? 'Member') : 'Unassigned'
+          }
           onSelect={onSelectCard}
         />
       ))}
+
+      {showQuickAdd && (
+        <button
+          type="button"
+          onClick={onQuickAddClick}
+          className="mt-auto flex items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-2 text-xs font-medium text-slate-500 transition hover:border-indigo-400 hover:bg-white hover:text-indigo-600 dark:border-slate-700 dark:hover:bg-slate-900"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          เพิ่มการ์ดในคอลัมน์นี้
+        </button>
+      )}
     </div>
   );
 }
@@ -264,12 +330,22 @@ export function KanbanBoard2DPage() {
 
   const [search, setSearch] = useState('');
   const [swimlaneMode, setSwimlaneMode] = useState<SwimlaneMode>('CUSTOM');
-  const [showStories, setShowStories] = useState(false); // Q2 = A default Task/Bug only
+  const [showStories, setShowStories] = useState(false);
+  const [collapsedLanes, setCollapsedLanes] = useState<Record<string, boolean>>({});
   const [selectedItem, setSelectedItem] = useState<WorkItemViewDTO | null>(null);
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [draftColumns, setDraftColumns] = useState<BoardColumnDTO[]>([]);
   const [draftLanes, setDraftLanes] = useState<SwimlaneDTO[]>([]);
   const [newLaneName, setNewLaneName] = useState('');
+
+  // Quick Create Card modal directly on the board (solves UX friction!)
+  const [quickCreateColId, setQuickCreateColId] = useState<string | null>(null);
+  const [quickCreateLaneId, setQuickCreateLaneId] = useState<string | null>(null);
+  const [quickType, setQuickType] = useState<'TASK' | 'BUG' | 'STORY'>('TASK');
+  const [quickTitle, setQuickTitle] = useState('');
+  const [quickParentId, setQuickParentId] = useState('');
+  const [quickEstimate, setQuickEstimate] = useState('4');
+  const [quickError, setQuickError] = useState<string | null>(null);
 
   const canConfigure = projectId
     ? PolicyEvaluator.hasPermission(policy, 'board.configure', projectId)
@@ -279,7 +355,6 @@ export function KanbanBoard2DPage() {
     if (!projectId) return;
     setActiveProject(projectId);
 
-    // Initial Dual-Fetch + 4-Step Replay Queue Realtime Client (US-22)
     const client = new RealtimeSyncClient(projectId, {
       onSocketConnected: onWsConnected,
       onSocketDisconnected: onWsDisconnected,
@@ -287,7 +362,6 @@ export function KanbanBoard2DPage() {
       fetchSnapshot: () => fetchSnapshot(projectId),
     });
     client.start();
-    // Fallback initial REST snapshot immediately in case WS handshake takes time
     void fetchSnapshot(projectId);
 
     return () => {
@@ -303,14 +377,22 @@ export function KanbanBoard2DPage() {
     return map;
   }, [members]);
 
-  // All active items on board sorted by COLLATE "C" rankCode (preserving hidden items for filter-safe drops)
-  const allBoardItems = useMemo(() => {
-    return Object.values(itemMetaById)
-      .filter((item) => item.deletedAt === null && item.columnId !== null)
-      .sort((a, b) => compareRanksAscii(a.rankCode, b.rankCode));
-  }, [itemMetaById]);
+  const allItemsList = useMemo(() => Object.values(itemMetaById).filter((i) => i.deletedAt === null), [itemMetaById]);
 
-  // Visible cards after applying Q2 Story toggle, Topbar View Mode (MY_WORK), and Filter-Safe Search
+  const availableStories = useMemo(
+    () =>
+      allItemsList.filter(
+        (i) => i.type === 'STORY' || (i.type === 'BUG' && i.bugLevel === 'STORY_LEVEL'),
+      ),
+    [allItemsList],
+  );
+
+  const allBoardItems = useMemo(() => {
+    return allItemsList
+      .filter((item) => item.columnId !== null)
+      .sort((a, b) => compareRanksAscii(a.rankCode, b.rankCode));
+  }, [allItemsList]);
+
   const visibleBoardItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allBoardItems.filter((item) => {
@@ -331,7 +413,6 @@ export function KanbanBoard2DPage() {
     });
   }, [allBoardItems, showStories, viewMode, user, search]);
 
-  // Compute swimlane rows for either Custom Swimlanes or Dynamic Grouping (US-19)
   const activeLanes = useMemo<DynamicLane[]>(() => {
     if (swimlaneMode === 'CUSTOM') {
       if (swimlanes.length === 0) {
@@ -371,7 +452,6 @@ export function KanbanBoard2DPage() {
       return lanes;
     }
 
-    // PRIORITY
     return [1, 2, 3, 4].map((p) => ({
       key: `priority:${p}`,
       label: PRIORITY_LABELS[p]!,
@@ -397,7 +477,6 @@ export function KanbanBoard2DPage() {
     return `priority:${item.priority}`;
   }
 
-  // Pragmatic DnD global monitor handling all 4 cases (1 Target Cell / 2 Targets Card+Cell, Same/Cross)
   useEffect(() => {
     return monitorForElements({
       canMonitor: ({ source }) => source.data.dragType === 'board-card',
@@ -465,6 +544,45 @@ export function KanbanBoard2DPage() {
     optimisticMoveCard,
   ]);
 
+  function openQuickCreate(colId: string, laneId: string | null) {
+    setQuickCreateColId(colId);
+    setQuickCreateLaneId(laneId ?? defaultCustomSwimlaneId);
+    setQuickType(availableStories.length > 0 ? 'TASK' : 'STORY');
+    setQuickParentId(availableStories[0]?.id ?? '');
+    setQuickTitle('');
+    setQuickEstimate('4');
+    setQuickError(null);
+  }
+
+  async function handleQuickCreateSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!projectId || !quickTitle.trim()) return;
+    setQuickError(null);
+    try {
+      const res = await apiRequest<{ item: WorkItemViewDTO }>(
+        `/api/v1/projects/${projectId}/work-items`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            type: quickType,
+            parentId: quickType === 'STORY' ? null : quickParentId || null,
+            columnId: quickCreateColId,
+            swimlaneId: quickCreateLaneId,
+            assigneeId: user?.id ?? null,
+            title: quickTitle.trim(),
+            originalEstimate: quickType === 'STORY' ? 0 : Number(quickEstimate) || 0,
+            storyPoints: quickType === 'STORY' ? 3 : 0,
+          }),
+        },
+      );
+      upsertLocalItem(res.item);
+      if (quickType === 'STORY') setShowStories(true);
+      setQuickCreateColId(null);
+    } catch (err) {
+      setQuickError(err instanceof Error ? err.message : 'Failed to create card.');
+    }
+  }
+
   function openConfigModal() {
     setDraftColumns(columns.map((c) => ({ ...c })));
     setDraftLanes(swimlanes.map((l) => ({ ...l })));
@@ -509,24 +627,24 @@ export function KanbanBoard2DPage() {
   const syncMode = syncState.mode;
   const connectionBadgeClass =
     syncMode === 'LIVE'
-      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
       : syncMode === 'BUFFERING'
-        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-        : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+        ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+        : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
 
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
+      {/* Redesigned Clean Board Toolbar (Figma Screen 01) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
             <input
               data-testid="board-search-input"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('board.searchPlaceholder')}
-              className="w-56 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+              className="w-60 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs transition focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -534,7 +652,7 @@ export function KanbanBoard2DPage() {
             data-testid="board-swimlane-mode-select"
             value={swimlaneMode}
             onChange={(e) => setSwimlaneMode(e.target.value as SwimlaneMode)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <option value="CUSTOM">{t('board.laneCustom')}</option>
             <option value="ASSIGNEE">{t('board.laneAssignee')}</option>
@@ -542,12 +660,13 @@ export function KanbanBoard2DPage() {
             <option value="PRIORITY">{t('board.lanePriority')}</option>
           </select>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
             <input
               data-testid="board-toggle-stories"
               type="checkbox"
               checked={showStories}
               onChange={(e) => setShowStories(e.target.checked)}
+              className="rounded border-slate-300 text-indigo-600"
             />
             {t('board.showStories')}
           </label>
@@ -570,23 +689,56 @@ export function KanbanBoard2DPage() {
                 : t('board.statusReconnecting')}
           </span>
 
+          {columns[0] && (
+            <button
+              type="button"
+              onClick={() => openQuickCreate(columns[0]!.id, defaultCustomSwimlaneId)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              สร้างการ์ดใหม่
+            </button>
+          )}
+
           {canConfigure && (
             <button
               type="button"
               onClick={openConfigModal}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+              title={t('board.configure')}
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
-              <Settings2 className="h-3.5 w-3.5" />
-              {t('board.configure')}
+              <Settings2 className="h-4 w-4" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Toast Notification (Soft WIP Warning / 409 Conflict Rollback) */}
+      {/* Guided Empty State for brand new projects */}
+      {!loading && allBoardItems.length === 0 && columns[0] && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-5 py-4 dark:border-indigo-900 dark:bg-indigo-950/30">
+          <div>
+            <div className="text-sm font-bold text-indigo-950 dark:text-indigo-200">
+              บอร์ดนี้ยังไม่มีการ์ดงาน — เริ่มต้นง่ายๆ ใน 2 ขั้นตอน
+            </div>
+            <p className="mt-0.5 text-xs text-indigo-700 dark:text-indigo-300">
+              1. สร้าง Story แรกก่อน จากนั้น 2. แตก Task ย่อยเพื่อลากข้ามคอลัมน์บนบอร์ด 2 มิติได้ทันที
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openQuickCreate(columns[0]!.id, defaultCustomSwimlaneId)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            สร้าง Story / การ์ดแรก
+          </button>
+        </div>
+      )}
+
+      {/* Toast Notification */}
       {toast && (
         <div
-          className={`flex items-center justify-between rounded-lg border px-4 py-2.5 text-xs font-medium ${
+          className={`flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-medium ${
             toast.type === 'error'
               ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
               : toast.type === 'warning'
@@ -595,24 +747,23 @@ export function KanbanBoard2DPage() {
           }`}
         >
           <span>{toast.message}</span>
-          <button type="button" onClick={clearToast} className="ml-4 underline">
-            Dismiss
+          <button type="button" onClick={clearToast} className="ml-4 font-semibold underline">
+            ปิด
           </button>
         </div>
       )}
 
-      {/* 2D Grid: Columns × Swimlanes */}
+      {/* 2D Grid: Columns × Collapsible Swimlanes */}
       {loading && columns.length === 0 ? (
         <div className="p-8 text-center text-sm text-slate-500">{t('app.loading')}</div>
       ) : (
         <div className="overflow-x-auto pb-4">
           <div
-            className="grid min-w-[780px] gap-3"
+            className="grid min-w-[820px] gap-3.5"
             style={{
-              gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(220px, 1fr))`,
+              gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(240px, 1fr))`,
             }}
           >
-            {/* Column Headers with Soft WIP Limit Warnings */}
             {columns.map((col) => {
               const colCount = allBoardItems.filter((i) => i.columnId === col.id).length;
               const wipExceeded = col.wipLimit > 0 && colCount > col.wipLimit;
@@ -620,17 +771,17 @@ export function KanbanBoard2DPage() {
                 <div
                   key={col.id}
                   data-testid="board-column-header"
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${
+                  className={`flex items-center justify-between rounded-[10px] border px-3.5 py-2.5 ${
                     wipExceeded
                       ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
                       : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
                   }`}
                 >
                   <div>
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    <div className="text-[13px] font-bold text-slate-900 dark:text-slate-100">
                       {col.name}
                     </div>
-                    <div className="text-[10px] text-slate-400">{col.mappedState}</div>
+                    <div className="text-[10px] font-medium text-slate-400">{col.mappedState}</div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -641,10 +792,10 @@ export function KanbanBoard2DPage() {
                       <span
                         data-testid="board-wip-warning-badge"
                         title="Soft WIP Limit Exceeded"
-                        className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                        className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white"
                       >
                         <AlertTriangle className="h-3 w-3" />
-                        WIP
+                        WIP เกิน
                       </span>
                     )}
                   </div>
@@ -653,41 +804,72 @@ export function KanbanBoard2DPage() {
             })}
           </div>
 
-          {/* Swimlane Rows */}
-          <div className="mt-3 space-y-4">
-            {activeLanes.map((lane) => (
-              <div key={lane.key} className="space-y-1.5">
-                <div className="flex items-center gap-2 px-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  <span>{lane.label}</span>
-                  <span className="text-[11px] font-normal text-slate-400">
-                    ({visibleBoardItems.filter((i) => getItemLaneKey(i) === lane.key).length})
-                  </span>
+          <div className="mt-4 space-y-5">
+            {activeLanes.map((lane) => {
+              const isCollapsed = Boolean(collapsedLanes[lane.key]);
+              const laneCount = visibleBoardItems.filter((i) => getItemLaneKey(i) === lane.key).length;
+              const isExpedite = /expedite|ด่วน|urgent|hotfix/i.test(lane.label);
+
+              return (
+                <div key={lane.key} className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedLanes((prev) => ({ ...prev, [lane.key]: !prev[lane.key] }))
+                    }
+                    className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 dark:text-slate-300"
+                  >
+                    {isCollapsed ? (
+                      <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                    )}
+                    <span
+                      className={
+                        isExpedite
+                          ? 'rounded-md bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                          : ''
+                      }
+                    >
+                      {lane.label}
+                    </span>
+                    <span className="text-[11px] font-normal text-slate-400">
+                      ({laneCount} การ์ด)
+                    </span>
+                  </button>
+
+                  {!isCollapsed && (
+                    <div
+                      className="grid min-w-[820px] gap-3.5"
+                      style={{
+                        gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(240px, 1fr))`,
+                      }}
+                    >
+                      {columns.map((col, colIdx) => {
+                        const cellCards = visibleBoardItems.filter(
+                          (i) => i.columnId === col.id && getItemLaneKey(i) === lane.key,
+                        );
+                        return (
+                          <BoardCell
+                            key={`${lane.key}:${col.id}`}
+                            columnId={col.id}
+                            swimlaneKey={lane.key}
+                            customSwimlaneId={lane.customSwimlaneId}
+                            cards={cellCards}
+                            memberNameMap={memberNameMap}
+                            onSelectCard={setSelectedItem}
+                            showQuickAdd={colIdx === 0}
+                            onQuickAddClick={() =>
+                              openQuickCreate(col.id, lane.customSwimlaneId)
+                            }
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-                <div
-                  className="grid min-w-[780px] gap-3"
-                  style={{
-                    gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(220px, 1fr))`,
-                  }}
-                >
-                  {columns.map((col) => {
-                    const cellCards = visibleBoardItems.filter(
-                      (i) => i.columnId === col.id && getItemLaneKey(i) === lane.key,
-                    );
-                    return (
-                      <BoardCell
-                        key={`${lane.key}:${col.id}`}
-                        columnId={col.id}
-                        swimlaneKey={lane.key}
-                        customSwimlaneId={lane.customSwimlaneId}
-                        cards={cellCards}
-                        memberNameMap={memberNameMap}
-                        onSelectCard={setSelectedItem}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -709,10 +891,114 @@ export function KanbanBoard2DPage() {
         />
       )}
 
-      {/* Board Column & Custom Swimlane Config Modal */}
+      {/* Quick Create Card Modal (Directly from Board) */}
+      {quickCreateColId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+          <form
+            onSubmit={(e) => void handleQuickCreateSubmit(e)}
+            className="w-full max-w-md space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <h2 className="text-sm font-bold">สร้างการ์ดใหม่บนบอร์ด</h2>
+            {quickError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                {quickError}
+              </div>
+            )}
+            <div className="grid grid-cols-3 gap-2">
+              {(['TASK', 'BUG', 'STORY'] as const).map((tp) => (
+                <button
+                  key={tp}
+                  type="button"
+                  onClick={() => setQuickType(tp)}
+                  className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+                    quickType === tp
+                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                      : 'border-slate-200 text-slate-500 dark:border-slate-700'
+                  }`}
+                >
+                  {tp}
+                </button>
+              ))}
+            </div>
+
+            {quickType !== 'STORY' && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Story แม่ {quickType === 'TASK' ? '(บังคับ — กฎ Must-Link)' : '(ไม่บังคับ)'}
+                </label>
+                <select
+                  value={quickParentId}
+                  onChange={(e) => setQuickParentId(e.target.value)}
+                  required={quickType === 'TASK'}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="">
+                    {availableStories.length === 0
+                      ? '— ยังไม่มี Story (เลือกสร้าง STORY ก่อน) —'
+                      : '— เลือก Story —'}
+                  </option>
+                  {availableStories.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {t('workItem.title')}
+              </label>
+              <input
+                value={quickTitle}
+                onChange={(e) => setQuickTitle(e.target.value)}
+                required
+                autoFocus
+                placeholder="เช่น เชื่อมต่อ API ชำระเงิน..."
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+
+            {quickType !== 'STORY' && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  {t('workItem.originalEstimate')}
+                </label>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  value={quickEstimate}
+                  onChange={(e) => setQuickEstimate(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setQuickCreateColId(null)}
+                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs font-medium dark:border-slate-700"
+              >
+                {t('app.cancel')}
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                {t('app.create')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Board Config Modal */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <h2 className="mb-4 text-sm font-bold">{t('board.configure')}</h2>
             <div className="space-y-3">
               <div className="text-xs font-semibold text-slate-500">Columns & Soft WIP Limit</div>
@@ -737,7 +1023,7 @@ export function KanbanBoard2DPage() {
                       };
                       setDraftColumns(next);
                     }}
-                    className="col-span-4 rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="col-span-4 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
                   >
                     <option value="NEW">NEW</option>
                     <option value="ACTIVE">ACTIVE</option>
@@ -754,7 +1040,7 @@ export function KanbanBoard2DPage() {
                       setDraftColumns(next);
                     }}
                     placeholder="WIP"
-                    className="col-span-3 rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="col-span-3 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
               ))}
@@ -775,7 +1061,7 @@ export function KanbanBoard2DPage() {
               <input
                 value={newLaneName}
                 onChange={(e) => setNewLaneName(e.target.value)}
-                placeholder="+ Add new swimlane (e.g., Expedite / Hotfix)..."
+                placeholder="+ เพิ่ม Swimlane ใหม่ (เช่น ด่วน / Expedite)..."
                 className="w-full rounded-lg border border-dashed border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
               />
             </div>

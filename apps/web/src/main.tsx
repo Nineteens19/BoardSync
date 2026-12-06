@@ -1,8 +1,12 @@
+import '@fontsource/ibm-plex-sans-thai/400.css';
+import '@fontsource/ibm-plex-sans-thai/500.css';
+import '@fontsource/ibm-plex-sans-thai/600.css';
+import '@fontsource/ibm-plex-sans-thai/700.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { App } from './App.js';
 import './i18n/index.js';
 import './index.css';
-import { App } from './App.js';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

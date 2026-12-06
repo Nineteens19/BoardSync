@@ -62,7 +62,7 @@ interface OverlapTimelineResponse {
 
 export function MyWorkOverlapPage() {
   const { t } = useTranslation();
-  const [rangeDays, setRangeDays] = useState<7 | 14 | 30>(14); // Q1 = A default 14 days
+  const [rangeDays, setRangeDays] = useState<7 | 14 | 30>(14);
   const [myWork, setMyWork] = useState<MyWorkResponse | null>(null);
   const [timeline, setTimeline] = useState<OverlapTimelineResponse['timeline'] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -81,16 +81,20 @@ export function MyWorkOverlapPage() {
   }, [rangeDays]);
 
   const dailyCap = myWork?.defaultDailyHours ?? 8;
+  const projectCount = myWork?.groups.length ?? 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Header + Segmented Range Switch (Figma Screen 02) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold">{t('myWork.title')}</h1>
+          <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            {t('myWork.title')}
+          </h1>
           <p className="text-xs text-slate-500">{t('myWork.subtitle')}</p>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
           {([7, 14, 30] as const).map((d) => (
             <button
               key={d}
@@ -99,8 +103,8 @@ export function MyWorkOverlapPage() {
               onClick={() => setRangeDays(d)}
               className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
                 rangeDays === d
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-indigo-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               {d} {t('myWork.days')}
@@ -109,52 +113,84 @@ export function MyWorkOverlapPage() {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-[11px] font-medium text-slate-500">{t('myWork.totalRemaining')}</div>
-          <div className="mt-1 text-2xl font-bold">{myWork?.totalRemainingHours ?? 0}h</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-[11px] font-medium text-slate-500">{t('myWork.dailyCap')}</div>
-          <div className="mt-1 text-2xl font-bold">{dailyCap}h / day</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-[11px] font-medium text-slate-500">{t('myWork.overlapDays')}</div>
-          <div className="mt-1 text-2xl font-bold text-amber-600">
-            {timeline?.multiProjectOverlapDaysCount ?? 0}
+      {/* 4 Crisp KPI Cards matching Figma KpiCard */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="text-xs font-medium text-slate-500">{t('myWork.totalRemaining')}</div>
+          <div className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
+            {(myWork?.totalRemainingHours ?? 0).toFixed(1)} ชม.
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">
+            กระจายอยู่ใน {projectCount} โปรเจกต์
           </div>
         </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="text-xs font-medium text-slate-500">{t('myWork.dailyCap')}</div>
+          <div className="mt-1.5 text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            {dailyCap.toFixed(1)} ชม./วัน
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">วันทำงาน จันทร์–ศุกร์</div>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="text-xs font-medium text-slate-500">{t('myWork.overlapDays')}</div>
+          <div className="mt-1.5 text-2xl font-bold text-amber-600">
+            {timeline?.multiProjectOverlapDaysCount ?? 0} วัน
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">ในช่วง {rangeDays} วันข้างหน้า</div>
+        </div>
+
         <div
           data-testid="overlap-summary-overloaded"
-          className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+          className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
         >
-          <div className="text-[11px] font-medium text-slate-500">{t('myWork.overloadedDays')}</div>
-          <div className="mt-1 flex items-center gap-1.5 text-2xl font-bold text-rose-600">
-            {timeline?.overloadedDaysCount ?? 0}
+          <div className="text-xs font-medium text-slate-500">{t('myWork.overloadedDays')}</div>
+          <div className="mt-1.5 flex items-center gap-1.5 text-2xl font-bold text-rose-600">
+            {timeline?.overloadedDaysCount ?? 0} วัน
             {(timeline?.overloadedDaysCount ?? 0) > 0 && <AlertTriangle className="h-5 w-5" />}
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">
+            {(timeline?.overloadedDaysCount ?? 0) > 0
+              ? 'แนะนำปรับแผนหรือโอนงาน'
+              : 'ภาระงานอยู่ในเกณฑ์ปกติ'}
           </div>
         </div>
       </div>
 
-      {/* Cross-Project Overlap Timeline BarChart */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-bold">
+      {/* Hero Cross-Project Overlap Timeline BarChart */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
             <CalendarRange className="h-4 w-4 text-indigo-600" />
             {t('myWork.timelineTitle')}
+            {timeline && (
+              <span className="font-mono text-xs font-normal text-slate-400">
+                ({timeline.rangeStartDate} → {timeline.rangeEndDate})
+              </span>
+            )}
           </div>
-          {timeline && (
-            <span className="font-mono text-xs text-slate-400">
-              {timeline.rangeStartDate} → {timeline.rangeEndDate}
+
+          <div className="flex items-center gap-3.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-indigo-600" />
+              ปกติ
             </span>
-          )}
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" />
+              ชนข้ามโปรเจกต์
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-rose-600" />
+              เกิน Cap (&gt;{dailyCap}h)
+            </span>
+          </div>
         </div>
 
-        <div className="h-64 w-full">
+        <div className="h-60 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={timeline?.days ?? []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} unit="h" />
               <Tooltip />
@@ -162,9 +198,9 @@ export function MyWorkOverlapPage() {
                 y={dailyCap}
                 stroke="#e11d48"
                 strokeDasharray="4 4"
-                label={{ value: `Cap ${dailyCap}h`, fill: '#e11d48', fontSize: 11 }}
+                label={{ value: `Cap ${dailyCap}h`, fill: '#e11d48', fontSize: 11, position: 'insideTopLeft' }}
               />
-              <Bar dataKey="totalAllocatedHours" name="Allocated Hours" radius={[4, 4, 0, 0]}>
+              <Bar dataKey="totalAllocatedHours" name="Allocated Hours" radius={[6, 6, 0, 0]}>
                 {(timeline?.days ?? []).map((entry) => (
                   <Cell
                     key={entry.date}
@@ -182,7 +218,7 @@ export function MyWorkOverlapPage() {
           </ResponsiveContainer>
         </div>
 
-        {/* Overlapping / Overloaded Days Breakdown */}
+        {/* Highlighted Overloaded / Overlapping Days Breakdown */}
         <div className="mt-4 space-y-2">
           {(timeline?.days ?? [])
             .filter((d) => d.allocations.length > 0)
@@ -190,48 +226,48 @@ export function MyWorkOverlapPage() {
               <div
                 key={day.date}
                 data-testid="overlap-day-row"
-                className={`rounded-lg border p-3 text-xs ${
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-[10px] border px-3.5 py-2.5 text-xs ${
                   day.isOverloaded
-                    ? 'border-rose-300 bg-rose-50/70 dark:border-rose-900 dark:bg-rose-950/30'
+                    ? 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200'
                     : day.hasMultiProjectOverlap
-                      ? 'border-amber-300 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30'
-                      : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/40'
+                      ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
+                      : 'border-slate-200 bg-slate-50/70 text-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300'
                 }`}
               >
-                <div className="mb-1 flex items-center justify-between font-semibold">
-                  <span className="font-mono">{day.date}</span>
-                  <span>
-                    {day.totalAllocatedHours}h / {day.personalCapacityHours}h
-                    {day.isOverloaded && (
-                      <span className="ml-2 rounded bg-rose-600 px-1.5 py-0.5 text-[10px] text-white">
-                        OVERLOAD
-                      </span>
-                    )}
-                    {!day.isOverloaded && day.hasMultiProjectOverlap && (
-                      <span className="ml-2 rounded bg-amber-500 px-1.5 py-0.5 text-[10px] text-white">
-                        MULTI-PROJECT
-                      </span>
-                    )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                      day.isOverloaded
+                        ? 'bg-rose-600 text-white'
+                        : day.hasMultiProjectOverlap
+                          ? 'bg-amber-500 text-white'
+                          : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    {day.isOverloaded ? `OVERLOAD ${day.date}` : day.date}
                   </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {day.allocations.map((a, idx) => (
+                      <span
+                        key={`${day.date}-${a.taskId}-${idx}`}
+                        className="rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-medium shadow-2xs dark:bg-slate-900"
+                      >
+                        <strong>{a.projectName}:</strong> {a.title} ({a.allocatedHours}h)
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {day.allocations.map((a, idx) => (
-                    <span
-                      key={`${day.date}-${a.taskId}-${idx}`}
-                      className="rounded bg-white px-2 py-0.5 text-[11px] shadow-2xs dark:bg-slate-900"
-                    >
-                      <strong>{a.projectName}:</strong> {a.title} ({a.allocatedHours}h)
-                    </span>
-                  ))}
-                </div>
+                <span className="font-mono text-xs font-bold">
+                  รวม {day.totalAllocatedHours}h / {day.personalCapacityHours}h
+                </span>
               </div>
             ))}
         </div>
       </div>
 
-      {/* Personal My Work Grouped by Project (US-24) */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold">
+      {/* 2-Column Project Group Cards (Figma Screen 02) */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
           <Layers className="h-4 w-4 text-indigo-600" />
           {t('myWork.groupedTitle')}
         </div>
@@ -243,57 +279,68 @@ export function MyWorkOverlapPage() {
             {t('myWork.empty')}
           </div>
         ) : (
-          (myWork?.groups ?? []).map((group) => (
-            <div
-              key={group.projectId}
-              data-testid="my-work-project-group"
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-indigo-100 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                    {group.projectKey}
-                  </span>
-                  <span className="text-sm font-bold">{group.projectName}</span>
-                </div>
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="font-mono font-semibold text-slate-600 dark:text-slate-300">
-                    {group.totalRemainingHours}h
-                  </span>
-                  <Link
-                    to={`/projects/${group.projectId}/board`}
-                    className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-                  >
-                    Board
-                    <ExternalLink className="h-3 w-3" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {group.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between px-4 py-2.5 text-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold dark:bg-slate-800">
-                        {item.type}
-                      </span>
-                      <span className="font-medium">{item.title}</span>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                        {item.state}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 font-mono text-[11px] text-slate-500">
-                      {item.dueDate && <span>Due: {item.dueDate}</span>}
-                      <span>{item.remainingWork}h</span>
-                    </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {(myWork?.groups ?? []).map((group) => (
+              <div
+                key={group.projectId}
+                data-testid="my-work-project-group"
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                      {group.projectKey}
+                    </span>
+                    <span className="text-[13px] font-bold text-slate-900 dark:text-white">
+                      {group.projectName}
+                    </span>
                   </div>
-                ))}
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="font-mono font-semibold text-slate-600 dark:text-slate-300">
+                      {group.totalRemainingHours.toFixed(1)} ชม.
+                    </span>
+                    <Link
+                      to={`/projects/${group.projectId}/board`}
+                      className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
+                      เปิดบอร์ด
+                      <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {group.items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                            item.type === 'BUG'
+                              ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                              : 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
+                          }`}
+                        >
+                          {item.type}
+                        </span>
+                        <span className="truncate font-medium text-slate-800 dark:text-slate-100">
+                          {item.title}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2.5 font-mono text-[11px]">
+                        {item.dueDate && <span className="text-slate-400">{item.dueDate}</span>}
+                        <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                          {item.remainingWork}h
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
     </div>

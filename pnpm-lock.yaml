@@ -90,6 +90,9 @@ importers:
       '@boardsync/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@fontsource/ibm-plex-sans-thai':
+        specifier: 5.3.1
+        version: 5.3.1
       i18next:
         specifier: 27.2.11
         version: 27.2.11(typescript@5.8.2)
@@ -439,6 +442,9 @@ packages:
 
   '@fastify/websocket@11.3.8':
     resolution: {integrity: sha512-S4FhzLUOl0RNz0/sk93TP1DX4vhObG4y9nG3RzTH2O/iyrVhJm1uSxvYbpj8EGI1pCfFOz0BUOBR9I1aOwqy3g==}
+
+  '@fontsource/ibm-plex-sans-thai@5.3.1':
+    resolution: {integrity: sha512-mQhlrTl6FC1YYZQ/IpT2Kxk5s0qSW34wms3v+0bAz8WH5t2V/7QZadU1pgAKglJaAuejHMvpqvfOBBOkRsxZoA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2074,6 +2080,8 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
+
+  '@fontsource/ibm-plex-sans-thai@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
