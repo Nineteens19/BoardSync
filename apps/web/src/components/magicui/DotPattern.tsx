@@ -25,7 +25,7 @@ export function DotPattern({
   return (
     <svg
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 h-full w-full fill-zinc-400/35 dark:fill-zinc-500/25 ${className}`}
+      className={`pointer-events-none absolute inset-0 h-full w-full fill-cerulean-600/20 dark:fill-cerulean-400/20 ${className}`}
     >
       <defs>
         <pattern

@@ -35,9 +35,9 @@ export const WORK_ITEM_GUIDES: Record<GuideWorkItemType, WorkItemTypeGuide> = {
     exampleEn: 'E-Commerce & Online Payment Phase 1',
     estimateRuleTh: 'สรุปความคืบหน้า % อัตโนมัติ (Portfolio Rollup)',
     estimateRuleEn: 'Auto-calculated progress rollup',
-    badgeClass: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
+    badgeClass: 'bg-cerulean-700 text-white dark:bg-cerulean-600 dark:text-white',
     boxClass:
-      'border-zinc-300 bg-zinc-100/80 text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-100',
+      'border-cerulean-200 bg-cerulean-50/75 text-cerulean-950 dark:border-cerulean-900/60 dark:bg-cerulean-950/35 dark:text-cerulean-100',
   },
   FEATURE: {
     type: 'FEATURE',
@@ -55,7 +55,7 @@ export const WORK_ITEM_GUIDES: Record<GuideWorkItemType, WorkItemTypeGuide> = {
     exampleEn: 'QR PromptPay & Credit Card Checkout',
     estimateRuleTh: 'สรุปความคืบหน้า % จาก Story & Task ลูก',
     estimateRuleEn: 'Rolls up progress from child Stories & Tasks',
-    badgeClass: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
+    badgeClass: 'bg-cerulean-100 text-cerulean-800 dark:bg-cerulean-950 dark:text-cerulean-300',
     boxClass:
       'border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-200',
   },

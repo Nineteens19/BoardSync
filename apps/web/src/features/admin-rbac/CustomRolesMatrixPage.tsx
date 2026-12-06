@@ -82,7 +82,7 @@ const VISIBILITY_INFO: Record<
       'เหมาะสำหรับ Developer, QA, Scrum Master หรือ Project Manager ที่ต้องเห็นบอร์ด Kanban และภาระงานร่วมกันทั้งทีม',
     descEn:
       'Best for developers, QA, Scrum Masters, and project leads collaborating across a project board.',
-    pillClass: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
+    pillClass: 'bg-cerulean-600 text-white dark:bg-cerulean-600 dark:text-white',
   },
   ALL_TEAMS: {
     badgeTh: 'ภาพรวมข้ามทุกทีมในองค์กร',
@@ -586,8 +586,8 @@ export function CustomRolesMatrixPage() {
                   type="button"
                   onClick={() => startEdit(r)}
                   className={`w-full rounded-2xl border p-4 text-left transition ${isSelected
-                    ? 'border-zinc-900 bg-white shadow-sm ring-1 ring-zinc-900/10 dark:border-zinc-200 dark:bg-zinc-900 dark:ring-white/10'
-                    : 'border-zinc-200/90 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700'
+                    ? 'border-cerulean-600 bg-white shadow-sm ring-1 ring-cerulean-600/15 dark:border-cerulean-400 dark:bg-zinc-900 dark:ring-cerulean-400/20'
+                    : 'border-zinc-200/90 bg-white hover:border-cerulean-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-cerulean-500/40 dark:hover:bg-zinc-800/70'
                     }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -606,7 +606,7 @@ export function CustomRolesMatrixPage() {
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${r.isSystem
                         ? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
-                        : 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'bg-cerulean-600 text-white dark:bg-cerulean-600 dark:text-white'
                         }`}
                     >
                       {r.isSystem ? t('rbac.systemBadge') : t('rbac.customBadge')}
@@ -707,7 +707,7 @@ export function CustomRolesMatrixPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={isTh ? 'เช่น QA Lead, Frontend Dev, Product Owner' : 'e.g. QA Lead'}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                   />
                 </div>
 
@@ -721,7 +721,7 @@ export function CustomRolesMatrixPage() {
                     onChange={(e) =>
                       setVisibilityScope(e.target.value as Exclude<VisibilityScope, 'NONE'>)
                     }
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                   >
                     <option value="OWN_ONLY">{t('rbac.vis_OWN_ONLY')}</option>
                     <option value="TEAM_ONLY">{t('rbac.vis_TEAM_ONLY')}</option>
@@ -742,7 +742,7 @@ export function CustomRolesMatrixPage() {
                         ? 'เช่น ดูแลการทดสอบ แจ้ง Bug และติดตามงานร่วมกับทีมพัฒนา'
                         : 'e.g. Manages QA testing, bug triage, and team collaboration'
                     }
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                   />
                 </div>
 
@@ -754,7 +754,7 @@ export function CustomRolesMatrixPage() {
                     <select
                       value={scopeType}
                       onChange={(e) => setScopeType(e.target.value as 'GLOBAL' | 'PROJECT')}
-                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                     >
                       <option value="PROJECT">
                         {isTh
@@ -819,7 +819,7 @@ export function CustomRolesMatrixPage() {
                           <button
                             type="button"
                             onClick={() => toggleGroupAll(groupKeys)}
-                            className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-800 transition hover:border-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                            className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-800 transition hover:border-cerulean-600 hover:bg-cerulean-50 hover:text-cerulean-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-cerulean-400 dark:hover:bg-cerulean-950/40 dark:hover:text-cerulean-300"
                           >
                             {allChecked
                               ? isTh
@@ -842,8 +842,8 @@ export function CustomRolesMatrixPage() {
                               className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${isChecked
                                 ? perm.highRisk
                                   ? 'border-rose-300 bg-rose-50/50 dark:border-rose-800 dark:bg-rose-950/30'
-                                  : 'border-zinc-900 bg-zinc-50/80 dark:border-zinc-300 dark:bg-zinc-800/60'
-                                : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700'
+                                  : 'border-cerulean-600 bg-cerulean-50/75 dark:border-cerulean-400 dark:bg-cerulean-950/35'
+                                : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/60'
                                 }`}
                             >
                               <input
@@ -851,7 +851,7 @@ export function CustomRolesMatrixPage() {
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => togglePerm(perm.key)}
-                                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900"
+                                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 text-cerulean-600 focus:ring-cerulean-600"
                               />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-1.5">

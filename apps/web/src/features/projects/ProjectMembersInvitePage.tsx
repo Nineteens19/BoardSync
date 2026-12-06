@@ -221,7 +221,7 @@ export function ProjectMembersInvitePage() {
       <BlurFade delay={20}>
         <div className="flex items-center gap-2">
           {activeProject && (
-            <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+            <span className="rounded-lg bg-cerulean-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-cerulean-600 dark:text-white">
               {activeProject.projectKey}
             </span>
           )}
@@ -256,7 +256,7 @@ export function ProjectMembersInvitePage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-white">
-                <Building2 className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                <Building2 className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
                 {isTh ? 'เพิ่มสมาชิกยกทีมเข้าโปรเจกต์ (Add Entire Team)' : 'Add Entire Team'}
               </div>
               <span className="text-xs text-zinc-500">
@@ -276,7 +276,7 @@ export function ProjectMembersInvitePage() {
                   required
                   value={selectedTeamId}
                   onChange={(e) => setSelectedTeamId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 >
                   {teams.length === 0 ? (
                     <option value="">{isTh ? '— ยังไม่มีทีมในระบบ —' : '— No teams —'}</option>
@@ -297,7 +297,7 @@ export function ProjectMembersInvitePage() {
                 <select
                   value={teamOverrideRoleId}
                   onChange={(e) => setTeamOverrideRoleId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 >
                   <option value="">
                     {isTh
@@ -339,7 +339,7 @@ export function ProjectMembersInvitePage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-white">
-                <UsersRound className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                <UsersRound className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
                 {t('projects.inviteTitle')}
               </div>
               <span className="text-xs text-zinc-400">
@@ -363,7 +363,7 @@ export function ProjectMembersInvitePage() {
                     placeholder={t('projects.searchUser')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-9 pr-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-9 pr-3 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                   />
                 </div>
               </div>
@@ -376,7 +376,7 @@ export function ProjectMembersInvitePage() {
                   required
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 >
                   <option value="">
                     {isTh ? '— เลือกรายชื่อพนักงาน —' : '— Select User —'}
@@ -398,7 +398,7 @@ export function ProjectMembersInvitePage() {
                   required
                   value={selectedRoleId}
                   onChange={(e) => setSelectedRoleId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -413,7 +413,7 @@ export function ProjectMembersInvitePage() {
                   data-testid="invite-send-button"
                   type="submit"
                   disabled={!selectedUserId || !selectedRoleId}
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-900 bg-white px-4 text-xs font-semibold text-zinc-900 shadow-2xs transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-300 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-cerulean-600 bg-white px-4 text-xs font-semibold text-cerulean-700 shadow-2xs transition hover:bg-cerulean-50 disabled:opacity-50 dark:border-cerulean-400 dark:bg-zinc-900 dark:text-cerulean-300 dark:hover:bg-cerulean-950/40"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {t('projects.sendInvite')}

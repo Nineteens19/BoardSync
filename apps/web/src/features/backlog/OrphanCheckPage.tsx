@@ -10,10 +10,10 @@ import { WorkItemDetailDrawer } from './WorkItemDetailDrawer.js';
 
 interface OrphanIssueDTO {
   category:
-    | 'MISSING_PARENT'
-    | 'UNLINKED_STORY_OR_BUG'
-    | 'ITERATION_MISMATCH'
-    | 'ZERO_REMAINING_OPEN_TASK';
+  | 'MISSING_PARENT'
+  | 'UNLINKED_STORY_OR_BUG'
+  | 'ITERATION_MISMATCH'
+  | 'ZERO_REMAINING_OPEN_TASK';
   workItemId: string;
   title: string;
   type: string;
@@ -37,7 +37,7 @@ const CATEGORY_META: Record<
     labelEn: 'Unlinked Story/Bug',
   },
   ITERATION_MISMATCH: {
-    color: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
+    color: 'bg-cerulean-700 text-white dark:bg-cerulean-600 dark:text-white',
     labelTh: 'Sprint ไม่ตรงกับ Story แม่',
     labelEn: 'Sprint Mismatch',
   },
@@ -92,7 +92,7 @@ export function OrphanCheckPage() {
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+              <span className="rounded-lg bg-cerulean-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-cerulean-600 dark:text-white">
                 {activeProject.projectKey}
               </span>
             )}
@@ -106,7 +106,7 @@ export function OrphanCheckPage() {
           data-testid="orphan-refresh-button"
           type="button"
           onClick={() => void refresh()}
-          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
+          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           {t('hygiene.refresh')}

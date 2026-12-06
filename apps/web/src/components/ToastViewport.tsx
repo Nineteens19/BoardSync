@@ -13,9 +13,9 @@ const VARIANT_STYLES: Record<
   },
   info: {
     container:
-      'border-zinc-200/90 bg-white/92 text-zinc-950 shadow-[0_12px_32px_-12px_rgba(24,24,27,0.2)] dark:border-zinc-800 dark:bg-zinc-900/92 dark:text-white',
-    iconWrap: 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
-    bar: 'bg-zinc-900 dark:bg-zinc-100',
+      'border-zinc-200/90 bg-white/95 text-zinc-950 shadow-[0_12px_32px_-12px_rgba(0,114,206,0.2)] dark:border-zinc-800 dark:bg-zinc-900/95 dark:text-white',
+    iconWrap: 'bg-cerulean-50 text-cerulean-700 dark:bg-cerulean-500/20 dark:text-cerulean-300',
+    bar: 'bg-cerulean-600 dark:bg-cerulean-400',
   },
   warning: {
     container:

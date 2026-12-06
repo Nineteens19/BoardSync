@@ -21,8 +21,8 @@ interface TreeNode {
 }
 
 const TYPE_CHIP_STYLES: Record<string, string> = {
-  EPIC: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
-  FEATURE: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
+  EPIC: 'bg-cerulean-700 text-white dark:bg-cerulean-600 dark:text-white',
+  FEATURE: 'bg-cerulean-100 text-cerulean-800 dark:bg-cerulean-950 dark:text-cerulean-300',
   STORY: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   TASK: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
   BUG: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
@@ -288,7 +288,7 @@ export function BacklogTreePage() {
                   setInlineSplitStoryId(isInlineOpen ? null : item.id);
                   setInlineTaskTitle('');
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-800 shadow-2xs transition hover:border-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-800 shadow-2xs transition hover:border-cerulean-600 hover:bg-cerulean-50 hover:text-cerulean-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-cerulean-400 dark:hover:bg-cerulean-950/40 dark:hover:text-cerulean-300"
               >
                 <GitBranchPlus className="h-3 w-3" />
                 {t('backlog.splitTask')}
@@ -312,7 +312,7 @@ export function BacklogTreePage() {
               placeholder="+ พิมพ์ชื่อ Task ย่อยใต้ Story นี้เพื่อประเมินเวลาทันที..."
               required
               autoFocus
-              className="min-w-[240px] flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+              className="min-w-[240px] flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs focus:border-cerulean-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-cerulean-400"
             />
             <div className="flex items-center gap-1.5">
               <input
@@ -326,7 +326,7 @@ export function BacklogTreePage() {
               <span className="text-[11px] text-zinc-500">ชม.</span>
               <button
                 type="submit"
-                className="rounded-lg bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+                className="rounded-lg bg-cerulean-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-cerulean-700 dark:bg-cerulean-600 dark:hover:bg-cerulean-500"
               >
                 เพิ่ม
               </button>
@@ -350,7 +350,7 @@ export function BacklogTreePage() {
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+              <span className="rounded-lg bg-cerulean-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-cerulean-600 dark:text-white">
                 {activeProject.projectKey}
               </span>
             )}
@@ -379,9 +379,9 @@ export function BacklogTreePage() {
           <button
             type="button"
             onClick={() => setShowTypeGuide((v) => !v)}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
-            <HelpCircle className="h-4 w-4 text-zinc-700 dark:text-zinc-300" />
+            <HelpCircle className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
             {isTh ? 'คู่มือประเภทงาน' : 'Type Guide'}
           </button>
 
@@ -409,7 +409,7 @@ export function BacklogTreePage() {
         <div className="surface-card rounded-2xl p-5">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-white">
-              <Info className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+              <Info className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
               {isTh
                 ? 'วิธีเลือกใช้ประเภทงาน (EPIC → FEATURE → STORY → TASK / BUG)'
                 : 'How to use Work Item Types (4-Level Hierarchy)'}
@@ -417,7 +417,7 @@ export function BacklogTreePage() {
             <button
               type="button"
               onClick={() => setShowTypeGuide(false)}
-              className="text-xs font-semibold text-zinc-400 hover:text-zinc-700"
+              className="text-xs font-semibold text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
             >
               {isTh ? 'ซ่อนคู่มือ' : 'Hide'}
             </button>
@@ -626,7 +626,7 @@ export function BacklogTreePage() {
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 autoFocus
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
             </div>
 

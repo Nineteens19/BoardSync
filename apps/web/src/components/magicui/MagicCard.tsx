@@ -13,7 +13,7 @@ interface MagicCardProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function MagicCard({
   children,
-  gradientColor = 'rgba(24, 24, 27, 0.055)',
+  gradientColor = 'rgba(0, 114, 206, 0.08)',
   gradientSize = 240,
   className = '',
   onPointerMove,
@@ -47,7 +47,7 @@ export function MagicCard({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`group relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04),0_8px_24px_-18px_rgba(24,24,27,0.12)] transition-all duration-200 hover:border-zinc-300/90 hover:shadow-[0_2px_6px_rgba(24,24,27,0.05),0_12px_28px_-16px_rgba(24,24,27,0.16)] dark:border-zinc-800/90 dark:bg-zinc-900/95 dark:hover:border-zinc-700/90 ${className}`}
+      className={`group relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_-18px_rgba(0,114,206,0.14)] transition-all duration-200 hover:border-cerulean-200 hover:shadow-[0_2px_8px_rgba(0,114,206,0.08),0_12px_28px_-16px_rgba(0,114,206,0.18)] dark:border-zinc-800/90 dark:bg-zinc-900/95 dark:hover:border-cerulean-500/40 ${className}`}
       {...rest}
     >
       <div

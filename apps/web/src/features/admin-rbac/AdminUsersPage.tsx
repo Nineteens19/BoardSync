@@ -187,7 +187,7 @@ export function AdminUsersPage() {
               placeholder={isTh ? 'เช่น สมชาย ใจดี' : 'e.g. Jane Doe'}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
             />
           </div>
 
@@ -201,7 +201,7 @@ export function AdminUsersPage() {
               placeholder="name@company.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
             />
           </div>
 
@@ -218,13 +218,13 @@ export function AdminUsersPage() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-9 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-9 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
               <button
                 type="button"
                 onClick={() => setShowCreatePw((v) => !v)}
                 aria-label={showCreatePw ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
               >
                 {showCreatePw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -293,7 +293,7 @@ export function AdminUsersPage() {
                         data-testid="admin-user-reset-password-button"
                         type="button"
                         onClick={() => openResetModal(u)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-cerulean-600 hover:bg-cerulean-50 hover:text-cerulean-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-cerulean-400 dark:hover:bg-cerulean-950/40 dark:hover:text-cerulean-300"
                       >
                         <KeyRound className="h-3.5 w-3.5" />
                         {isTh ? 'เปลี่ยนรหัสผ่าน' : 'Reset Password'}
@@ -336,7 +336,7 @@ export function AdminUsersPage() {
           >
             <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cerulean-600 text-white dark:bg-cerulean-600 dark:text-white">
                   <KeyRound className="h-4 w-4" />
                 </div>
                 <div>
@@ -373,7 +373,7 @@ export function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={() => setResetPassword(generateStrongPassword())}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-900 hover:underline dark:text-zinc-100"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-cerulean-600 hover:underline dark:text-cerulean-400"
                   >
                     <RefreshCw className="h-3 w-3" />
                     {isTh ? 'สุ่มรหัสผ่าน' : 'Generate'}
@@ -390,12 +390,12 @@ export function AdminUsersPage() {
                       onChange={(e) => setResetPassword(e.target.value)}
                       placeholder={isTh ? 'กรอกรหัสผ่านใหม่หรือกดสุ่ม...' : 'Enter new password...'}
                       autoFocus
-                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-9 font-mono text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-9 font-mono text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                     />
                     <button
                       type="button"
                       onClick={() => setShowResetPw((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                     >
                       {showResetPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -424,7 +424,7 @@ export function AdminUsersPage() {
                 type="button"
                 disabled={resetting}
                 onClick={() => setResetTarget(null)}
-                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               >
                 {t('app.cancel')}
               </button>

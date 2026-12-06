@@ -109,8 +109,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       location.pathname === path || (path !== '/projects' && location.pathname.startsWith(path));
     return `group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-all duration-150 ${
       isActive
-        ? 'bg-white font-semibold text-zinc-950 shadow-[0_1px_2px_rgba(24,24,27,0.06)] ring-1 ring-zinc-200/90 dark:bg-zinc-800/90 dark:text-white dark:ring-zinc-700/80'
-        : 'font-medium text-zinc-600 hover:bg-zinc-200/55 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/55 dark:hover:text-zinc-100'
+        ? 'bg-cerulean-50 font-semibold text-cerulean-700 shadow-[0_1px_2px_rgba(0,114,206,0.08)] ring-1 ring-cerulean-600/20 dark:bg-cerulean-500/15 dark:text-cerulean-300 dark:ring-cerulean-400/30'
+        : 'font-medium text-zinc-600 hover:bg-zinc-100/90 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100'
     }`;
   };
 
@@ -129,8 +129,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       )}
 
-      {/* Architectural Pinned Sidebar (264px) */}
-      <aside className="flex h-screen w-66 shrink-0 flex-col border-r border-zinc-200/80 bg-zinc-50/90 dark:border-zinc-800/80 dark:bg-zinc-950/95">
+      {/* Architectural Pinned Sidebar (264px) — clean white in Light mode, deep cosmic obsidian-violet in Dark */}
+      <aside className="flex h-screen w-66 shrink-0 flex-col border-r border-zinc-200/85 bg-white/95 dark:border-zinc-800/90 dark:bg-zinc-950/95">
         {/* Brand Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -159,12 +159,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setShowProjectMenu((v) => !v)}
-            className="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-white px-2.5 py-2 text-left shadow-[0_1px_2px_rgba(24,24,27,0.03)] transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+            className="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-2.5 py-2 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-cerulean-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-cerulean-500/40 dark:hover:bg-zinc-800"
           >
             <div className="flex min-w-0 items-center gap-2">
               {activeProject ? (
                 <>
-                  <span className="shrink-0 rounded-md bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-white dark:bg-zinc-100 dark:text-zinc-950">
+                  <span className="shrink-0 rounded-md bg-cerulean-600 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-white dark:bg-cerulean-600 dark:text-white">
                     {activeProject.projectKey}
                   </span>
                   <span className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
@@ -205,7 +205,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         navigate(`/projects/${p.id}/board`);
                       }}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${activeProject?.id === p.id
-                        ? 'bg-zinc-900 font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        ? 'bg-cerulean-600 font-semibold text-white dark:bg-cerulean-600 dark:text-white'
                         : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800'
                         }`}
                     >
@@ -213,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <span
                         className={`ml-2 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                           activeProject?.id === p.id
-                            ? 'bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-950'
+                            ? 'bg-white/20 text-white'
                             : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
                         }`}
                       >
@@ -364,7 +364,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="border-t border-zinc-200/70 p-3.5 dark:border-zinc-800/70">
           <div className="rounded-xl border border-zinc-200/80 bg-white p-2.5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cerulean-600 text-xs font-bold text-white shadow-2xs dark:bg-cerulean-600 dark:text-white">
                 {userInitial}
               </div>
               <div className="min-w-0 flex-1">
@@ -390,7 +390,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Column */}
       <div className="bg-architectural-dots flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         {/* Frosted Translucent 64px Topbar */}
-        <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/75 px-5 backdrop-blur-md lg:px-6 dark:border-zinc-800/80 dark:bg-zinc-950/75">
+        <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/85 px-5 backdrop-blur-md lg:px-6 dark:border-zinc-800/85 dark:bg-zinc-950/80">
           <div className="flex min-w-0 flex-1 items-center gap-2 text-base">
             {isProjectRoute && activeProject && (
               <>
@@ -417,7 +417,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => setViewMode(opt.value)}
                   className={`whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition ${viewMode === opt.value
-                    ? 'bg-zinc-900 text-white shadow-2xs dark:bg-zinc-100 dark:text-zinc-950'
+                    ? 'bg-cerulean-600 text-white shadow-2xs dark:bg-cerulean-600 dark:text-white'
                     : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                     }`}
                 >
@@ -432,9 +432,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setShowHelpGuide(true)}
               title={i18n.language === 'th' ? 'คู่มือประเภทงานและวิธีใช้งาน' : 'Usage Guide'}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:border-cerulean-300 hover:bg-cerulean-50/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-cerulean-500/40 dark:hover:bg-zinc-800"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-zinc-700 dark:text-zinc-300" />
+              <HelpCircle className="h-3.5 w-3.5 text-cerulean-600 dark:text-cerulean-400" />
               <span className="hidden sm:inline">
                 {i18n.language === 'th' ? 'คู่มือ' : 'Guide'}
               </span>
@@ -506,7 +506,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                   ),
                                 )
                             }
-                            className="rounded-lg bg-zinc-900 px-2.5 py-1 font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+                            className="rounded-lg bg-cerulean-600 px-2.5 py-1 font-semibold text-white hover:bg-cerulean-700 dark:bg-cerulean-600 dark:hover:bg-cerulean-500"
                           >
                             {t('projects.accept')}
                           </button>
@@ -518,7 +518,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 toast.info('ปฏิเสธคำเชิญเรียบร้อยแล้ว', inv.projectName),
                               )
                             }
-                            className="rounded-lg border border-zinc-300 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300"
+                            className="rounded-lg border border-zinc-300 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                           >
                             {t('projects.decline')}
                           </button>
@@ -548,7 +548,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cerulean-600 text-white dark:bg-cerulean-600 dark:text-white">
                   <HelpCircle className="h-5 w-5" />
                 </div>
                 <div>
@@ -672,7 +672,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setShowHelpGuide(false)}
-                className="h-10 rounded-xl bg-zinc-900 px-5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+                className="h-10 rounded-xl bg-cerulean-600 px-5 text-xs font-semibold text-white hover:bg-cerulean-700 dark:bg-cerulean-600 dark:hover:bg-cerulean-500"
               >
                 {i18n.language === 'th' ? 'เข้าใจแล้ว ปิดหน้าต่าง' : 'Got it'}
               </button>

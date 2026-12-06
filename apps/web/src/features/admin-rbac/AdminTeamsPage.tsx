@@ -335,7 +335,7 @@ export function AdminTeamsPage() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 autoFocus
-                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
             </div>
 
@@ -350,7 +350,7 @@ export function AdminTeamsPage() {
                 }
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
-                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
             </div>
 
@@ -400,13 +400,13 @@ export function AdminTeamsPage() {
                       setNotice(null);
                     }}
                     className={`flex w-full items-start gap-3.5 rounded-2xl border p-4 text-left transition ${isSelected
-                      ? 'border-zinc-900 bg-white shadow-sm ring-1 ring-zinc-900/10 dark:border-zinc-200 dark:bg-zinc-900 dark:ring-white/10'
-                      : 'border-zinc-200/90 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700'
+                      ? 'border-cerulean-600 bg-white shadow-sm ring-1 ring-cerulean-600/15 dark:border-cerulean-400 dark:bg-zinc-900 dark:ring-cerulean-400/20'
+                      : 'border-zinc-200/90 bg-white hover:border-cerulean-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-cerulean-500/40 dark:hover:bg-zinc-800/70'
                       }`}
                   >
                     <div
                       className={`mt-0.5 rounded-xl p-2.5 ${isSelected
-                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        ? 'bg-cerulean-600 text-white dark:bg-cerulean-600 dark:text-white'
                         : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                         }`}
                     >
@@ -448,7 +448,7 @@ export function AdminTeamsPage() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
                   <div className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
-                    <Pencil className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                    <Pencil className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
                     {isTh ? 'แก้ไขข้อมูลทีม' : 'Edit Team Details'}
                   </div>
                   <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
@@ -468,7 +468,7 @@ export function AdminTeamsPage() {
                       minLength={2}
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                     />
                   </div>
 
@@ -483,7 +483,7 @@ export function AdminTeamsPage() {
                       placeholder={
                         isTh ? 'อธิบายหน้าที่หรือกลุ่มงานของทีมนี้...' : 'Describe this team...'
                       }
-                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                     />
                   </div>
                 </div>
@@ -506,7 +506,7 @@ export function AdminTeamsPage() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
+                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                       >
                         {t('app.cancel')}
                       </button>

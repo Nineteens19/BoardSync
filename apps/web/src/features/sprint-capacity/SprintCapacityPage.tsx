@@ -102,8 +102,8 @@ function DraggableSprintTask({
       data-testid="sprint-task-draggable"
       className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs transition ${
         dragging
-          ? 'border-zinc-900 bg-zinc-100 shadow-sm dark:border-zinc-100 dark:bg-zinc-800'
-          : 'border-zinc-200 bg-white hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600'
+          ? 'border-cerulean-600 bg-cerulean-50/80 shadow-sm dark:border-cerulean-400 dark:bg-cerulean-950/35'
+          : 'border-zinc-200 bg-white hover:border-cerulean-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-cerulean-500/40'
       }`}
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -172,7 +172,7 @@ function MemberCapacityBarDropTarget({
       data-testid="capacity-member-bar"
       className={`rounded-2xl border p-4 transition ${
         isOver
-          ? 'border-2 border-dashed border-zinc-900 bg-zinc-100 dark:border-zinc-200 dark:bg-zinc-800'
+          ? 'border-2 border-dashed border-cerulean-600 bg-cerulean-50/75 dark:border-cerulean-400 dark:bg-cerulean-950/35'
           : metric.isOverCapacity
             ? 'border-rose-300 bg-white dark:border-rose-900 dark:bg-zinc-900'
             : 'border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-900'
@@ -220,14 +220,14 @@ function MemberCapacityBarDropTarget({
               ? 'bg-rose-600'
               : metric.utilizationPercent >= 85
                 ? 'bg-amber-500'
-                : 'bg-zinc-900 dark:bg-zinc-100'
+                : 'bg-cerulean-600 dark:bg-cerulean-500'
           }`}
           style={{ width: `${widthPct}%` }}
         />
       </div>
 
       {isOver && (
-        <div className="mt-2 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="mt-2 text-[11px] font-semibold text-cerulean-700 dark:text-cerulean-300">
           ปล่อยการ์ดที่นี่เพื่อโอนงานให้ {displayName} ทันที
         </div>
       )}
@@ -631,7 +631,7 @@ export function SprintCapacityPage() {
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+              <span className="rounded-lg bg-cerulean-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-cerulean-600 dark:text-white">
                 {activeProject.projectKey}
               </span>
             )}
@@ -647,7 +647,7 @@ export function SprintCapacityPage() {
             <button
               type="button"
               onClick={openCapacityEditor}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               ตั้งค่า Capacity ({projectMembers.length})
@@ -659,7 +659,7 @@ export function SprintCapacityPage() {
             type="button"
             disabled={sprints.length < 2}
             onClick={() => void handleCopyCapacity()}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             <Copy className="h-3.5 w-3.5" />
             {t('sprints.copyCapacity')}
@@ -682,7 +682,7 @@ export function SprintCapacityPage() {
         <BlurFade delay={60}>
         <div className="surface-card relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3">
           {capacity?.iteration.status === 'ACTIVE' && (
-            <BorderBeam size={140} duration={12} colorFrom="#10b981" colorTo="#52525b" radius={16} />
+            <BorderBeam size={140} duration={12} colorFrom="#38bdf8" colorTo="#0072ce" radius={16} />
           )}
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <span className="text-xs font-semibold text-zinc-500">Sprint ที่กำลังวางแผน:</span>
@@ -708,7 +708,7 @@ export function SprintCapacityPage() {
                 data-testid="sprint-edit-button"
                 type="button"
                 onClick={openEditSprintModal}
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-2xs transition hover:border-cerulean-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 แก้ไขวัน / ชื่อ Sprint
@@ -776,7 +776,7 @@ export function SprintCapacityPage() {
                       e.target.value = '';
                     }
                   }}
-                  className="h-9 w-full max-w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-semibold text-zinc-800 focus:border-zinc-900 focus:bg-white focus:outline-none sm:w-64 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                  className="h-9 w-full max-w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-semibold text-zinc-800 focus:border-cerulean-600 focus:bg-white focus:outline-none sm:w-64 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 >
                   <option value="">+ เลือก Story ที่จะดึงเข้า Sprint...</option>
                   {backlogStories.map((st) => (
@@ -820,7 +820,7 @@ export function SprintCapacityPage() {
                           data-testid="story-move-sprint-select"
                           value={selectedSprintId}
                           onChange={(e) => void handleAtomicMoveStory(story.id, e.target.value)}
-                          className="h-8 max-w-[160px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-medium focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                          className="h-8 max-w-[160px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-medium focus:border-cerulean-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-cerulean-400"
                         >
                           <option value="">ย้ายกลับ Backlog</option>
                           {sprints.map((s) => (
@@ -950,7 +950,7 @@ export function SprintCapacityPage() {
               placeholder="Sprint 1 — Core Setup"
               required
               autoFocus
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -1002,7 +1002,7 @@ export function SprintCapacityPage() {
           >
             <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cerulean-600 text-white dark:bg-cerulean-600 dark:text-white">
                   <Calendar className="h-4 w-4" />
                 </div>
                 <div>
@@ -1034,7 +1034,7 @@ export function SprintCapacityPage() {
                     value={editSprintName}
                     onChange={(e) => setEditSprintName(e.target.value)}
                     required
-                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                   />
                 </div>
                 <div className="sm:col-span-5">
@@ -1047,7 +1047,7 @@ export function SprintCapacityPage() {
                     onChange={(e) =>
                       setEditSprintStatus(e.target.value as 'PLANNED' | 'ACTIVE' | 'COMPLETED')
                     }
-                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                   >
                     <option value="PLANNED">PLANNED — วางแผนไว้</option>
                     <option value="ACTIVE">ACTIVE — กำลังดำเนินการ</option>
@@ -1112,7 +1112,7 @@ export function SprintCapacityPage() {
                       key={btn.delta}
                       type="button"
                       onClick={() => shiftEditEndDate(btn.delta)}
-                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 transition hover:border-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 transition hover:border-cerulean-600 hover:bg-cerulean-50 hover:text-cerulean-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-cerulean-400 dark:hover:bg-cerulean-950/40 dark:hover:text-cerulean-300"
                     >
                       {btn.label}
                     </button>
@@ -1162,7 +1162,7 @@ export function SprintCapacityPage() {
                   type="button"
                   disabled={savingSprintEdit}
                   onClick={() => setShowEditSprint(false)}
-                  className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                  className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                   {t('app.cancel')}
                 </button>

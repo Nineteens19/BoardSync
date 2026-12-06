@@ -152,7 +152,7 @@ export function AnalyticsDashboardPage() {
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+              <span className="rounded-lg bg-cerulean-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-cerulean-600 dark:text-white">
                 {activeProject.projectKey}
               </span>
             )}
@@ -163,7 +163,7 @@ export function AnalyticsDashboardPage() {
           <p className="mt-0.5 text-xs text-zinc-500">{t('analytics.subtitle')}</p>
         </div>
 
-        <div className="relative flex items-center rounded-xl border border-zinc-200/90 bg-white shadow-2xs transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-900 dark:focus-within:border-zinc-400 dark:focus-within:ring-white/10">
+        <div className="relative flex items-center rounded-xl border border-zinc-200/90 bg-white shadow-2xs transition focus-within:border-cerulean-600 focus-within:ring-2 focus-within:ring-cerulean-600/15 dark:border-zinc-800 dark:bg-zinc-900 dark:focus-within:border-cerulean-400 dark:focus-within:ring-cerulean-400/20">
           <Calendar className="pointer-events-none ml-3 h-3.5 w-3.5 shrink-0 text-zinc-500" />
           <select
             data-testid="analytics-sprint-select"
@@ -190,9 +190,9 @@ export function AnalyticsDashboardPage() {
 
       {/* Executive KPI Bento Strip */}
       <BlurFade delay={60} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <MagicCard className="p-4" gradientColor="rgba(24, 24, 27, 0.06)">
+        <MagicCard className="p-4" gradientColor="rgba(0, 114, 206, 0.09)">
           <div className="text-xs font-medium text-zinc-500">งานคงเหลือใน Sprint</div>
-          <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-cerulean-700 dark:text-cerulean-300">
             <NumberTicker value={currentRemainingHrs} decimalPlaces={1} suffix=" ชม." />
           </div>
           <div className="mt-1 text-[11px] text-zinc-400">Actual Remaining Work</div>
@@ -206,7 +206,7 @@ export function AnalyticsDashboardPage() {
           <div className="mt-1 text-[11px] text-zinc-400">Completed Burnup</div>
         </MagicCard>
 
-        <MagicCard className="p-4" gradientColor="rgba(24, 24, 27, 0.08)">
+        <MagicCard className="p-4" gradientColor="rgba(0, 114, 206, 0.09)">
           <div className="text-xs font-medium text-zinc-500">Velocity เฉลี่ยต่อ Sprint</div>
           <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
             <NumberTicker value={avgVelocityPts} decimalPlaces={1} suffix=" pts" />
@@ -230,7 +230,7 @@ export function AnalyticsDashboardPage() {
           className="surface-card rounded-2xl p-5"
         >
           <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
-            <TrendingDown className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+            <TrendingDown className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
             {t('analytics.burndownTitle')}
           </div>
           <div className="h-72 w-full">
@@ -241,7 +241,7 @@ export function AnalyticsDashboardPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={burndown} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.28)" />
                   <XAxis dataKey="date" tick={{ fontSize: 11 }} tickMargin={6} />
                   <YAxis tick={{ fontSize: 11 }} unit="h" width={46} />
                   <Tooltip />
@@ -250,7 +250,7 @@ export function AnalyticsDashboardPage() {
                     type="monotone"
                     dataKey="idealRemaining"
                     name="Ideal Remaining"
-                    stroke="#a1a1aa"
+                    stroke="#94a3b8"
                     strokeDasharray="5 5"
                     dot={false}
                   />
@@ -258,8 +258,8 @@ export function AnalyticsDashboardPage() {
                     type="monotone"
                     dataKey="actualRemaining"
                     name="Actual Remaining"
-                    stroke="#18181b"
-                    strokeWidth={2.25}
+                    stroke="#0072ce"
+                    strokeWidth={2.5}
                     connectNulls
                   />
                   <Line
@@ -282,7 +282,7 @@ export function AnalyticsDashboardPage() {
           className="surface-card rounded-2xl p-5"
         >
           <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
-            <BarChart3 className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+            <BarChart3 className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
             {t('analytics.velocityTitle')}
           </div>
           <div className="h-72 w-full">
@@ -293,13 +293,13 @@ export function AnalyticsDashboardPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={velocity} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.28)" />
                   <XAxis dataKey="iterationName" tick={{ fontSize: 11 }} tickMargin={6} />
                   <YAxis tick={{ fontSize: 11 }} width={36} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-                  <Bar dataKey="committedPoints" name="Committed Pts" fill="#a1a1aa" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="completedPoints" name="Completed Pts" fill="#18181b" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="committedPoints" name="Committed Pts" fill="#cbd5e1" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="completedPoints" name="Completed Pts" fill="#0072ce" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -310,54 +310,54 @@ export function AnalyticsDashboardPage() {
       {/* Portfolio Rollup Table (Executive / Admin) */}
       {canViewPortfolio && (
         <BlurFade delay={160}>
-        <div
-          data-testid="analytics-portfolio-table"
-          className="surface-card overflow-hidden rounded-2xl"
-        >
-          <div className="border-b border-zinc-200 px-5 py-3 text-sm font-bold dark:border-zinc-800">
-            {t('analytics.portfolioTitle')}
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="bg-zinc-50 text-[11px] uppercase text-zinc-500 dark:bg-zinc-800/60">
-                <tr>
-                  <th className="px-4 py-2.5">Project</th>
-                  <th className="px-4 py-2.5">Type</th>
-                  <th className="px-4 py-2.5">Title</th>
-                  <th className="px-4 py-2.5">Leaf Tasks</th>
-                  <th className="px-4 py-2.5">Hours (Done / Rem)</th>
-                  <th className="px-4 py-2.5">Progress</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                {portfolio.map((node) => (
-                  <tr key={node.id}>
-                    <td className="px-4 py-2.5 font-mono text-[11px]">{node.projectKey}</td>
-                    <td className="px-4 py-2.5 font-bold">{node.type}</td>
-                    <td className="px-4 py-2.5 font-medium">{node.title}</td>
-                    <td className="px-4 py-2.5 font-mono">
-                      {node.completedLeafTasks} / {node.totalLeafTasks}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono">
-                      {node.totalCompletedHours}h / {node.totalRemainingHours}h
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-24 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-                          <div
-                            className="h-full bg-emerald-500"
-                            style={{ width: `${node.progressPercent}%` }}
-                          />
-                        </div>
-                        <span className="font-mono text-[11px]">{node.progressPercent}%</span>
-                      </div>
-                    </td>
+          <div
+            data-testid="analytics-portfolio-table"
+            className="surface-card overflow-hidden rounded-2xl"
+          >
+            <div className="border-b border-zinc-200 px-5 py-3 text-sm font-bold dark:border-zinc-800">
+              {t('analytics.portfolioTitle')}
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-xs">
+                <thead className="bg-zinc-50 text-[11px] uppercase text-zinc-500 dark:bg-zinc-800/60">
+                  <tr>
+                    <th className="px-4 py-2.5">Project</th>
+                    <th className="px-4 py-2.5">Type</th>
+                    <th className="px-4 py-2.5">Title</th>
+                    <th className="px-4 py-2.5">Leaf Tasks</th>
+                    <th className="px-4 py-2.5">Hours (Done / Rem)</th>
+                    <th className="px-4 py-2.5">Progress</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {portfolio.map((node) => (
+                    <tr key={node.id}>
+                      <td className="px-4 py-2.5 font-mono text-[11px]">{node.projectKey}</td>
+                      <td className="px-4 py-2.5 font-bold">{node.type}</td>
+                      <td className="px-4 py-2.5 font-medium">{node.title}</td>
+                      <td className="px-4 py-2.5 font-mono">
+                        {node.completedLeafTasks} / {node.totalLeafTasks}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono">
+                        {node.totalCompletedHours}h / {node.totalRemainingHours}h
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-24 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+                            <div
+                              className="h-full bg-emerald-500"
+                              style={{ width: `${node.progressPercent}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-[11px]">{node.progressPercent}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
         </BlurFade>
       )}
     </div>

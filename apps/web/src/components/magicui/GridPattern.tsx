@@ -31,7 +31,7 @@ export function GridPattern({
   return (
     <svg
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 h-full w-full fill-zinc-400/15 stroke-zinc-400/20 ${className}`}
+      className={`pointer-events-none absolute inset-0 h-full w-full fill-cerulean-400/15 stroke-cerulean-400/20 ${className}`}
     >
       <defs>
         <pattern id={id} width={width} height={height} patternUnits="userSpaceOnUse">

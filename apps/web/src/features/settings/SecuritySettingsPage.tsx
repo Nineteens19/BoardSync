@@ -136,7 +136,7 @@ export function SecuritySettingsPage() {
               step={0.5}
               value={defaultDailyHours}
               onChange={(e) => setDefaultDailyHours(Number(e.target.value))}
-              className="h-10 w-40 rounded-xl border border-zinc-200 bg-zinc-50 px-3 font-mono text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-10 w-40 rounded-xl border border-zinc-200 bg-zinc-50 px-3 font-mono text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
             />
           </div>
           <ShimmerButton type="submit" className="h-10 px-5 text-xs">
@@ -151,7 +151,7 @@ export function SecuritySettingsPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-white">
-            <KeyRound className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+            <KeyRound className="h-4 w-4 text-cerulean-600 dark:text-cerulean-400" />
             {isTh ? 'เปลี่ยนรหัสผ่าน' : 'Change Password'}
             {user?.email && (
               <span className="font-mono text-xs font-normal text-zinc-400">({user.email})</span>
@@ -178,7 +178,7 @@ export function SecuritySettingsPage() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
-                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-10 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-10 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
               <button
                 type="button"
@@ -205,7 +205,7 @@ export function SecuritySettingsPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
-                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-10 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-10 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
               <button
                 type="button"
@@ -232,7 +232,7 @@ export function SecuritySettingsPage() {
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
                 onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
-                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-10 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-10 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
               <button
                 type="button"

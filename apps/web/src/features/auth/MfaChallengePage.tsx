@@ -73,29 +73,33 @@ export function MfaChallengePage() {
   return (
     <div className="grid min-h-screen bg-zinc-50 text-zinc-950 lg:grid-cols-12 dark:bg-zinc-950 dark:text-zinc-100">
       {/* Left Architectural Panel */}
-      <aside className="relative hidden overflow-hidden border-r border-zinc-800/80 bg-zinc-950 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden border-r border-cerulean-900/40 bg-gradient-to-br from-[#050919] via-[#0a1d44] to-[#150f2e] text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cerulean-500/20 blur-3xl"
+        />
         <GridPattern
           width={42}
           height={42}
-          className="[mask-image:radial-gradient(520px_circle_at_30%_45%,white,transparent)] stroke-zinc-700/35 fill-emerald-400/10"
+          className="[mask-image:radial-gradient(520px_circle_at_30%_45%,white,transparent)] stroke-cerulean-400/20 fill-cerulean-400/10"
         />
 
         <div className="relative z-10 flex items-center gap-3 px-10 pt-10">
           <img
             src="/boardsync-logo.png"
             alt="BoardSync Logo"
-            className="h-10 w-10 rounded-xl shadow-lg ring-1 ring-white/15"
+            className="h-10 w-10 rounded-xl shadow-lg ring-1 ring-white/20"
           />
           <div>
             <div className="text-base font-bold tracking-[-0.02em] text-white">BoardSync</div>
-            <div className="text-[11px] font-medium text-zinc-400">
+            <div className="text-[11px] font-medium text-cerulean-200/80">
               Two-Factor Verification
             </div>
           </div>
         </div>
 
         <BlurFade delay={80} className="relative z-10 space-y-4 px-10">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cerulean-400/35 bg-cerulean-500/15 text-cerulean-300">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <h2 className="text-2xl font-bold leading-snug tracking-[-0.025em] text-white">
@@ -103,14 +107,14 @@ export function MfaChallengePage() {
               ? 'ยืนยันตัวตนสองชั้นเพื่อปกป้องข้อมูลทีมของคุณ'
               : 'Verify your identity to protect your team workspace.'}
           </h2>
-          <p className="text-sm leading-relaxed text-zinc-400">
+          <p className="text-sm leading-relaxed text-slate-300">
             {isThai
               ? 'ใช้แอป Google Authenticator, 1Password หรือ Authy เพื่อสร้างรหัส 6 หลักแบบใช้ครั้งเดียว'
               : 'Use Google Authenticator, 1Password, or Authy to generate your one-time 6-digit verification code.'}
           </p>
         </BlurFade>
 
-        <div className="relative z-10 border-t border-zinc-800/80 px-10 py-5 text-[11px] text-zinc-500">
+        <div className="relative z-10 border-t border-white/10 px-10 py-5 text-[11px] text-slate-400">
           RFC 6238 TOTP • AES-256-GCM Encrypted Secrets
         </div>
       </aside>
@@ -124,8 +128,8 @@ export function MfaChallengePage() {
           className="[mask-image:radial-gradient(460px_circle_at_center,white,transparent)] opacity-75"
         />
         <BlurFade delay={60} className="relative z-10 w-full max-w-[460px]">
-          <div className="relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white/95 p-7 shadow-[0_2px_6px_rgba(24,24,27,0.04),0_20px_48px_-24px_rgba(24,24,27,0.18)] backdrop-blur-xl sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/95">
-            <BorderBeam size={160} duration={13} colorFrom="#71717a" colorTo="#18181b" radius={16} />
+          <div className="relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white/95 p-7 shadow-[0_2px_6px_rgba(15,23,42,0.04),0_20px_48px_-24px_rgba(0,114,206,0.18)] backdrop-blur-xl sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/95">
+            <BorderBeam size={160} duration={13} colorFrom="#38bdf8" colorTo="#0072ce" radius={16} />
 
             {/* 2-Step Progress Pill */}
             <div className="mb-6 flex items-center gap-2 text-[11px] font-semibold">
@@ -134,7 +138,7 @@ export function MfaChallengePage() {
                 {isThai ? '1. รหัสผ่านถูกต้อง' : '1. Password Verified'}
               </span>
               <span className="text-zinc-300 dark:text-zinc-700">→</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-2.5 py-1 text-white dark:bg-zinc-100 dark:text-zinc-950">
+              <span className="inline-flex items-center gap-1 rounded-full bg-cerulean-600 px-2.5 py-1 text-white dark:bg-cerulean-600 dark:text-white">
                 <KeyRound className="h-3 w-3" />
                 {isThai ? '2. ยืนยัน TOTP MFA' : '2. TOTP Verification'}
               </span>
@@ -152,7 +156,7 @@ export function MfaChallengePage() {
                     <button
                       type="button"
                       onClick={() => copyText(enrollData.secretBase32, 'secret')}
-                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       {copiedSecret ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
                       {copiedSecret ? 'คัดลอกแล้ว' : 'คัดลอก Key'}
@@ -169,7 +173,7 @@ export function MfaChallengePage() {
                     <button
                       type="button"
                       onClick={() => copyText(enrollData.recoveryCodes.join('\n'), 'codes')}
-                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       {copiedCodes ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
                       {copiedCodes ? 'คัดลอกแล้ว' : 'คัดลอกทั้งหมด'}
@@ -220,7 +224,7 @@ export function MfaChallengePage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="000000"
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-3 text-center font-mono text-xl font-bold tracking-[0.35em] text-zinc-950 transition focus:border-zinc-900 focus:bg-white focus:ring-4 focus:ring-zinc-900/10 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-3 text-center font-mono text-xl font-bold tracking-[0.35em] text-zinc-950 transition focus:border-cerulean-600 focus:bg-white focus:ring-4 focus:ring-cerulean-600/15 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 />
               </div>
 

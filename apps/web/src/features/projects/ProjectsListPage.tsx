@@ -155,7 +155,7 @@ export function ProjectsListPage() {
                 value={teamId}
                 onChange={(e) => setTeamId(e.target.value)}
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               >
                 {teams.map((tm) => (
                   <option key={tm.id} value={tm.id}>
@@ -176,7 +176,7 @@ export function ProjectsListPage() {
                 value={projectKey}
                 onChange={(e) => setProjectKey(e.target.value.toUpperCase())}
                 placeholder="WEB"
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
             </div>
             <div>
@@ -186,7 +186,7 @@ export function ProjectsListPage() {
               <select
                 value={defaultBugMode}
                 onChange={(e) => setDefaultBugMode(e.target.value as 'TASK_LEVEL' | 'STORY_LEVEL')}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               >
                 <option value="TASK_LEVEL">TASK_LEVEL (บั๊กทั่วไป — ชั่วโมง/บอร์ด)</option>
                 <option value="STORY_LEVEL">STORY_LEVEL (บั๊กใหญ่ — Story Points/แตก Task)</option>
@@ -202,7 +202,7 @@ export function ProjectsListPage() {
               type="checkbox"
               checked={syncTeamMembers}
               onChange={(e) => setSyncTeamMembers(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-zinc-900"
+              className="h-4 w-4 rounded border-zinc-300 text-cerulean-600"
             />
             <span>
               ดึงสมาชิกทั้งหมดในทีมเจ้าของเข้าโปรเจกต์นี้ทันที
@@ -222,7 +222,7 @@ export function ProjectsListPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
             />
           </div>
 
@@ -234,7 +234,7 @@ export function ProjectsListPage() {
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
             />
           </div>
 
@@ -242,7 +242,7 @@ export function ProjectsListPage() {
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200"
+              className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               {t('app.cancel')}
             </button>
@@ -266,11 +266,11 @@ export function ProjectsListPage() {
           );
           return (
             <BlurFade key={p.id} delay={Math.min(idx * 45, 240)}>
-              <MagicCard className="h-full p-5" gradientColor="rgba(14, 165, 233, 0.085)">
+              <MagicCard className="h-full p-5" gradientColor="rgba(0, 114, 206, 0.09)">
                 <div className="flex h-full flex-col justify-between">
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wide text-white dark:bg-zinc-100 dark:text-zinc-950">
+                      <span className="rounded-lg bg-cerulean-600 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wide text-white dark:bg-cerulean-600 dark:text-white">
                         {p.projectKey}
                       </span>
                       <div className="flex shrink-0 items-center gap-1.5">
@@ -306,7 +306,7 @@ export function ProjectsListPage() {
                       <Link
                         to={`/projects/${p.id}/board`}
                         onClick={() => setActiveProject(p.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-2.5 py-1 font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                        className="inline-flex items-center gap-1 rounded-lg bg-cerulean-600 px-2.5 py-1 font-semibold text-white transition hover:bg-cerulean-700 dark:bg-cerulean-600 dark:text-white dark:hover:bg-cerulean-500"
                       >
                         <Kanban className="h-3.5 w-3.5" />
                         บอร์ด
@@ -314,7 +314,7 @@ export function ProjectsListPage() {
                       <Link
                         to={`/projects/${p.id}/backlog`}
                         onClick={() => setActiveProject(p.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                       >
                         <ListTree className="h-3.5 w-3.5" />
                         Backlog
@@ -322,7 +322,7 @@ export function ProjectsListPage() {
                       <Link
                         to={`/projects/${p.id}/sprints`}
                         onClick={() => setActiveProject(p.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                       >
                         <CalendarClock className="h-3.5 w-3.5" />
                         Sprint
@@ -385,7 +385,7 @@ export function ProjectsListPage() {
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               >
                 {t('app.cancel')}
               </button>

@@ -131,12 +131,20 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-screen bg-zinc-50 text-zinc-950 lg:grid-cols-12 dark:bg-zinc-950 dark:text-zinc-100">
-      {/* Left Architectural Showcase Panel (Magic UI GridPattern + Bento Preview) */}
-      <aside className="relative hidden overflow-hidden border-r border-zinc-800/80 bg-zinc-950 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+      {/* Left Architectural Showcase Panel (Retro-Futuristic Cosmic Cerulean + Violet Sky) */}
+      <aside className="relative hidden overflow-hidden border-r border-cerulean-900/40 bg-gradient-to-br from-[#050919] via-[#0a1d44] to-[#150f2e] text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cerulean-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-amber-400/12 blur-3xl"
+        />
         <GridPattern
           width={42}
           height={42}
-          className="[mask-image:radial-gradient(560px_circle_at_30%_35%,white,transparent)] stroke-zinc-700/35 fill-zinc-400/10"
+          className="[mask-image:radial-gradient(560px_circle_at_30%_35%,white,transparent)] stroke-cerulean-400/20 fill-cerulean-400/10"
         />
 
         {/* Top Brand Mark */}
@@ -145,16 +153,16 @@ export function LoginPage() {
             <img
               src="/boardsync-logo.png"
               alt="BoardSync Logo"
-              className="h-10 w-10 rounded-xl shadow-lg ring-1 ring-white/15"
+              className="h-10 w-10 rounded-xl shadow-lg ring-1 ring-white/20"
             />
             <div>
               <div className="text-base font-bold tracking-[-0.02em] text-white">BoardSync</div>
-              <div className="text-[11px] font-medium text-zinc-400">
+              <div className="text-[11px] font-medium text-cerulean-200/80">
                 Enterprise Agile Workspace
               </div>
             </div>
           </div>
-          <span className="rounded-full border border-zinc-800 bg-zinc-900/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-400">
+          <span className="rounded-full border border-cerulean-400/25 bg-[#0b1533]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cerulean-200">
             v1.1.0
           </span>
         </BlurFade>
@@ -162,9 +170,9 @@ export function LoginPage() {
         {/* Center Editorial Value Proposition + Mini Bento Preview */}
         <div className="relative z-10 space-y-6 px-10">
           <BlurFade delay={90} className="space-y-3.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1 backdrop-blur-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cerulean-400/25 bg-[#0b1738]/80 px-3 py-1 backdrop-blur-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <AnimatedShinyText className="text-[11px] font-semibold text-zinc-200/90">
+              <AnimatedShinyText className="text-[11px] font-semibold !text-cerulean-100 dark:!via-white">
                 {isThai
                   ? 'ปลอดภัยระดับองค์กร • TOTP MFA & Custom RBAC'
                   : 'Enterprise Security • TOTP MFA & Custom RBAC'}
@@ -175,7 +183,7 @@ export function LoginPage() {
                 ? 'วางแผน Sprint และบอร์ด 2 มิติ อย่างเป็นระบบในที่เดียว'
                 : 'Sprint Planning & 2D Kanban, engineered for clarity.'}
             </h2>
-            <p className="max-w-md text-sm leading-relaxed text-zinc-400">
+            <p className="max-w-md text-sm leading-relaxed text-slate-300">
               {isThai
                 ? 'ติดตามภาระงานข้ามโปรเจกต์แบบเรียลไทม์ จัดสมดุล Capacity ของทีม และคุมสิทธิ์การเข้าถึงระดับงานอย่างแม่นยำ'
                 : 'Track cross-project workloads in real time, balance sprint capacity effortlessly, and enforce granular visibility controls.'}
@@ -185,46 +193,46 @@ export function LoginPage() {
           {/* Compact Bento Feature Grid (MagicCard hover spotlight) */}
           <BlurFade delay={160} className="grid grid-cols-2 gap-3 pt-1">
             <MagicCard
-              gradientColor="rgba(255, 255, 255, 0.08)"
-              className="col-span-2 !rounded-xl !border-zinc-800/90 !bg-zinc-900/75 p-4 backdrop-blur-xs hover:!border-zinc-700"
+              gradientColor="rgba(56, 189, 248, 0.14)"
+              className="col-span-2 !rounded-xl !border-cerulean-300/20 !bg-[#0d1430]/80 p-4 backdrop-blur-xs hover:!border-cerulean-400/45"
             >
-              <BorderBeam size={140} duration={12} colorFrom="#d4d4d8" colorTo="#27272a" radius={12} />
+              <BorderBeam size={140} duration={12} colorFrom="#38bdf8" colorTo="#0072ce" radius={12} />
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700/80 bg-zinc-800 text-zinc-100">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cerulean-400/30 bg-cerulean-500/20 text-cerulean-300">
                     <Kanban className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-white">
                       {isThai ? '2D Kanban + O(1) LexoRank' : '2D Kanban + O(1) LexoRank'}
                     </div>
-                    <div className="text-[11px] text-zinc-400">
+                    <div className="text-[11px] text-slate-300/80">
                       {isThai
                         ? 'ลากวางข้ามคอลัมน์และ Swimlane พร้อมซิงค์เรียลไทม์'
                         : 'Cross-column & swimlane drag-and-drop with live sync'}
                     </div>
                   </div>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   LIVE
                 </span>
               </div>
               <div className="mt-3.5 grid grid-cols-3 gap-2">
                 {[
-                  { label: 'New', count: '04', bar: 'w-1/3 bg-zinc-500' },
-                  { label: 'Active', count: '06', bar: 'w-3/4 bg-zinc-200' },
+                  { label: 'New', count: '04', bar: 'w-1/3 bg-slate-400' },
+                  { label: 'Active', count: '06', bar: 'w-3/4 bg-cerulean-400' },
                   { label: 'Done', count: '12', bar: 'w-full bg-emerald-400' },
                 ].map((col) => (
                   <div
                     key={col.label}
-                    className="rounded-lg border border-zinc-800/90 bg-zinc-950/70 px-2.5 py-2"
+                    className="rounded-lg border border-cerulean-400/15 bg-[#070b1d]/80 px-2.5 py-2"
                   >
-                    <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                    <div className="flex items-center justify-between text-[10px] text-slate-300/80">
                       <span>{col.label}</span>
-                      <span className="font-mono font-semibold text-zinc-200">{col.count}</span>
+                      <span className="font-mono font-semibold text-white">{col.count}</span>
                     </div>
-                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
                       <div className={`h-full rounded-full ${col.bar}`} />
                     </div>
                   </div>
@@ -233,31 +241,31 @@ export function LoginPage() {
             </MagicCard>
 
             <MagicCard
-              gradientColor="rgba(245, 158, 11, 0.14)"
-              className="!rounded-xl !border-zinc-800/90 !bg-zinc-900/75 p-3.5 hover:!border-zinc-700"
+              gradientColor="rgba(245, 158, 11, 0.16)"
+              className="!rounded-xl !border-cerulean-300/20 !bg-[#0d1430]/80 p-3.5 hover:!border-amber-400/40"
             >
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700/80 bg-zinc-800 text-amber-400">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-500/15 text-amber-300">
                 <CalendarRange className="h-3.5 w-3.5" />
               </div>
               <div className="mt-2.5 text-xs font-semibold text-white">
                 {isThai ? 'Overlap Radar' : 'Overlap Radar'}
               </div>
-              <div className="mt-0.5 text-[11px] leading-relaxed text-zinc-400">
+              <div className="mt-0.5 text-[11px] leading-relaxed text-slate-300/80">
                 {isThai ? 'ตรวจจับวันงานล้นข้ามโปรเจกต์อัตโนมัติ' : 'Cross-project daily capacity alerts'}
               </div>
             </MagicCard>
 
             <MagicCard
-              gradientColor="rgba(16, 185, 129, 0.14)"
-              className="!rounded-xl !border-zinc-800/90 !bg-zinc-900/75 p-3.5 hover:!border-zinc-700"
+              gradientColor="rgba(56, 189, 248, 0.16)"
+              className="!rounded-xl !border-cerulean-300/20 !bg-[#0d1430]/80 p-3.5 hover:!border-cerulean-400/40"
             >
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700/80 bg-zinc-800 text-emerald-400">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-cerulean-400/30 bg-cerulean-500/15 text-cerulean-300">
                 <ShieldCheck className="h-3.5 w-3.5" />
               </div>
               <div className="mt-2.5 text-xs font-semibold text-white">
                 {isThai ? 'Custom RBAC' : 'Custom RBAC'}
               </div>
-              <div className="mt-0.5 text-[11px] leading-relaxed text-zinc-400">
+              <div className="mt-0.5 text-[11px] leading-relaxed text-slate-300/80">
                 {isThai ? 'แยกสิทธิ์ทำงานและขอบเขตการมองเห็น' : 'Decoupled action & visibility scopes'}
               </div>
             </MagicCard>
@@ -265,9 +273,9 @@ export function LoginPage() {
         </div>
 
         {/* Bottom Trust Strip */}
-        <div className="relative z-10 flex items-center justify-between border-t border-zinc-800/80 px-10 py-5 text-[11px] text-zinc-500">
+        <div className="relative z-10 flex items-center justify-between border-t border-white/10 px-10 py-5 text-[11px] text-slate-400">
           <span>Argon2id • TOTP MFA • TLS 1.3 • Audit Trail</span>
-          <span className="font-mono text-zinc-600">BoardSync Core</span>
+          <span className="font-mono text-cerulean-300/75">BoardSync Core</span>
         </div>
       </aside>
 
@@ -315,8 +323,8 @@ export function LoginPage() {
 
         {/* Centered Login Card with Magic UI BorderBeam */}
         <BlurFade delay={60} className="relative z-10 mx-auto w-full max-w-[420px] py-8">
-          <div className="relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white/95 p-7 shadow-[0_2px_6px_rgba(24,24,27,0.04),0_20px_48px_-24px_rgba(24,24,27,0.18)] backdrop-blur-xl sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/95">
-            <BorderBeam size={170} duration={14} colorFrom="#71717a" colorTo="#18181b" radius={16} />
+          <div className="relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white/95 p-7 shadow-[0_2px_6px_rgba(15,23,42,0.04),0_20px_48px_-24px_rgba(0,114,206,0.18)] backdrop-blur-xl sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/95">
+            <BorderBeam size={170} duration={14} colorFrom="#38bdf8" colorTo="#0072ce" radius={16} />
 
             <div className="mb-7">
               <h1 className="text-2xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
@@ -358,7 +366,7 @@ export function LoginPage() {
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2.5 pl-10 pr-3.5 text-sm text-zinc-950 transition placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-4 focus:ring-zinc-900/10 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:focus:ring-white/10"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2.5 pl-10 pr-3.5 text-sm text-zinc-950 transition placeholder:text-zinc-400 focus:border-cerulean-600 focus:bg-white focus:ring-4 focus:ring-cerulean-600/15 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900 dark:focus:ring-cerulean-400/20"
                   />
                 </div>
               </div>
@@ -381,7 +389,7 @@ export function LoginPage() {
                       data-testid="login-forgot-password-button"
                       type="button"
                       onClick={openForgotModal}
-                      className="text-xs font-semibold text-zinc-600 transition hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                      className="text-xs font-semibold text-cerulean-600 transition hover:text-cerulean-700 hover:underline dark:text-cerulean-400 dark:hover:text-cerulean-300"
                     >
                       {isThai ? 'ลืมรหัสผ่าน?' : 'Forgot password?'}
                     </button>
@@ -400,7 +408,7 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2.5 pl-10 pr-10 text-sm text-zinc-950 transition placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-4 focus:ring-zinc-900/10 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:focus:ring-white/10"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2.5 pl-10 pr-10 text-sm text-zinc-950 transition placeholder:text-zinc-400 focus:border-cerulean-600 focus:bg-white focus:ring-4 focus:ring-cerulean-600/15 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900 dark:focus:ring-cerulean-400/20"
                   />
                   <button
                     type="button"
@@ -467,7 +475,7 @@ export function LoginPage() {
           <div className="animate-modal-pop max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cerulean-600 text-white dark:bg-cerulean-600 dark:text-white">
                   <KeyRound className="h-4 w-4" />
                 </div>
                 <div>
@@ -510,7 +518,7 @@ export function LoginPage() {
                   value={recoverEmail}
                   onChange={(e) => setRecoverEmail(e.target.value)}
                   placeholder="admin@boardsync.local"
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 />
               </div>
 
@@ -528,7 +536,7 @@ export function LoginPage() {
                   value={recoverMfaCode}
                   onChange={(e) => setRecoverMfaCode(e.target.value)}
                   placeholder={isThai ? 'เช่น 123456 หรือ ABCD-EFGH' : 'e.g. 123456 or ABCD-EFGH'}
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 font-mono text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 font-mono text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 />
               </div>
 
@@ -547,13 +555,13 @@ export function LoginPage() {
                       value={recoverNewPassword}
                       onChange={(e) => setRecoverNewPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3.5 pr-10 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3.5 pr-10 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                     />
                     <button
                       type="button"
                       onClick={() => setShowRecoverPw((v) => !v)}
                       aria-label={showRecoverPw ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:text-zinc-700"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                     >
                       {showRecoverPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -573,13 +581,13 @@ export function LoginPage() {
                       value={recoverConfirmPassword}
                       onChange={(e) => setRecoverConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3.5 pr-10 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3.5 pr-10 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                     />
                     <button
                       type="button"
                       onClick={() => setShowRecoverPw((v) => !v)}
                       aria-label={showRecoverPw ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:text-zinc-700"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                     >
                       {showRecoverPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -592,7 +600,7 @@ export function LoginPage() {
                   type="button"
                   disabled={recovering}
                   onClick={() => setShowForgotModal(false)}
-                  className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                  className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                   {t('app.cancel')}
                 </button>

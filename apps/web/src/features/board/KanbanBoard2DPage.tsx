@@ -78,21 +78,21 @@ const TYPE_STYLE: Record<string, { stripe: string; chip: string }> = {
     chip: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   },
   FEATURE: {
-    stripe: 'bg-zinc-500',
-    chip: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
+    stripe: 'bg-cerulean-400',
+    chip: 'bg-cerulean-100 text-cerulean-800 dark:bg-cerulean-950 dark:text-cerulean-300',
   },
   EPIC: {
-    stripe: 'bg-zinc-900 dark:bg-zinc-100',
-    chip: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
+    stripe: 'bg-cerulean-700 dark:bg-cerulean-400',
+    chip: 'bg-cerulean-700 text-white dark:bg-cerulean-600 dark:text-white',
   },
 };
 
 function DropIndicatorLine() {
   return (
     <div className="pointer-events-none flex items-center py-0.5">
-      <div className="h-2 w-2 rounded-full bg-zinc-900 dark:bg-zinc-100" />
-      <div className="h-[2.5px] flex-1 rounded-full bg-zinc-900 dark:bg-zinc-100" />
-      <div className="h-2 w-2 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+      <div className="h-2 w-2 rounded-full bg-cerulean-600 dark:bg-cerulean-400" />
+      <div className="h-[2.5px] flex-1 rounded-full bg-cerulean-600 dark:bg-cerulean-400" />
+      <div className="h-2 w-2 rounded-full bg-cerulean-600 dark:bg-cerulean-400" />
     </div>
   );
 }
@@ -177,11 +177,10 @@ function BoardCard({
         data-testid="board-card"
         data-card-id={item.id}
         onClick={() => onSelect(item)}
-        className={`group flex cursor-pointer overflow-hidden rounded-xl border bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-400/80 hover:shadow-[0_6px_18px_-10px_rgba(24,24,27,0.18)] dark:bg-zinc-900 ${
-          dragging
-            ? 'scale-[0.98] border-zinc-900 opacity-50 dark:border-zinc-100'
-            : 'border-zinc-200/90 dark:border-zinc-800 dark:hover:border-zinc-600'
-        }`}
+        className={`group flex cursor-pointer overflow-hidden rounded-xl border bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:border-cerulean-300 hover:shadow-[0_6px_18px_-10px_rgba(0,114,206,0.22)] dark:bg-zinc-900 ${dragging
+          ? 'scale-[0.98] border-cerulean-600 opacity-50 dark:border-cerulean-400'
+          : 'border-zinc-200/90 dark:border-zinc-800 dark:hover:border-cerulean-500/50'
+          }`}
       >
         {/* 4px Color-Coded Left Type Accent Stripe (Figma KanbanCard) */}
         <div className={`w-1 shrink-0 ${style.stripe}`} />
@@ -218,7 +217,7 @@ function BoardCard({
           {/* Footer: Avatar + Assignee + Due Date */}
           <div className="flex items-center justify-between pt-0.5 text-[11px] text-zinc-500">
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cerulean-600 text-[10px] font-bold text-white dark:bg-cerulean-500 dark:text-white">
                 {initial}
               </span>
               <span className="truncate">{assigneeName}</span>
@@ -290,11 +289,10 @@ function BoardCell({
       data-testid="board-cell"
       data-column-id={columnId}
       data-swimlane-key={swimlaneKey}
-      className={`flex min-h-[124px] flex-col gap-2.5 rounded-xl border p-2.5 transition ${
-        isOver
-          ? 'border-zinc-900 bg-zinc-200/70 dark:border-zinc-300 dark:bg-zinc-800/70'
-          : 'border-zinc-200/80 bg-zinc-100/70 dark:border-zinc-800 dark:bg-zinc-900/40'
-      }`}
+      className={`flex min-h-[124px] flex-col gap-2.5 rounded-xl border p-2.5 transition ${isOver
+        ? 'border-cerulean-600 bg-cerulean-50/75 dark:border-cerulean-400 dark:bg-cerulean-950/35'
+        : 'border-zinc-200/80 bg-zinc-50/90 dark:border-zinc-800 dark:bg-zinc-900/45'
+        }`}
     >
       {cards.map((card) => (
         <BoardCard
@@ -315,7 +313,7 @@ function BoardCell({
         <button
           type="button"
           onClick={onQuickAddClick}
-          className="mt-auto flex items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 py-2 text-xs font-medium text-zinc-500 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950 dark:border-zinc-700 dark:hover:border-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+          className="mt-auto flex items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 py-2 text-xs font-medium text-zinc-500 transition hover:border-cerulean-600 hover:bg-white hover:text-cerulean-700 dark:border-zinc-700 dark:hover:border-cerulean-400 dark:hover:bg-zinc-900 dark:hover:text-cerulean-300"
         >
           <Plus className="h-3.5 w-3.5" />
           เพิ่มการ์ดในคอลัมน์นี้
@@ -709,112 +707,112 @@ export function KanbanBoard2DPage() {
     <div className="space-y-4">
       {/* Architectural Frosted Board Toolbar */}
       <BlurFade delay={20}>
-      <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
-            <input
-              data-testid="board-search-input"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('board.searchPlaceholder')}
-              className="h-9 w-52 rounded-xl border border-zinc-200 bg-zinc-50/80 pl-9 pr-3 text-xs transition focus:border-zinc-900 focus:bg-white focus:ring-2 focus:ring-zinc-900/10 focus:outline-none sm:w-60 dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400 dark:focus:ring-white/10"
-            />
+        <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+              <input
+                data-testid="board-search-input"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('board.searchPlaceholder')}
+                className="h-9 w-52 rounded-xl border border-zinc-200 bg-zinc-50/80 pl-9 pr-3 text-xs text-zinc-950 transition focus:border-cerulean-600 focus:bg-white focus:ring-2 focus:ring-cerulean-600/15 focus:outline-none sm:w-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900 dark:focus:ring-cerulean-400/20"
+              />
+            </div>
+
+            <div className="relative flex items-center rounded-xl border border-zinc-200 bg-white shadow-2xs transition focus-within:border-cerulean-600 focus-within:ring-2 focus-within:ring-cerulean-600/15 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-cerulean-400 dark:focus-within:ring-cerulean-400/20">
+              <Calendar className="pointer-events-none ml-3 h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+              <select
+                data-testid="board-sprint-filter-select"
+                value={selectedSprintId}
+                onChange={(e) =>
+                  setSprintFilter({ projectId: projectId ?? '', sprintId: e.target.value })
+                }
+                className="h-9 max-w-[220px] cursor-pointer appearance-none bg-transparent pl-2 pr-8 text-xs font-semibold text-zinc-800 focus:outline-none dark:text-zinc-200"
+              >
+                <option value="">ทุก Sprint (ทั้งโปรเจกต์)</option>
+                {sprints.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.status})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-zinc-400" />
+            </div>
+
+            <div className="relative flex items-center rounded-xl border border-zinc-200 bg-zinc-50/80 transition focus-within:border-cerulean-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-cerulean-600/15 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-cerulean-400 dark:focus-within:bg-zinc-900 dark:focus-within:ring-cerulean-400/20">
+              <select
+                data-testid="board-swimlane-mode-select"
+                value={swimlaneMode}
+                onChange={(e) => setSwimlaneMode(e.target.value as SwimlaneMode)}
+                className="h-9 cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-xs font-medium text-zinc-700 focus:outline-none dark:text-zinc-200"
+              >
+                <option value="CUSTOM">{t('board.laneCustom')}</option>
+                <option value="ASSIGNEE">{t('board.laneAssignee')}</option>
+                <option value="PARENT_STORY">{t('board.laneParent')}</option>
+                <option value="PRIORITY">{t('board.lanePriority')}</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-zinc-400" />
+            </div>
+
+            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
+              <input
+                data-testid="board-toggle-stories"
+                type="checkbox"
+                checked={showStories}
+                onChange={(e) => setShowStories(e.target.checked)}
+                className="rounded border-zinc-300 text-zinc-900"
+              />
+              {t('board.showStories')}
+            </label>
           </div>
 
-          <div className="relative flex items-center rounded-xl border border-zinc-200 bg-white shadow-2xs transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-400 dark:focus-within:ring-white/10">
-            <Calendar className="pointer-events-none ml-3 h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
-            <select
-              data-testid="board-sprint-filter-select"
-              value={selectedSprintId}
-              onChange={(e) =>
-                setSprintFilter({ projectId: projectId ?? '', sprintId: e.target.value })
-              }
-              className="h-9 max-w-[220px] cursor-pointer appearance-none bg-transparent pl-2 pr-8 text-xs font-semibold text-zinc-800 focus:outline-none dark:text-zinc-200"
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              data-testid="board-connection-badge"
+              className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/60 px-3 text-[11px] font-semibold dark:border-zinc-800 ${connectionBadgeClass}`}
             >
-              <option value="">ทุก Sprint (ทั้งโปรเจกต์)</option>
-              {sprints.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.status})
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-zinc-400" />
-          </div>
+              {syncMode === 'LIVE' ? (
+                <>
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  <Wifi className="h-3 w-3" />
+                  <AnimatedShinyText className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    {t('board.statusLive')}
+                  </AnimatedShinyText>
+                </>
+              ) : (
+                <>
+                  <WifiOff className="h-3 w-3" />
+                  {syncMode === 'BUFFERING'
+                    ? t('board.statusSyncing')
+                    : t('board.statusReconnecting')}
+                </>
+              )}
+            </span>
 
-          <div className="relative flex items-center rounded-xl border border-zinc-200 bg-zinc-50/80 transition focus-within:border-zinc-900 focus-within:bg-white focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-zinc-400 dark:focus-within:ring-white/10">
-            <select
-              data-testid="board-swimlane-mode-select"
-              value={swimlaneMode}
-              onChange={(e) => setSwimlaneMode(e.target.value as SwimlaneMode)}
-              className="h-9 cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-xs font-medium text-zinc-700 focus:outline-none dark:text-zinc-200"
-            >
-              <option value="CUSTOM">{t('board.laneCustom')}</option>
-              <option value="ASSIGNEE">{t('board.laneAssignee')}</option>
-              <option value="PARENT_STORY">{t('board.laneParent')}</option>
-              <option value="PRIORITY">{t('board.lanePriority')}</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-zinc-400" />
-          </div>
-
-          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
-            <input
-              data-testid="board-toggle-stories"
-              type="checkbox"
-              checked={showStories}
-              onChange={(e) => setShowStories(e.target.checked)}
-              className="rounded border-zinc-300 text-zinc-900"
-            />
-            {t('board.showStories')}
-          </label>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <span
-            data-testid="board-connection-badge"
-            className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/60 px-3 text-[11px] font-semibold dark:border-zinc-800 ${connectionBadgeClass}`}
-          >
-            {syncMode === 'LIVE' ? (
-              <>
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                <Wifi className="h-3 w-3" />
-                <AnimatedShinyText className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                  {t('board.statusLive')}
-                </AnimatedShinyText>
-              </>
-            ) : (
-              <>
-                <WifiOff className="h-3 w-3" />
-                {syncMode === 'BUFFERING'
-                  ? t('board.statusSyncing')
-                  : t('board.statusReconnecting')}
-              </>
+            {columns[0] && (
+              <ShimmerButton
+                type="button"
+                onClick={() => openQuickCreate(columns[0]!.id, defaultCustomSwimlaneId)}
+                className="h-9 px-3.5 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                สร้างการ์ดใหม่
+              </ShimmerButton>
             )}
-          </span>
 
-          {columns[0] && (
-            <ShimmerButton
-              type="button"
-              onClick={() => openQuickCreate(columns[0]!.id, defaultCustomSwimlaneId)}
-              className="h-9 px-3.5 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              สร้างการ์ดใหม่
-            </ShimmerButton>
-          )}
-
-          {canConfigure && (
-            <button
-              type="button"
-              onClick={openConfigModal}
-              title={t('board.configure')}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              <Settings2 className="h-4 w-4" />
-            </button>
-          )}
+            {canConfigure && (
+              <button
+                type="button"
+                onClick={openConfigModal}
+                title={t('board.configure')}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              >
+                <Settings2 className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
       </BlurFade>
 
       {/* Guided Empty State for brand new projects */}
@@ -842,13 +840,12 @@ export function KanbanBoard2DPage() {
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-medium ${
-            toast.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
-              : toast.type === 'warning'
-                ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'
-                : 'border-zinc-200 bg-zinc-100 text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
-          }`}
+          className={`flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-medium ${toast.type === 'error'
+            ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
+            : toast.type === 'warning'
+              ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'
+              : 'border-zinc-200 bg-zinc-100 text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
+            }`}
         >
           <span>{toast.message}</span>
           <button type="button" onClick={clearToast} className="ml-4 font-semibold underline">
@@ -876,11 +873,10 @@ export function KanbanBoard2DPage() {
                   <div
                     key={col.id}
                     data-testid="board-column-header"
-                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${
-                      wipExceeded
-                        ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
-                        : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900'
-                    }`}
+                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${wipExceeded
+                      ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
+                      : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900'
+                      }`}
                   >
                     <div className="min-w-0">
                       <div className="truncate text-[13px] font-bold text-zinc-950 dark:text-zinc-100">
@@ -1033,11 +1029,10 @@ export function KanbanBoard2DPage() {
                   key={tp}
                   type="button"
                   onClick={() => setQuickType(tp)}
-                  className={`rounded-xl border py-1.5 text-xs font-bold transition ${
-                    quickType === tp
-                      ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                      : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
-                  }`}
+                  className={`rounded-xl border py-1.5 text-xs font-bold transition ${quickType === tp
+                    ? 'border-cerulean-600 bg-cerulean-600 text-white dark:border-cerulean-500 dark:bg-cerulean-600 dark:text-white'
+                    : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                    }`}
                 >
                   {tp}
                 </button>
@@ -1067,7 +1062,7 @@ export function KanbanBoard2DPage() {
                     }
                   }}
                   required={quickType === 'TASK'}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 >
                   <option value="">
                     {availableStories.length === 0
@@ -1090,7 +1085,7 @@ export function KanbanBoard2DPage() {
               <select
                 value={quickIterationId}
                 onChange={(e) => setQuickIterationId(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               >
                 <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
                 {sprints.map((s) => (
@@ -1111,7 +1106,7 @@ export function KanbanBoard2DPage() {
                 required
                 autoFocus
                 placeholder="เช่น เชื่อมต่อ API ชำระเงิน..."
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
             </div>
 
@@ -1126,7 +1121,7 @@ export function KanbanBoard2DPage() {
                   min="0"
                   value={quickEstimate}
                   onChange={(e) => setQuickEstimate(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 />
               </div>
             )}
@@ -1135,7 +1130,7 @@ export function KanbanBoard2DPage() {
               <button
                 type="button"
                 onClick={() => setQuickCreateColId(null)}
-                className="rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200"
+                className="rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 {t('app.cancel')}
               </button>

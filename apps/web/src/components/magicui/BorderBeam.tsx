@@ -13,7 +13,7 @@ interface BorderBeamProps {
 
 /**
  * Magic UI BorderBeam — subtle specular light beam gliding smoothly along a card border.
- * Tuned to cool architectural zinc/sky tones by default rather than loud neon gradients.
+ * Tuned to retro-futuristic Cerulean sky tones by default.
  */
 export function BorderBeam({
   className = '',
@@ -22,8 +22,8 @@ export function BorderBeam({
   delay = 0,
   borderWidth = 1.5,
   radius = 16,
-  colorFrom = '#71717a',
-  colorTo = '#18181b',
+  colorFrom = '#38bdf8',
+  colorTo = '#0072ce',
 }: BorderBeamProps) {
   const style = {
     '--beam-duration': `${duration}s`,
