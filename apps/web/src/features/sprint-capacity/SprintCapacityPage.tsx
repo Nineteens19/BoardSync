@@ -3,12 +3,21 @@ import {
   dropTargetForElements,
   monitorForElements,
 } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
-import { AlertTriangle, Copy, GripVertical, Plus, ShieldAlert } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowDownToLine,
+  Copy,
+  GripVertical,
+  Plus,
+  ShieldAlert,
+  SlidersHorizontal,
+  UserPlus,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
-import type { WorkItemViewDTO } from '../../stores/board.store.js';
+import type { BoardMemberDTO, WorkItemViewDTO } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
 
 interface SprintDTO {
@@ -218,46 +227,105 @@ function MemberCapacityBarDropTarget({
 export function SprintCapacityPage() {
   const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
-  const { setActiveProject } = useProjectStore();
+  const { projects, setActiveProject } = useProjectStore();
 
   const [sprints, setSprints] = useState<SprintDTO[]>([]);
   const [selectedSprintId, setSelectedSprintId] = useState<string>('');
   const [capacity, setCapacity] = useState<SprintCapacityResponse | null>(null);
+  const [projectMembers, setProjectMembers] = useState<BoardMemberDTO[]>([]);
+  const [backlogStories, setBacklogStories] = useState<WorkItemViewDTO[]>([]);
+  const [loading, setLoading] = useState(false);
+
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
   const [newStart, setNewStart] = useState(new Date().toISOString().slice(0, 10));
   const [newEnd, setNewEnd] = useState(
     new Date(Date.now() + 13 * 86_400_000).toISOString().slice(0, 10),
   );
-  const [message, setMessage] = useState<string | null>(null);
 
-  async function loadSprints(preferredId?: string) {
-    if (!projectId) return;
-    const res = await apiRequest<{ sprints: SprintDTO[] }>(
-      `/api/v1/projects/${projectId}/sprints`,
-    );
-    setSprints(res.sprints);
-    const chosen =
-      preferredId ??
-      selectedSprintId ??
-      res.sprints.find((s) => s.status === 'ACTIVE')?.id ??
-      res.sprints[0]?.id ??
-      '';
-    if (chosen) {
+  const [showCapModal, setShowCapModal] = useState(false);
+  const [capDrafts, setCapDrafts] = useState<
+    Array<{ userId: string; displayName: string; dailyHours: string; activity: string }>
+  >([]);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const activeProject = projects.find((p) => p.id === projectId) ?? null;
+
+  async function loadProjectSprintContext(targetProjectId: string, preferredSprintId?: string) {
+    setLoading(true);
+    setError(null);
+    try {
+      const [sprintsRes, boardRes, wiRes] = await Promise.all([
+        apiRequest<{ sprints: SprintDTO[] }>(`/api/v1/projects/${targetProjectId}/sprints`),
+        apiRequest<{ members: BoardMemberDTO[] }>(`/api/v1/projects/${targetProjectId}/board`),
+        apiRequest<{ items: WorkItemViewDTO[] }>(`/api/v1/projects/${targetProjectId}/work-items`),
+      ]);
+
+      setSprints(sprintsRes.sprints);
+      setProjectMembers(boardRes.members);
+      setBacklogStories(
+        wiRes.items.filter(
+          (i) =>
+            (i.type === 'STORY' || (i.type === 'BUG' && i.bugLevel === 'STORY_LEVEL')) &&
+            i.iterationId === null,
+        ),
+      );
+
+      // Strictly pick a sprint that belongs to THIS project (never carry over previous project's sprint!)
+      const validPreferred = preferredSprintId
+        ? sprintsRes.sprints.find((s) => s.id === preferredSprintId)?.id
+        : undefined;
+      const chosen =
+        validPreferred ??
+        sprintsRes.sprints.find((s) => s.status === 'ACTIVE')?.id ??
+        sprintsRes.sprints[0]?.id ??
+        '';
+
       setSelectedSprintId(chosen);
-      await loadCapacity(chosen);
+      if (chosen) {
+        const capRes = await apiRequest<SprintCapacityResponse>(
+          `/api/v1/sprints/${chosen}/capacity`,
+        );
+        setCapacity(capRes);
+      } else {
+        setCapacity(null);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load sprint data.');
+    } finally {
+      setLoading(false);
     }
   }
 
-  async function loadCapacity(sprintId: string) {
-    const res = await apiRequest<SprintCapacityResponse>(`/api/v1/sprints/${sprintId}/capacity`);
-    setCapacity(res);
+  async function refreshCurrentSprint(sprintId: string) {
+    if (!projectId) return;
+    const [capRes, wiRes] = await Promise.all([
+      apiRequest<SprintCapacityResponse>(`/api/v1/sprints/${sprintId}/capacity`),
+      apiRequest<{ items: WorkItemViewDTO[] }>(`/api/v1/projects/${projectId}/work-items`),
+    ]);
+    setCapacity(capRes);
+    setBacklogStories(
+      wiRes.items.filter(
+        (i) =>
+          (i.type === 'STORY' || (i.type === 'BUG' && i.bugLevel === 'STORY_LEVEL')) &&
+          i.iterationId === null,
+      ),
+    );
   }
 
+  // Strictly reset state on projectId change so Sprint is ALWAYS 100% scoped to current project
   useEffect(() => {
     if (!projectId) return;
     setActiveProject(projectId);
-    void loadSprints();
+    setSprints([]);
+    setSelectedSprintId('');
+    setCapacity(null);
+    setProjectMembers([]);
+    setBacklogStories([]);
+    setMessage(null);
+    setError(null);
+    void loadProjectSprintContext(projectId);
   }, [projectId, setActiveProject]);
 
   useEffect(() => {
@@ -271,28 +339,107 @@ export function SprintCapacityPage() {
         void apiRequest(`/api/v1/work-items/${workItemId}/reassign`, {
           method: 'PATCH',
           body: JSON.stringify({ assigneeId }),
-        }).then(() => {
-          if (selectedSprintId) void loadCapacity(selectedSprintId);
-        });
+        })
+          .then(() => {
+            if (selectedSprintId) void refreshCurrentSprint(selectedSprintId);
+          })
+          .catch((err) => setError(err instanceof Error ? err.message : 'Reassign failed.'));
       },
     });
-  }, [selectedSprintId]);
+  }, [selectedSprintId, projectId]);
 
   async function handleCreateSprint(e: FormEvent) {
     e.preventDefault();
     if (!projectId) return;
-    const res = await apiRequest<{ sprint: SprintDTO }>(`/api/v1/projects/${projectId}/sprints`, {
-      method: 'POST',
-      body: JSON.stringify({
-        name: newName,
-        startDate: newStart,
-        endDate: newEnd,
-        status: 'ACTIVE',
+    setError(null);
+    try {
+      const res = await apiRequest<{ sprint: SprintDTO }>(`/api/v1/projects/${projectId}/sprints`, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: newName,
+          startDate: newStart,
+          endDate: newEnd,
+          status: 'ACTIVE',
+        }),
+      });
+      // Automatically seed 8h/day default capacity for all current project members so Sprint connects immediately!
+      for (const member of projectMembers) {
+        await apiRequest(`/api/v1/sprints/${res.sprint.id}/capacity`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            userId: member.userId,
+            dailyHours: 8,
+            activity: 'Development',
+          }),
+        }).catch(() => undefined);
+      }
+      setShowCreate(false);
+      setNewName('');
+      setMessage(`สร้าง "${res.sprint.name}" และตั้งค่า Capacity เริ่มต้นให้สมาชิกในโปรเจกต์เรียบร้อยแล้ว`);
+      await loadProjectSprintContext(projectId, res.sprint.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create sprint.');
+    }
+  }
+
+  async function handleSeedAllProjectMembersCapacity() {
+    if (!selectedSprintId || projectMembers.length === 0) return;
+    setError(null);
+    try {
+      for (const member of projectMembers) {
+        await apiRequest(`/api/v1/sprints/${selectedSprintId}/capacity`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            userId: member.userId,
+            dailyHours: 8,
+            activity: 'Development',
+          }),
+        });
+      }
+      setMessage(`ตั้งค่า Capacity เริ่มต้น (8 ชม./วัน) ให้สมาชิกทั้ง ${projectMembers.length} คนในโปรเจกต์แล้ว`);
+      await refreshCurrentSprint(selectedSprintId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to initialize member capacities.');
+    }
+  }
+
+  function openCapacityEditor() {
+    const existingByUser = new Map((capacity?.entries ?? []).map((e) => [e.userId, e]));
+    setCapDrafts(
+      projectMembers.map((m) => {
+        const ex = existingByUser.get(m.userId);
+        return {
+          userId: m.userId,
+          displayName: m.displayName,
+          dailyHours: ex ? String(ex.dailyHours) : '8',
+          activity: ex ? ex.activity : 'Development',
+        };
       }),
-    });
-    setShowCreate(false);
-    setNewName('');
-    await loadSprints(res.sprint.id);
+    );
+    setShowCapModal(true);
+  }
+
+  async function handleSaveCapacities(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedSprintId) return;
+    setError(null);
+    try {
+      for (const row of capDrafts) {
+        await apiRequest(`/api/v1/sprints/${selectedSprintId}/capacity`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            userId: row.userId,
+            dailyHours: Number(row.dailyHours) || 0,
+            activity: row.activity || 'Development',
+          }),
+        });
+      }
+      setShowCapModal(false);
+      setMessage('บันทึกกำลังการผลิต (Capacity) ของสมาชิกในโปรเจกต์เรียบร้อยแล้ว');
+      await refreshCurrentSprint(selectedSprintId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save capacities.');
+    }
   }
 
   async function handleCopyCapacity() {
@@ -307,10 +454,11 @@ export function SprintCapacityPage() {
       },
     );
     setMessage(`คัดลอก Capacity ${res.copiedCount} รายการจาก ${prevSprint.name} เรียบร้อยแล้ว`);
-    await loadCapacity(selectedSprintId);
+    await refreshCurrentSprint(selectedSprintId);
   }
 
   async function handleAtomicMoveStory(storyId: string, targetIterationId: string) {
+    if (!storyId) return;
     const res = await apiRequest<{ movedCount: number }>(
       `/api/v1/work-items/${storyId}/move-sprint`,
       {
@@ -319,21 +467,25 @@ export function SprintCapacityPage() {
       },
     );
     setMessage(`ย้าย Story + Task ลูกแบบ Atomic สำเร็จ (${res.movedCount} รายการ)`);
-    if (selectedSprintId) await loadCapacity(selectedSprintId);
+    if (selectedSprintId) await refreshCurrentSprint(selectedSprintId);
   }
 
-  const displayNameMap = new Map(
-    (capacity?.entries ?? []).map((e) => [e.userId, e.displayName]),
-  );
-  const activityMap = new Map(
-    (capacity?.entries ?? []).map((e) => [e.userId, e.activity]),
-  );
+  const displayNameMap = new Map([
+    ...projectMembers.map((m) => [m.userId, m.displayName] as const),
+    ...(capacity?.entries ?? []).map((e) => [e.userId, e.displayName] as const),
+  ]);
+  const activityMap = new Map((capacity?.entries ?? []).map((e) => [e.userId, e.activity]));
 
   return (
     <div className="space-y-5">
-      {/* Header Toolbar (Figma Screen 03) */}
+      {/* Header Toolbar clearly anchored to current project */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {activeProject && (
+            <span className="rounded-md bg-indigo-50 px-2 py-1 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              {activeProject.projectKey}
+            </span>
+          )}
           <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             {t('sprints.title')}
           </h1>
@@ -342,8 +494,9 @@ export function SprintCapacityPage() {
               data-testid="sprint-select"
               value={selectedSprintId}
               onChange={(e) => {
-                setSelectedSprintId(e.target.value);
-                if (e.target.value) void loadCapacity(e.target.value);
+                const nextId = e.target.value;
+                setSelectedSprintId(nextId);
+                if (nextId) void refreshCurrentSprint(nextId);
               }}
               className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             >
@@ -357,6 +510,17 @@ export function SprintCapacityPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {selectedSprintId && (
+            <button
+              type="button"
+              onClick={openCapacityEditor}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              ตั้งค่า Capacity สมาชิก ({projectMembers.length})
+            </button>
+          )}
+
           <button
             data-testid="sprint-copy-capacity-button"
             type="button"
@@ -380,18 +544,26 @@ export function SprintCapacityPage() {
         </div>
       </div>
 
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+          {error}
+        </div>
+      )}
+
       {message && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-medium text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300">
           {message}
         </div>
       )}
 
-      {/* Guided Empty State if no sprint yet */}
-      {sprints.length === 0 && (
+      {/* Guided Empty State scoped to THIS project */}
+      {!loading && sprints.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
-          <div className="text-sm font-bold">ยังไม่มี Sprint ในโปรเจกต์นี้</div>
+          <div className="text-sm font-bold">
+            โปรเจกต์ {activeProject ? `"${activeProject.name}"` : 'นี้'} ยังไม่มี Sprint
+          </div>
           <p className="max-w-md text-xs text-slate-500">
-            เริ่มต้นวางแผนรอบการทำงานโดยสร้าง Sprint แรก เพื่อติดตามกำลังการผลิตของทีมและลากโอนงานข้ามสมาชิกได้ทันที
+            เมื่อสร้าง Sprint ใหม่ ระบบจะเชื่อมสมาชิกทั้ง {projectMembers.length} คนของโปรเจกต์นี้พร้อมตั้งค่า Capacity เริ่มต้นให้ทันที
           </p>
           <button
             type="button"
@@ -399,7 +571,7 @@ export function SprintCapacityPage() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
           >
             <Plus className="h-3.5 w-3.5" />
-            สร้าง Sprint แรก
+            สร้าง Sprint แรกของโปรเจกต์นี้
           </button>
         </div>
       )}
@@ -407,45 +579,80 @@ export function SprintCapacityPage() {
       {/* Split-Pane Layout matching Figma Screen 03 */}
       {capacity && (
         <div className="grid gap-5 lg:grid-cols-12">
-          {/* Left Pane (7 cols): Atomic Stories + Draggable Tasks */}
+          {/* Left Pane (7 cols): Pull from Backlog + Atomic Stories + Draggable Tasks */}
           <div className="space-y-4 lg:col-span-7">
+            {/* Pull Unassigned Backlog Stories into THIS Sprint */}
+            {backlogStories.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 text-xs dark:border-indigo-900 dark:bg-indigo-950/30">
+                <div className="flex items-center gap-2 font-semibold text-indigo-900 dark:text-indigo-200">
+                  <ArrowDownToLine className="h-4 w-4 text-indigo-600" />
+                  ดึง Story จาก Backlog ของโปรเจกต์นี้เข้า {capacity.iteration.name} (พร้อม Task ลูก)
+                </div>
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      void handleAtomicMoveStory(e.target.value, selectedSprintId);
+                      e.target.value = '';
+                    }
+                  }}
+                  className="rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-200"
+                >
+                  <option value="">+ เลือก Story ที่จะดึงเข้า Sprint...</option>
+                  {backlogStories.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      [{st.storyPoints} pts] {st.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
               <h2 className="mb-3 text-[13px] font-bold text-slate-900 dark:text-white">
                 {t('sprints.atomicStoryMove')}
               </h2>
-              <div className="space-y-2">
-                {capacity.sprintItems
-                  .filter((i) => i.type === 'STORY')
-                  .map((story) => (
-                    <div
-                      key={story.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
-                    >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                          STORY
-                        </span>
-                        <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
-                          {story.title}
-                        </span>
-                        <span className="text-[11px] text-slate-400">{story.storyPoints} pts</span>
-                      </div>
-                      <select
-                        data-testid="story-move-sprint-select"
-                        defaultValue={selectedSprintId}
-                        onChange={(e) => void handleAtomicMoveStory(story.id, e.target.value)}
-                        className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium dark:border-slate-700 dark:bg-slate-900"
+              {capacity.sprintItems.filter((i) => i.type === 'STORY').length === 0 ? (
+                <p className="text-xs text-slate-400">
+                  ยังไม่มี Story ใน Sprint นี้ — ดึงจาก Backlog ด้านบนหรือกำหนด Sprint ที่หน้า Backlog 4 ระดับ
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {capacity.sprintItems
+                    .filter((i) => i.type === 'STORY')
+                    .map((story) => (
+                      <div
+                        key={story.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
                       >
-                        <option value="">Backlog (Unassign)</option>
-                        {sprints.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  ))}
-              </div>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                            STORY
+                          </span>
+                          <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                            {story.title}
+                          </span>
+                          <span className="text-[11px] text-slate-400">
+                            {story.storyPoints} pts
+                          </span>
+                        </div>
+                        <select
+                          data-testid="story-move-sprint-select"
+                          value={selectedSprintId}
+                          onChange={(e) => void handleAtomicMoveStory(story.id, e.target.value)}
+                          className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium dark:border-slate-700 dark:bg-slate-900"
+                        >
+                          <option value="">ย้ายกลับ Backlog</option>
+                          {sprints.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                </div>
+              )}
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
@@ -455,21 +662,26 @@ export function SprintCapacityPage() {
               <p className="mb-3 mt-0.5 text-[11px] text-slate-500">
                 {t('sprints.dragTasksHint')}
               </p>
-              <div className="space-y-2">
-                {capacity.sprintItems
-                  .filter((i) => i.type === 'TASK' || i.type === 'BUG')
-                  .map((task) => (
-                    <DraggableSprintTask
-                      key={task.id}
-                      item={task}
-                      assigneeName={
-                        task.assigneeId
-                          ? (displayNameMap.get(task.assigneeId) ?? 'Member')
-                          : 'Unassigned'
-                      }
-                    />
-                  ))}
-              </div>
+              {capacity.sprintItems.filter((i) => i.type === 'TASK' || i.type === 'BUG').length ===
+              0 ? (
+                <p className="text-xs text-slate-400">ยังไม่มี Task / Bug ใน Sprint นี้</p>
+              ) : (
+                <div className="space-y-2">
+                  {capacity.sprintItems
+                    .filter((i) => i.type === 'TASK' || i.type === 'BUG')
+                    .map((task) => (
+                      <DraggableSprintTask
+                        key={task.id}
+                        item={task}
+                        assigneeName={
+                          task.assigneeId
+                            ? (displayNameMap.get(task.assigneeId) ?? 'Member')
+                            : 'Unassigned'
+                        }
+                      />
+                    ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -502,31 +714,55 @@ export function SprintCapacityPage() {
               </div>
             </div>
 
-            {capacity.summary.members.map((m) => (
-              <MemberCapacityBarDropTarget
-                key={m.userId}
-                userId={m.userId}
-                displayName={displayNameMap.get(m.userId) ?? m.userId}
-                activity={activityMap.get(m.userId) ?? 'Development'}
-                metric={m}
-                externalBusy={capacity.externalBusyByUserId[m.userId]}
-              />
-            ))}
+            {capacity.summary.members.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-xs dark:border-slate-700 dark:bg-slate-900">
+                <p className="font-semibold text-slate-700 dark:text-slate-200">
+                  ยังไม่ได้กำหนด Capacity ของสมาชิกใน Sprint นี้
+                </p>
+                <p className="mt-1 text-slate-500">
+                  พบสมาชิกในโปรเจกต์นี้ {projectMembers.length} คน
+                </p>
+                {projectMembers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleSeedAllProjectMembersCapacity()}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" />
+                    ดึงสมาชิกทั้ง {projectMembers.length} คน (ตั้งเริ่มต้น 8 ชม./วัน)
+                  </button>
+                )}
+              </div>
+            ) : (
+              capacity.summary.members.map((m) => (
+                <MemberCapacityBarDropTarget
+                  key={m.userId}
+                  userId={m.userId}
+                  displayName={displayNameMap.get(m.userId) ?? m.userId}
+                  activity={activityMap.get(m.userId) ?? 'Development'}
+                  metric={m}
+                  externalBusy={capacity.externalBusyByUserId[m.userId]}
+                />
+              ))
+            )}
           </div>
         </div>
       )}
 
+      {/* Create Sprint Modal */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
           <form
             onSubmit={(e) => void handleCreateSprint(e)}
             className="w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
           >
-            <h2 className="text-sm font-bold">{t('sprints.createSprint')}</h2>
+            <h2 className="text-sm font-bold">
+              {t('sprints.createSprint')} {activeProject ? `(${activeProject.projectKey})` : ''}
+            </h2>
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Sprint 12 — Checkout & Overlap"
+              placeholder="Sprint 1 — Core Setup"
               required
               autoFocus
               className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
@@ -560,6 +796,70 @@ export function SprintCapacityPage() {
                 className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 {t('app.create')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Member Capacity Editor Modal */}
+      {showCapModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+          <form
+            onSubmit={(e) => void handleSaveCapacities(e)}
+            className="w-full max-w-lg space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <h2 className="text-sm font-bold">
+              ตั้งค่ากำลังการผลิตสมาชิก ({capacity?.iteration.name})
+            </h2>
+            <div className="max-h-72 space-y-2.5 overflow-y-auto">
+              {capDrafts.map((row, idx) => (
+                <div
+                  key={row.userId}
+                  className="grid grid-cols-12 items-center gap-2 rounded-lg border border-slate-200 p-2.5 text-xs dark:border-slate-800"
+                >
+                  <span className="col-span-5 truncate font-semibold">{row.displayName}</span>
+                  <input
+                    value={row.activity}
+                    onChange={(e) => {
+                      const next = [...capDrafts];
+                      next[idx] = { ...row, activity: e.target.value };
+                      setCapDrafts(next);
+                    }}
+                    className="col-span-4 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  />
+                  <div className="col-span-3 flex items-center gap-1">
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="24"
+                      value={row.dailyHours}
+                      onChange={(e) => {
+                        const next = [...capDrafts];
+                        next[idx] = { ...row, dailyHours: e.target.value };
+                        setCapDrafts(next);
+                      }}
+                      className="w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-right font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <span className="text-[10px] text-slate-400">h/d</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowCapModal(false)}
+                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs dark:border-slate-700"
+              >
+                {t('app.cancel')}
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                {t('app.save')}
               </button>
             </div>
           </form>

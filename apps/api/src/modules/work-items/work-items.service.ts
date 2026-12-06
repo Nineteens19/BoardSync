@@ -9,6 +9,7 @@ import type { Database } from '../../db/pool.js';
 import {
   boardColumns,
   projects,
+  sprintIterations,
   swimlanes,
   users,
   workItemComments,
@@ -233,6 +234,23 @@ export class WorkItemsService {
     private readonly eventBus: RealtimeEventBus,
   ) {}
 
+  private async assertIterationBelongsToProject(
+    projectId: string,
+    iterationId: string,
+  ): Promise<void> {
+    const [sprint] = await this.db
+      .select({ id: sprintIterations.id, projectId: sprintIterations.projectId })
+      .from(sprintIterations)
+      .where(and(eq(sprintIterations.id, iterationId), eq(sprintIterations.projectId, projectId)))
+      .limit(1);
+    if (!sprint) {
+      throw badRequest(
+        'VALIDATION_ERROR',
+        'Selected sprint does not belong to this project.',
+      );
+    }
+  }
+
   async ensureDefaultBoardConfig(projectId: string): Promise<{
     columns: (typeof boardColumns.$inferSelect)[];
     lanes: (typeof swimlanes.$inferSelect)[];
@@ -442,6 +460,10 @@ export class WorkItemsService {
     let targetSwimlaneId = input.swimlaneId ?? null;
     let initialState = 'NEW';
 
+    if (input.iterationId) {
+      await this.assertIterationBelongsToProject(input.projectId, input.iterationId);
+    }
+
     if (isBoardEligible) {
       const { columns, lanes } = await this.ensureDefaultBoardConfig(input.projectId);
       const chosenCol = targetColumnId
@@ -639,6 +661,10 @@ export class WorkItemsService {
       if (!check.valid) {
         throw badRequest(check.code, check.message);
       }
+    }
+
+    if (input.iterationId) {
+      await this.assertIterationBelongsToProject(existing.projectId, input.iterationId);
     }
 
     const expectedVersion = input.version ?? existing.version;

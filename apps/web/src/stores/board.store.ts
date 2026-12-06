@@ -70,6 +70,15 @@ export interface BoardMemberDTO {
   email: string;
 }
 
+export interface SprintOptionDTO {
+  id: string;
+  projectId: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  status: 'PLANNED' | 'ACTIVE' | 'COMPLETED';
+}
+
 export interface BoardSnapshotApiResponse {
   projectId: string;
   snapshotVersion: number;
@@ -82,6 +91,7 @@ export interface BoardSnapshotApiResponse {
 
 interface BoardStoreState {
   projectId: string | null;
+  activeIterationId: string | null;
   syncState: SyncState;
   itemMetaById: Record<string, WorkItemViewDTO>;
   columns: BoardColumnDTO[];
@@ -96,7 +106,7 @@ interface BoardStoreState {
   onWsConnected: () => void;
   onWsDisconnected: () => void;
   onWsEvent: (msg: ServerBoardWsMessage) => void;
-  fetchSnapshot: (projectId: string) => Promise<void>;
+  fetchSnapshot: (projectId: string, iterationId?: string) => Promise<void>;
   optimisticMoveCard: (params: {
     itemId: string;
     columnId: string;
@@ -141,6 +151,7 @@ function mergeWsItemIntoMeta(
 
 export const useBoardStore = create<BoardStoreState>((set, get) => ({
   projectId: null,
+  activeIterationId: null,
   syncState: ReplayQueueStateMachine.createInitialState(),
   itemMetaById: {},
   columns: [],
@@ -198,16 +209,52 @@ export const useBoardStore = create<BoardStoreState>((set, get) => ({
     }
   },
 
-  fetchSnapshot: async (projectId: string) => {
-    set({ loading: true, projectId });
+  fetchSnapshot: async (projectId: string, iterationId?: string) => {
+    const normalizedIterationId = iterationId || null;
+    const prev = get();
+    const projectChanged = prev.projectId !== projectId;
+    const sprintChanged = prev.activeIterationId !== normalizedIterationId;
+
+    if (projectChanged) {
+      set({
+        loading: true,
+        projectId,
+        activeIterationId: normalizedIterationId,
+        syncState: ReplayQueueStateMachine.createInitialState(),
+        itemMetaById: {},
+        columns: [],
+        swimlanes: [],
+        ancestorContext: {},
+        members: [],
+      });
+    } else if (sprintChanged) {
+      set({
+        loading: true,
+        activeIterationId: normalizedIterationId,
+        syncState: ReplayQueueStateMachine.createInitialState(),
+        itemMetaById: {},
+      });
+    } else {
+      set({ loading: true, projectId, activeIterationId: normalizedIterationId });
+    }
+
     try {
-      const data = await apiRequest<BoardSnapshotApiResponse>(`/api/v1/projects/${projectId}/board`);
+      const qs = normalizedIterationId
+        ? `?iterationId=${encodeURIComponent(normalizedIterationId)}`
+        : '';
+      const data = await apiRequest<BoardSnapshotApiResponse>(
+        `/api/v1/projects/${projectId}/board${qs}`,
+      );
       const nextMeta: Record<string, WorkItemViewDTO> = {};
       for (const item of data.items) {
         nextMeta[item.id] = item;
       }
 
       set((state) => {
+        // Ignore stale responses if user already switched project or sprint
+        if (state.projectId !== projectId || state.activeIterationId !== normalizedIterationId) {
+          return state;
+        }
         const nextSync = ReplayQueueStateMachine.onSnapshotLoaded(state.syncState, {
           snapshotVersion: data.snapshotVersion,
           items: data.items.map(toSyncItem),
@@ -230,6 +277,7 @@ export const useBoardStore = create<BoardStoreState>((set, get) => ({
         }
         return {
           projectId,
+          activeIterationId: normalizedIterationId,
           syncState: nextSync,
           itemMetaById: nextMeta,
           columns: data.columns,
@@ -339,7 +387,7 @@ export const useBoardStore = create<BoardStoreState>((set, get) => ({
       });
 
       if (err instanceof ApiError && err.status === 409 && state.projectId) {
-        await get().fetchSnapshot(state.projectId);
+        await get().fetchSnapshot(state.projectId, state.activeIterationId ?? undefined);
       }
     }
   },

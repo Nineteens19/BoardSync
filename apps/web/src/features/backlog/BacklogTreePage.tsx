@@ -1,10 +1,14 @@
-import { GitBranchPlus, Plus } from 'lucide-react';
+import { Calendar, GitBranchPlus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
 import { useAuthStore } from '../../stores/auth.store.js';
-import type { BoardMemberDTO, WorkItemViewDTO } from '../../stores/board.store.js';
+import type {
+  BoardMemberDTO,
+  SprintOptionDTO,
+  WorkItemViewDTO,
+} from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
 import { WorkItemDetailDrawer } from './WorkItemDetailDrawer.js';
 
@@ -25,10 +29,13 @@ export function BacklogTreePage() {
   const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const { user } = useAuthStore();
-  const { setActiveProject } = useProjectStore();
+  const { projects, setActiveProject } = useProjectStore();
+  const activeProject = projects.find((p) => p.id === projectId);
 
   const [items, setItems] = useState<WorkItemViewDTO[]>([]);
   const [members, setMembers] = useState<BoardMemberDTO[]>([]);
+  const [sprints, setSprints] = useState<SprintOptionDTO[]>([]);
+  const [sprintFilter, setSprintFilter] = useState<string>('ALL');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<WorkItemViewDTO | null>(null);
@@ -43,21 +50,24 @@ export function BacklogTreePage() {
   const [createType, setCreateType] = useState<WorkItemViewDTO['type']>('STORY');
   const [bugLevel, setBugLevel] = useState<'TASK_LEVEL' | 'STORY_LEVEL'>('TASK_LEVEL');
   const [parentId, setParentId] = useState<string>('');
+  const [createIterationId, setCreateIterationId] = useState<string>('');
   const [title, setTitle] = useState('');
   const [originalEstimate, setOriginalEstimate] = useState('4');
   const [storyPoints, setStoryPoints] = useState('3');
 
-  async function loadBacklog() {
-    if (!projectId) return;
+  async function loadBacklog(targetProjectId = projectId) {
+    if (!targetProjectId) return;
     setLoading(true);
     setError(null);
     try {
-      const [wiRes, boardRes] = await Promise.all([
-        apiRequest<{ items: WorkItemViewDTO[] }>(`/api/v1/projects/${projectId}/work-items`),
-        apiRequest<{ members: BoardMemberDTO[] }>(`/api/v1/projects/${projectId}/board`),
+      const [wiRes, boardRes, sprintsRes] = await Promise.all([
+        apiRequest<{ items: WorkItemViewDTO[] }>(`/api/v1/projects/${targetProjectId}/work-items`),
+        apiRequest<{ members: BoardMemberDTO[] }>(`/api/v1/projects/${targetProjectId}/board`),
+        apiRequest<{ sprints: SprintOptionDTO[] }>(`/api/v1/projects/${targetProjectId}/sprints`),
       ]);
       setItems(wiRes.items);
       setMembers(boardRes.members);
+      setSprints(sprintsRes.sprints);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load backlog.');
     } finally {
@@ -68,12 +78,51 @@ export function BacklogTreePage() {
   useEffect(() => {
     if (!projectId) return;
     setActiveProject(projectId);
-    void loadBacklog();
+    // Reset project-scoped state cleanly when switching projects
+    setItems([]);
+    setMembers([]);
+    setSprints([]);
+    setSprintFilter('ALL');
+    setSelectedItem(null);
+    setInlineSplitStoryId(null);
+    setError(null);
+    void loadBacklog(projectId);
   }, [projectId, setActiveProject]);
+
+  const sprintById = useMemo(() => {
+    const map = new Map<string, SprintOptionDTO>();
+    for (const s of sprints) {
+      map.set(s.id, s);
+    }
+    return map;
+  }, [sprints]);
+
+  const visibleItems = useMemo(() => {
+    if (sprintFilter === 'ALL') return items;
+    const byId = new Map<string, WorkItemViewDTO>();
+    for (const item of items) byId.set(item.id, item);
+
+    const included = new Set<string>();
+    for (const item of items) {
+      const matches =
+        sprintFilter === 'BACKLOG'
+          ? (item.type === 'STORY' || item.type === 'TASK' || item.type === 'BUG') &&
+            item.iterationId === null
+          : item.iterationId === sprintFilter;
+      if (matches) {
+        let cur: WorkItemViewDTO | undefined = item;
+        while (cur) {
+          included.add(cur.id);
+          cur = cur.parentId ? byId.get(cur.parentId) : undefined;
+        }
+      }
+    }
+    return items.filter((item) => included.has(item.id));
+  }, [items, sprintFilter]);
 
   const tree = useMemo<TreeNode[]>(() => {
     const byId = new Map<string, TreeNode>();
-    for (const item of items) {
+    for (const item of visibleItems) {
       byId.set(item.id, { item, children: [] });
     }
     const roots: TreeNode[] = [];
@@ -85,7 +134,7 @@ export function BacklogTreePage() {
       }
     }
     return roots;
-  }, [items]);
+  }, [visibleItems]);
 
   const storyParents = useMemo(
     () =>
@@ -101,6 +150,7 @@ export function BacklogTreePage() {
     e.preventDefault();
     if (!projectId || !inlineTaskTitle.trim()) return;
     setError(null);
+    const parentStory = items.find((i) => i.id === storyId);
     try {
       const res = await apiRequest<{ item: WorkItemViewDTO }>(
         `/api/v1/projects/${projectId}/work-items`,
@@ -109,6 +159,7 @@ export function BacklogTreePage() {
           body: JSON.stringify({
             type: 'TASK',
             parentId: storyId,
+            iterationId: parentStory?.iterationId ?? null,
             assigneeId: user?.id ?? null,
             title: inlineTaskTitle.trim(),
             originalEstimate: Number(inlineTaskEst) || 0,
@@ -127,6 +178,8 @@ export function BacklogTreePage() {
     e.preventDefault();
     if (!projectId || !title.trim()) return;
     setError(null);
+    const supportsSprint =
+      createType === 'STORY' || createType === 'TASK' || createType === 'BUG';
     try {
       const res = await apiRequest<{ item: WorkItemViewDTO }>(
         `/api/v1/projects/${projectId}/work-items`,
@@ -136,6 +189,7 @@ export function BacklogTreePage() {
             type: createType,
             bugLevel: createType === 'BUG' ? bugLevel : undefined,
             parentId: parentId || null,
+            iterationId: supportsSprint ? createIterationId || null : null,
             assigneeId: createType === 'TASK' ? (user?.id ?? null) : null,
             title: title.trim(),
             originalEstimate:
@@ -192,6 +246,16 @@ export function BacklogTreePage() {
             <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               {item.state}
             </span>
+            {item.iterationId && sprintById.has(item.iterationId) ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <Calendar className="h-2.5 w-2.5" />
+                {sprintById.get(item.iterationId)!.name}
+              </span>
+            ) : item.type === 'STORY' ? (
+              <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-400 dark:bg-slate-800">
+                Backlog
+              </span>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
@@ -273,25 +337,52 @@ export function BacklogTreePage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-            {t('backlog.title')}
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              {t('backlog.title')}
+            </h1>
+            {activeProject && (
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                {activeProject.projectKey}
+              </span>
+            )}
+          </div>
           <p className="text-xs text-slate-500">{t('backlog.subtitle')}</p>
         </div>
-        <button
-          data-testid="backlog-create-item-button"
-          type="button"
-          onClick={() => {
-            setCreateType('STORY');
-            setParentId('');
-            setTitle('');
-            setShowCreate(true);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
-        >
-          <Plus className="h-4 w-4" />
-          {t('backlog.createItem')}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            data-testid="backlog-sprint-filter"
+            value={sprintFilter}
+            onChange={(e) => setSprintFilter(e.target.value)}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <option value="ALL">ทุก Sprint & Backlog</option>
+            <option value="BACKLOG">เฉพาะ Backlog (ยังไม่ลง Sprint)</option>
+            {sprints.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.status})
+              </option>
+            ))}
+          </select>
+
+          <button
+            data-testid="backlog-create-item-button"
+            type="button"
+            onClick={() => {
+              setCreateType('STORY');
+              setParentId('');
+              setCreateIterationId(
+                sprintFilter !== 'ALL' && sprintFilter !== 'BACKLOG' ? sprintFilter : '',
+              );
+              setTitle('');
+              setShowCreate(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+          >
+            <Plus className="h-4 w-4" />
+            {t('backlog.createItem')}
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -366,7 +457,16 @@ export function BacklogTreePage() {
                 </label>
                 <select
                   value={parentId}
-                  onChange={(e) => setParentId(e.target.value)}
+                  onChange={(e) => {
+                    const nextParentId = e.target.value;
+                    setParentId(nextParentId);
+                    if (createType === 'TASK' || createType === 'BUG') {
+                      const parentObj = items.find((i) => i.id === nextParentId);
+                      if (parentObj?.iterationId) {
+                        setCreateIterationId(parentObj.iterationId);
+                      }
+                    }
+                  }}
                   required={createType === 'TASK'}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
                 >
@@ -379,6 +479,26 @@ export function BacklogTreePage() {
                   ).map((p) => (
                     <option key={p.id} value={p.id}>
                       [{p.type}] {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {(createType === 'STORY' || createType === 'TASK' || createType === 'BUG') && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold">
+                  Sprint ของโปรเจกต์นี้ (ไม่บังคับ)
+                </label>
+                <select
+                  value={createIterationId}
+                  onChange={(e) => setCreateIterationId(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
+                  {sprints.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.status})
                     </option>
                   ))}
                 </select>
@@ -449,11 +569,13 @@ export function BacklogTreePage() {
         <WorkItemDetailDrawer
           item={selectedItem}
           members={members}
+          sprints={sprints}
           onClose={() => setSelectedItem(null)}
           onUpdated={(updated) => {
             setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
             setSelectedItem(updated);
           }}
+          onSprintMoved={() => void loadBacklog(projectId)}
           onDeleted={(id) => {
             setItems((prev) => prev.filter((i) => i.id !== id));
             setSelectedItem(null);

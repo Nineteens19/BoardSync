@@ -2,7 +2,11 @@ import { History, MessageSquare, Trash2, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiRequest } from '../../lib/api-client.js';
-import type { BoardMemberDTO, WorkItemViewDTO } from '../../stores/board.store.js';
+import type {
+  BoardMemberDTO,
+  SprintOptionDTO,
+  WorkItemViewDTO,
+} from '../../stores/board.store.js';
 
 interface CommentDTO {
   id: string;
@@ -23,19 +27,33 @@ interface HistoryDTO {
 interface Props {
   item: WorkItemViewDTO;
   members: BoardMemberDTO[];
+  sprints?: SprintOptionDTO[];
   onClose: () => void;
   onUpdated: (item: WorkItemViewDTO) => void;
   onDeleted: (itemId: string) => void;
+  onSprintMoved?: () => void;
 }
 
-export function WorkItemDetailDrawer({ item, members, onClose, onUpdated, onDeleted }: Props) {
+export function WorkItemDetailDrawer({
+  item,
+  members,
+  sprints: propSprints,
+  onClose,
+  onUpdated,
+  onDeleted,
+  onSprintMoved,
+}: Props) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'details' | 'discussion' | 'history'>('details');
+
+  const [fetchedSprints, setFetchedSprints] = useState<SprintOptionDTO[]>([]);
+  const projectSprints = propSprints ?? fetchedSprints;
 
   const [title, setTitle] = useState(item.title);
   const [state, setState] = useState(item.state);
   const [priority, setPriority] = useState(item.priority);
   const [assigneeId, setAssigneeId] = useState(item.assigneeId ?? '');
+  const [iterationId, setIterationId] = useState(item.iterationId ?? '');
   const [storyPoints, setStoryPoints] = useState(String(item.storyPoints));
   const [originalEstimate, setOriginalEstimate] = useState(String(item.originalEstimate));
   const [completedWork, setCompletedWork] = useState(String(item.completedWork));
@@ -55,6 +73,7 @@ export function WorkItemDetailDrawer({ item, members, onClose, onUpdated, onDele
     setState(item.state);
     setPriority(item.priority);
     setAssigneeId(item.assigneeId ?? '');
+    setIterationId(item.iterationId ?? '');
     setStoryPoints(String(item.storyPoints));
     setOriginalEstimate(String(item.originalEstimate));
     setCompletedWork(String(item.completedWork));
@@ -63,6 +82,21 @@ export function WorkItemDetailDrawer({ item, members, onClose, onUpdated, onDele
     setDueDate(item.dueDate ?? '');
     setDescription(item.description);
   }, [item]);
+
+  useEffect(() => {
+    if (propSprints) return;
+    let cancelled = false;
+    void apiRequest<{ sprints: SprintOptionDTO[] }>(`/api/v1/projects/${item.projectId}/sprints`)
+      .then((res) => {
+        if (!cancelled) setFetchedSprints(res.sprints);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedSprints([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.projectId, propSprints]);
 
   useEffect(() => {
     if (activeTab === 'discussion') {
@@ -80,6 +114,11 @@ export function WorkItemDetailDrawer({ item, members, onClose, onUpdated, onDele
     e.preventDefault();
     setSaving(true);
     setError(null);
+    const nextIterationId = iterationId || null;
+    const isStoryContainer =
+      item.type === 'STORY' || (item.type === 'BUG' && item.bugLevel === 'STORY_LEVEL');
+    const sprintChanged = nextIterationId !== (item.iterationId ?? null);
+
     try {
       const res = await apiRequest<{ item: WorkItemViewDTO }>(`/api/v1/work-items/${item.id}`, {
         method: 'PATCH',
@@ -88,6 +127,7 @@ export function WorkItemDetailDrawer({ item, members, onClose, onUpdated, onDele
           state,
           priority: Number(priority),
           assigneeId: assigneeId || null,
+          iterationId: nextIterationId,
           storyPoints: Number(storyPoints) || 0,
           originalEstimate: Number(originalEstimate) || 0,
           completedWork: Number(completedWork) || 0,
@@ -98,6 +138,15 @@ export function WorkItemDetailDrawer({ item, members, onClose, onUpdated, onDele
           version: item.version,
         }),
       });
+
+      if (isStoryContainer && sprintChanged) {
+        await apiRequest(`/api/v1/work-items/${item.id}/move-sprint`, {
+          method: 'POST',
+          body: JSON.stringify({ iterationId: nextIterationId }),
+        });
+        onSprintMoved?.();
+      }
+
       onUpdated(res.item);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Save failed.');
@@ -265,6 +314,33 @@ export function WorkItemDetailDrawer({ item, members, onClose, onUpdated, onDele
                   </select>
                 </div>
               </div>
+
+              {(item.type === 'STORY' || item.type === 'TASK' || item.type === 'BUG') && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Sprint (Iteration ของโปรเจกต์นี้)
+                  </label>
+                  <select
+                    data-testid="wi-sprint-select"
+                    value={iterationId}
+                    onChange={(e) => setIterationId(e.target.value)}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
+                    {projectSprints.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.startDate} → {s.endDate}) [{s.status}]
+                      </option>
+                    ))}
+                  </select>
+                  {(item.type === 'STORY' ||
+                    (item.type === 'BUG' && item.bugLevel === 'STORY_LEVEL')) && (
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      หากเปลี่ยน Sprint ของ Story นี้ Task ย่อยทั้งหมดใต้ Story จะย้ายตามอัตโนมัติ
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

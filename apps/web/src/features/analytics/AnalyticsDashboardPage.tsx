@@ -1,5 +1,5 @@
 import { PolicyEvaluator } from '@boardsync/shared';
-import { BarChart3, TrendingDown } from 'lucide-react';
+import { BarChart3, Calendar, TrendingDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -17,6 +17,7 @@ import {
 } from 'recharts';
 import { apiRequest } from '../../lib/api-client.js';
 import { useAuthStore } from '../../stores/auth.store.js';
+import type { SprintOptionDTO } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
 
 interface BurndownPointDTO {
@@ -53,7 +54,16 @@ export function AnalyticsDashboardPage() {
   const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const { policy } = useAuthStore();
-  const { setActiveProject } = useProjectStore();
+  const { projects, setActiveProject } = useProjectStore();
+  const activeProject = projects.find((p) => p.id === projectId);
+
+  const [sprints, setSprints] = useState<SprintOptionDTO[]>([]);
+  const [sprintSelection, setSprintSelection] = useState<{ projectId: string; sprintId: string }>({
+    projectId: '',
+    sprintId: '',
+  });
+  const selectedSprintId =
+    sprintSelection.projectId === (projectId ?? '') ? sprintSelection.sprintId : '';
 
   const [burndown, setBurndown] = useState<BurndownPointDTO[]>([]);
   const [velocity, setVelocity] = useState<VelocityBarDTO[]>([]);
@@ -64,26 +74,102 @@ export function AnalyticsDashboardPage() {
   useEffect(() => {
     if (!projectId) return;
     setActiveProject(projectId);
+    setSprints([]);
+    setBurndown([]);
+    setVelocity([]);
 
-    void apiRequest<{ burndown: BurndownPointDTO[]; velocity: VelocityBarDTO[] }>(
-      `/api/v1/projects/${projectId}/analytics`,
-    ).then((res) => {
-      setBurndown(res.burndown);
-      setVelocity(res.velocity);
-    });
+    let cancelled = false;
+    void apiRequest<{ sprints: SprintOptionDTO[] }>(`/api/v1/projects/${projectId}/sprints`)
+      .then((res) => {
+        if (cancelled) return;
+        setSprints(res.sprints);
+        const defaultSprint =
+          res.sprints.find((s) => s.status === 'ACTIVE') ?? res.sprints[0] ?? null;
+        setSprintSelection({
+          projectId,
+          sprintId: defaultSprint?.id ?? '',
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSprints([]);
+          setSprintSelection({ projectId, sprintId: '' });
+        }
+      });
 
     if (canViewPortfolio) {
       void apiRequest<{ nodes: PortfolioNodeDTO[] }>('/api/v1/analytics/portfolio')
-        .then((res) => setPortfolio(res.nodes))
+        .then((res) => {
+          if (!cancelled) setPortfolio(res.nodes);
+        })
         .catch(() => undefined);
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [projectId, canViewPortfolio, setActiveProject]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    let cancelled = false;
+    const qs = selectedSprintId ? `?sprintId=${encodeURIComponent(selectedSprintId)}` : '';
+    void apiRequest<{ burndown: BurndownPointDTO[]; velocity: VelocityBarDTO[] }>(
+      `/api/v1/projects/${projectId}/analytics${qs}`,
+    )
+      .then((res) => {
+        if (cancelled) return;
+        setBurndown(res.burndown);
+        setVelocity(res.velocity);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setBurndown([]);
+          setVelocity([]);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId, selectedSprintId]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-bold">{t('analytics.title')}</h1>
-        <p className="text-xs text-slate-500">{t('analytics.subtitle')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-bold">{t('analytics.title')}</h1>
+            {activeProject && (
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                {activeProject.projectKey}
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-slate-500">{t('analytics.subtitle')}</p>
+        </div>
+
+        <div className="relative flex items-center">
+          <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-indigo-500" />
+          <select
+            data-testid="analytics-sprint-select"
+            value={selectedSprintId}
+            onChange={(e) =>
+              setSprintSelection({ projectId: projectId ?? '', sprintId: e.target.value })
+            }
+            disabled={sprints.length === 0}
+            className="rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs font-semibold text-slate-700 shadow-2xs disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            {sprints.length === 0 ? (
+              <option value="">โปรเจกต์นี้ยังไม่มี Sprint</option>
+            ) : (
+              sprints.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.startDate} → {s.endDate}) [{s.status}]
+                </option>
+              ))
+            )}
+          </select>
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

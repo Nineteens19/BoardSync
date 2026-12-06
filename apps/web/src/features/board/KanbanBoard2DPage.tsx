@@ -16,6 +16,7 @@ import {
 } from '@boardsync/shared';
 import {
   AlertTriangle,
+  Calendar,
   ChevronDown,
   ChevronRight,
   Plus,
@@ -34,6 +35,7 @@ import {
   useBoardStore,
   type BoardColumnDTO,
   type BoardMemberDTO,
+  type SprintOptionDTO,
   type SwimlaneDTO,
   type WorkItemViewDTO,
 } from '../../stores/board.store.js';
@@ -94,6 +96,7 @@ function BoardCard({
   swimlaneKey,
   customSwimlaneId,
   assigneeName,
+  sprintName,
   onSelect,
 }: {
   item: WorkItemViewDTO;
@@ -101,6 +104,7 @@ function BoardCard({
   swimlaneKey: string;
   customSwimlaneId: string | null;
   assigneeName: string;
+  sprintName?: string;
   onSelect: (item: WorkItemViewDTO) => void;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -185,6 +189,11 @@ function BoardCard({
               <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 P{item.priority}
               </span>
+              {sprintName && (
+                <span className="max-w-[96px] truncate rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  {sprintName}
+                </span>
+              )}
             </div>
             <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
               {item.remainingWork}h
@@ -228,6 +237,7 @@ function BoardCell({
   customSwimlaneId,
   cards,
   memberNameMap,
+  sprintNameMap,
   onSelectCard,
   showQuickAdd,
   onQuickAddClick,
@@ -237,6 +247,7 @@ function BoardCell({
   customSwimlaneId: string | null;
   cards: WorkItemViewDTO[];
   memberNameMap: Map<string, string>;
+  sprintNameMap: Map<string, string>;
   onSelectCard: (item: WorkItemViewDTO) => void;
   showQuickAdd: boolean;
   onQuickAddClick: () => void;
@@ -285,6 +296,7 @@ function BoardCell({
           assigneeName={
             card.assigneeId ? (memberNameMap.get(card.assigneeId) ?? 'Member') : 'Unassigned'
           }
+          sprintName={card.iterationId ? sprintNameMap.get(card.iterationId) : undefined}
           onSelect={onSelectCard}
         />
       ))}
@@ -331,6 +343,15 @@ export function KanbanBoard2DPage() {
   const [search, setSearch] = useState('');
   const [swimlaneMode, setSwimlaneMode] = useState<SwimlaneMode>('CUSTOM');
   const [showStories, setShowStories] = useState(false);
+  const [sprints, setSprints] = useState<SprintOptionDTO[]>([]);
+  const [sprintFilter, setSprintFilter] = useState<{ projectId: string; sprintId: string }>({
+    projectId: '',
+    sprintId: '',
+  });
+  const selectedSprintId = sprintFilter.projectId === (projectId ?? '') ? sprintFilter.sprintId : '';
+  const selectedSprintIdRef = useRef<string>('');
+  selectedSprintIdRef.current = selectedSprintId;
+
   const [collapsedLanes, setCollapsedLanes] = useState<Record<string, boolean>>({});
   const [selectedItem, setSelectedItem] = useState<WorkItemViewDTO | null>(null);
   const [showConfigModal, setShowConfigModal] = useState(false);
@@ -344,6 +365,7 @@ export function KanbanBoard2DPage() {
   const [quickType, setQuickType] = useState<'TASK' | 'BUG' | 'STORY'>('TASK');
   const [quickTitle, setQuickTitle] = useState('');
   const [quickParentId, setQuickParentId] = useState('');
+  const [quickIterationId, setQuickIterationId] = useState('');
   const [quickEstimate, setQuickEstimate] = useState('4');
   const [quickError, setQuickError] = useState<string | null>(null);
 
@@ -354,20 +376,45 @@ export function KanbanBoard2DPage() {
   useEffect(() => {
     if (!projectId) return;
     setActiveProject(projectId);
+    setSelectedItem(null);
+    setQuickCreateColId(null);
+    setSprints([]);
+
+    let cancelled = false;
+    void apiRequest<{ sprints: SprintOptionDTO[] }>(`/api/v1/projects/${projectId}/sprints`)
+      .then((res) => {
+        if (!cancelled) setSprints(res.sprints);
+      })
+      .catch(() => {
+        if (!cancelled) setSprints([]);
+      });
 
     const client = new RealtimeSyncClient(projectId, {
       onSocketConnected: onWsConnected,
       onSocketDisconnected: onWsDisconnected,
       onBoardEvent: onWsEvent,
-      fetchSnapshot: () => fetchSnapshot(projectId),
+      fetchSnapshot: () => fetchSnapshot(projectId, selectedSprintIdRef.current || undefined),
     });
     client.start();
-    void fetchSnapshot(projectId);
 
     return () => {
+      cancelled = true;
       client.stop();
     };
   }, [projectId, setActiveProject, onWsConnected, onWsDisconnected, onWsEvent, fetchSnapshot]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    void fetchSnapshot(projectId, selectedSprintId || undefined);
+  }, [projectId, selectedSprintId, fetchSnapshot]);
+
+  const sprintNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of sprints) {
+      map.set(s.id, s.name);
+    }
+    return map;
+  }, [sprints]);
 
   const memberNameMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -548,7 +595,9 @@ export function KanbanBoard2DPage() {
     setQuickCreateColId(colId);
     setQuickCreateLaneId(laneId ?? defaultCustomSwimlaneId);
     setQuickType(availableStories.length > 0 ? 'TASK' : 'STORY');
-    setQuickParentId(availableStories[0]?.id ?? '');
+    const firstStory = availableStories[0];
+    setQuickParentId(firstStory?.id ?? '');
+    setQuickIterationId(selectedSprintId || firstStory?.iterationId || '');
     setQuickTitle('');
     setQuickEstimate('4');
     setQuickError(null);
@@ -566,6 +615,7 @@ export function KanbanBoard2DPage() {
           body: JSON.stringify({
             type: quickType,
             parentId: quickType === 'STORY' ? null : quickParentId || null,
+            iterationId: quickIterationId || null,
             columnId: quickCreateColId,
             swimlaneId: quickCreateLaneId,
             assigneeId: user?.id ?? null,
@@ -575,7 +625,9 @@ export function KanbanBoard2DPage() {
           }),
         },
       );
-      upsertLocalItem(res.item);
+      if (!selectedSprintId || res.item.iterationId === selectedSprintId) {
+        upsertLocalItem(res.item);
+      }
       if (quickType === 'STORY') setShowStories(true);
       setQuickCreateColId(null);
     } catch (err) {
@@ -621,7 +673,7 @@ export function KanbanBoard2DPage() {
       }),
     });
     setShowConfigModal(false);
-    await fetchSnapshot(projectId);
+    await fetchSnapshot(projectId, selectedSprintId || undefined);
   }
 
   const syncMode = syncState.mode;
@@ -646,6 +698,25 @@ export function KanbanBoard2DPage() {
               placeholder={t('board.searchPlaceholder')}
               className="w-60 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs transition focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
             />
+          </div>
+
+          <div className="relative flex items-center">
+            <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-indigo-500" />
+            <select
+              data-testid="board-sprint-filter-select"
+              value={selectedSprintId}
+              onChange={(e) =>
+                setSprintFilter({ projectId: projectId ?? '', sprintId: e.target.value })
+              }
+              className="rounded-lg border border-indigo-200 bg-indigo-50/70 py-1.5 pl-8 pr-3 text-xs font-semibold text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200"
+            >
+              <option value="">ทุก Sprint (ทั้งโปรเจกต์)</option>
+              {sprints.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.status})
+                </option>
+              ))}
+            </select>
           </div>
 
           <select
@@ -857,6 +928,7 @@ export function KanbanBoard2DPage() {
                             customSwimlaneId={lane.customSwimlaneId}
                             cards={cellCards}
                             memberNameMap={memberNameMap}
+                            sprintNameMap={sprintNameMap}
                             onSelectCard={setSelectedItem}
                             showQuickAdd={colIdx === 0}
                             onQuickAddClick={() =>
@@ -879,10 +951,19 @@ export function KanbanBoard2DPage() {
         <WorkItemDetailDrawer
           item={itemMetaById[selectedItem.id] ?? selectedItem}
           members={members}
+          sprints={sprints}
           onClose={() => setSelectedItem(null)}
           onUpdated={(updated) => {
-            upsertLocalItem(updated);
-            setSelectedItem(updated);
+            if (selectedSprintId && updated.iterationId !== selectedSprintId) {
+              removeLocalItem(updated.id);
+              setSelectedItem(null);
+            } else {
+              upsertLocalItem(updated);
+              setSelectedItem(updated);
+            }
+          }}
+          onSprintMoved={() => {
+            if (projectId) void fetchSnapshot(projectId, selectedSprintId || undefined);
           }}
           onDeleted={(id) => {
             removeLocalItem(id);
@@ -928,7 +1009,14 @@ export function KanbanBoard2DPage() {
                 </label>
                 <select
                   value={quickParentId}
-                  onChange={(e) => setQuickParentId(e.target.value)}
+                  onChange={(e) => {
+                    const nextParentId = e.target.value;
+                    setQuickParentId(nextParentId);
+                    const storyObj = availableStories.find((s) => s.id === nextParentId);
+                    if (storyObj?.iterationId) {
+                      setQuickIterationId(storyObj.iterationId);
+                    }
+                  }}
                   required={quickType === 'TASK'}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
                 >
@@ -945,6 +1033,24 @@ export function KanbanBoard2DPage() {
                 </select>
               </div>
             )}
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Sprint ของโปรเจกต์นี้ (ไม่บังคับ)
+              </label>
+              <select
+                value={quickIterationId}
+                onChange={(e) => setQuickIterationId(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              >
+                <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
+                {sprints.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.status})
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
