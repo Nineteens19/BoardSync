@@ -11,6 +11,7 @@ import {
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiRequest } from '../../lib/api-client.js';
+import { BUG_LEVEL_GUIDES, WORK_ITEM_GUIDES } from '../../lib/work-item-guide.js';
 import type {
   BoardMemberDTO,
   SprintOptionDTO,
@@ -455,6 +456,26 @@ export function WorkItemDetailDrawer({
 
           {activeTab === 'details' && (
             <form id="wi-detail-form" onSubmit={(e) => void handleSave(e)} className="space-y-4">
+              {/* Contextual Type Guide Banner */}
+              <div
+                className={`rounded-xl border px-3.5 py-2.5 text-xs ${WORK_ITEM_GUIDES[item.type].boxClass}`}
+              >
+                <div className="font-bold">
+                  {isTh
+                    ? WORK_ITEM_GUIDES[item.type].levelLabelTh
+                    : WORK_ITEM_GUIDES[item.type].levelLabelEn}
+                </div>
+                <p className="mt-0.5 opacity-90">
+                  {item.type === 'BUG' && item.bugLevel
+                    ? isTh
+                      ? BUG_LEVEL_GUIDES[item.bugLevel].descTh
+                      : BUG_LEVEL_GUIDES[item.bugLevel].descEn
+                    : isTh
+                      ? WORK_ITEM_GUIDES[item.type].whatTh
+                      : WORK_ITEM_GUIDES[item.type].whatEn}
+                </p>
+              </div>
+
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                   {t('workItem.title')}
@@ -478,10 +499,10 @@ export function WorkItemDetailDrawer({
                     onChange={(e) => setState(e.target.value)}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
                   >
-                    <option value="NEW">NEW</option>
-                    <option value="ACTIVE">ACTIVE</option>
-                    <option value="RESOLVED">RESOLVED</option>
-                    <option value="CLOSED">CLOSED</option>
+                    <option value="NEW">{isTh ? 'NEW — รอเริ่มทำ' : 'NEW'}</option>
+                    <option value="ACTIVE">{isTh ? 'ACTIVE — กำลังดำเนินการ' : 'ACTIVE'}</option>
+                    <option value="RESOLVED">{isTh ? 'RESOLVED — ทำเสร็จ/รอตรวจสอบ' : 'RESOLVED'}</option>
+                    <option value="CLOSED">{isTh ? 'CLOSED — ปิดงานแล้ว' : 'CLOSED'}</option>
                   </select>
                 </div>
 
@@ -564,74 +585,88 @@ export function WorkItemDetailDrawer({
               </div>
 
               {/* Effort tracking (hours) */}
-              <div className="grid grid-cols-3 gap-3.5">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    {t('workItem.originalEstimate')}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    value={originalEstimate}
-                    onChange={(e) => setOriginalEstimate(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
-                  />
+              <div className="space-y-1.5">
+                <div className="grid grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      {t('workItem.originalEstimate')}
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={originalEstimate}
+                      onChange={(e) => setOriginalEstimate(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      {t('workItem.completedWork')}
+                    </label>
+                    <input
+                      data-testid="wi-completed-input"
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={completedWork}
+                      onChange={(e) => setCompletedWork(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      {t('workItem.remainingWork')}
+                    </label>
+                    <input
+                      data-testid="wi-remaining-input"
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={remainingWork}
+                      onChange={(e) => setRemainingWork(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    {t('workItem.completedWork')}
-                  </label>
-                  <input
-                    data-testid="wi-completed-input"
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    value={completedWork}
-                    onChange={(e) => setCompletedWork(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    {t('workItem.remainingWork')}
-                  </label>
-                  <input
-                    data-testid="wi-remaining-input"
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    value={remainingWork}
-                    onChange={(e) => setRemainingWork(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
-                  />
-                </div>
+                <p className="text-xs text-slate-400">
+                  {isTh
+                    ? 'อัปเดตชั่วโมง "ทำไปแล้ว" และลด "คงเหลือ" ทุกวันเพื่อให้กราฟ Burndown และ Capacity แม่นยำ (เมื่อปิดงาน CLOSED ระบบจะปรับคงเหลือเป็น 0 อัตโนมัติ)'
+                    : 'Update Completed & Remaining hours daily for accurate Sprint Burndown and Team Capacity.'}
+                </p>
               </div>
 
               {/* Planned dates (used for Cross-Project Overlap Timeline) */}
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    {t('workItem.plannedStart')}
-                  </label>
-                  <input
-                    type="date"
-                    value={plannedStartDate}
-                    onChange={(e) => setPlannedStartDate(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
-                  />
+              <div className="space-y-1.5">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      {t('workItem.plannedStart')}
+                    </label>
+                    <input
+                      type="date"
+                      value={plannedStartDate}
+                      onChange={(e) => setPlannedStartDate(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      {t('workItem.dueDate')}
+                    </label>
+                    <input
+                      type="date"
+                      value={dueDate}
+                      onChange={(e) => setDueDate(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    {t('workItem.dueDate')}
-                  </label>
-                  <input
-                    type="date"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
-                  />
-                </div>
+                <p className="text-xs text-slate-400">
+                  {isTh
+                    ? 'ใช้คำนวณแจ้งเตือนวันที่มีงานชนกันข้ามโปรเจกต์ในหน้า "งานของฉัน (My Work)"'
+                    : 'Used to detect cross-project workload collisions in My Work Overlap Timeline.'}
+                </p>
               </div>
 
               <div>

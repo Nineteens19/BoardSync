@@ -30,6 +30,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
 import { RealtimeSyncClient } from '../../lib/realtime-client.js';
+import { WORK_ITEM_GUIDES } from '../../lib/work-item-guide.js';
 import { useAuthStore } from '../../stores/auth.store.js';
 import {
   useBoardStore,
@@ -1024,6 +1025,13 @@ export function KanbanBoard2DPage() {
                   {tp}
                 </button>
               ))}
+            </div>
+
+            <div className={`rounded-xl border px-3 py-2.5 text-xs ${WORK_ITEM_GUIDES[quickType].boxClass}`}>
+              <div className="font-bold">{WORK_ITEM_GUIDES[quickType].levelLabelTh}</div>
+              <p className="mt-0.5 leading-relaxed opacity-90">
+                {WORK_ITEM_GUIDES[quickType].howToUseTh}
+              </p>
             </div>
 
             {quickType !== 'STORY' && (

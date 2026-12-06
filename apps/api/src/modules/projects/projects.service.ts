@@ -198,6 +198,45 @@ export class ProjectsService {
     });
   }
 
+  async adminResetUserPassword(
+    actorId: string,
+    targetUserId: string,
+    newPassword: string,
+    correlationId: string,
+    ipAddress: string,
+  ): Promise<void> {
+    const strength = validatePasswordStrength(newPassword);
+    if (!strength.valid) {
+      throw badRequest('VALIDATION_ERROR', strength.reason);
+    }
+
+    const passwordHash = await hashPassword(newPassword);
+    const [updated] = await this.db
+      .update(users)
+      .set({ passwordHash, updatedAt: new Date() })
+      .where(and(eq(users.id, targetUserId), isNull(users.deletedAt)))
+      .returning({ id: users.id, email: users.email });
+
+    if (!updated) {
+      throw notFound('User not found.');
+    }
+
+    // Revoke existing sessions so target user signs in with the new password
+    await this.authService.revokeAllUserSessions(targetUserId);
+
+    await this.auditService.record({
+      actorId,
+      eventCategory: 'SECURITY',
+      action: 'ADMIN_PASSWORD_RESET',
+      resourceType: 'user',
+      resourceId: targetUserId,
+      correlationId,
+      ipAddress,
+      afterState: { targetEmail: updated.email, resetByAdmin: true },
+      severity: 'ALERT',
+    });
+  }
+
   // ---- Multi-Team Management (US-05) ----
   async listTeams(userId: string, policy: EffectivePolicy) {
     const baseTeams =

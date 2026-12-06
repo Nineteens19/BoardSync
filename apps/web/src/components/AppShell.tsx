@@ -9,6 +9,7 @@ import {
   ChevronRight,
   ClipboardList,
   FolderKanban,
+  HelpCircle,
   Kanban,
   Languages,
   ListTree,
@@ -20,10 +21,12 @@ import {
   Sun,
   Users,
   UsersRound,
+  X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { BUG_LEVEL_GUIDES, WORK_ITEM_GUIDES } from '../lib/work-item-guide.js';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useProjectStore, type BoardViewMode } from '../stores/project.store.js';
 import { useThemeStore } from '../stores/theme.store.js';
@@ -41,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const [showInvites, setShowInvites] = useState(false);
   const [showProjectMenu, setShowProjectMenu] = useState(false);
+  const [showHelpGuide, setShowHelpGuide] = useState(false);
   const [adminExpanded, setAdminExpanded] = useState(location.pathname.startsWith('/admin'));
 
   useEffect(() => {
@@ -403,6 +407,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </div>
 
+            {/* Quick Help Guide Button */}
+            <button
+              data-testid="topbar-help-guide-button"
+              type="button"
+              onClick={() => setShowHelpGuide(true)}
+              title={i18n.language === 'th' ? 'คู่มือประเภทงานและวิธีใช้งาน' : 'Usage Guide'}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <span className="hidden sm:inline">
+                {i18n.language === 'th' ? 'คู่มือ' : 'Guide'}
+              </span>
+            </button>
+
             {/* Notification Bell */}
             <button
               data-testid="topbar-invitations-bell"
@@ -497,6 +515,152 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-5 lg:p-6">{children}</main>
       </div>
+
+      {/* Centered Quick Usage Guide Modal */}
+      {showHelpGuide && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowHelpGuide(false);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px] sm:p-6"
+        >
+          <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                  <HelpCircle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    {i18n.language === 'th'
+                      ? 'คู่มือประเภทงานและวิธีใช้งาน BoardSync'
+                      : 'BoardSync Quick Usage Guide'}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {i18n.language === 'th'
+                      ? 'เข้าใจความต่างของ EPIC, FEATURE, STORY, TASK, BUG และลำดับการทำงานใน 1 นาที'
+                      : 'Understand EPIC, FEATURE, STORY, TASK, BUG and recommended workflow.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowHelpGuide(false)}
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+              {/* 4-Step Flow */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                <div className="mb-2.5 text-sm font-bold text-slate-900 dark:text-white">
+                  {i18n.language === 'th' ? 'ลำดับการใช้งานแนะนำ (4 ขั้นตอน)' : 'Recommended 4-Step Flow'}
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
+                    <div className="font-bold text-indigo-600">1. ตั้งทีม & โปรเจกต์</div>
+                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                      สร้างทีมและเพิ่มคนเข้าทีม จากนั้นเปิดโปรเจกต์เพื่อดึงคนทั้งทีมเข้าอัตโนมัติ
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
+                    <div className="font-bold text-indigo-600">2. วาง Backlog</div>
+                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                      สร้าง Story (ใส่ Story Points) แล้วกด "แตก Task ย่อย" พร้อมใส่ชั่วโมงทำงาน
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
+                    <div className="font-bold text-indigo-600">3. วางแผน Sprint</div>
+                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                      สร้าง Sprint กำหนดวัน ดึง Story เข้า Sprint และเกลี่ยภาระงานบน Capacity Bar
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
+                    <div className="font-bold text-indigo-600">4. เดินงานบนบอร์ด</div>
+                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                      ลากการ์ดข้ามคอลัมน์ อัปเดตชั่วโมงคงเหลือ และติดตามกราฟ Burndown / My Work
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* 5 Work Item Types */}
+              <div className="space-y-3">
+                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                  {i18n.language === 'th'
+                    ? 'ประเภทงานทั้ง 5 แบบ ใช้อย่างไรและต่างกันอย่างไร?'
+                    : '5 Work Item Types Explained'}
+                </div>
+                <div className="space-y-2.5">
+                  {(['EPIC', 'FEATURE', 'STORY', 'TASK', 'BUG'] as const).map((tp) => {
+                    const g = WORK_ITEM_GUIDES[tp];
+                    const isTh = i18n.language === 'th';
+                    return (
+                      <div key={tp} className={`rounded-xl border p-4 text-xs ${g.boxClass}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className={`rounded px-2 py-0.5 font-mono text-xs font-bold ${g.badgeClass}`}>
+                              {tp}
+                            </span>
+                            <span className="font-bold">
+                              {isTh ? g.levelLabelTh : g.levelLabelEn}
+                            </span>
+                          </div>
+                          <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-semibold dark:bg-slate-900/60">
+                            {isTh ? g.estimateRuleTh : g.estimateRuleEn}
+                          </span>
+                        </div>
+                        <p className="mt-2 leading-relaxed">
+                          {isTh ? g.howToUseTh : g.howToUseEn}
+                        </p>
+                        <div className="mt-1.5 opacity-80">
+                          <strong>{isTh ? 'ตัวอย่าง:' : 'Example:'}</strong>{' '}
+                          {isTh ? g.exampleTh : g.exampleEn}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Bug Mode Comparison */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {(['TASK_LEVEL', 'STORY_LEVEL'] as const).map((mode) => (
+                  <div
+                    key={mode}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
+                  >
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {i18n.language === 'th'
+                        ? BUG_LEVEL_GUIDES[mode].labelTh
+                        : BUG_LEVEL_GUIDES[mode].labelEn}
+                    </div>
+                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                      {i18n.language === 'th'
+                        ? BUG_LEVEL_GUIDES[mode].descTh
+                        : BUG_LEVEL_GUIDES[mode].descEn}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex shrink-0 justify-end border-t border-slate-200 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+              <button
+                type="button"
+                onClick={() => setShowHelpGuide(false)}
+                className="h-10 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                {i18n.language === 'th' ? 'เข้าใจแล้ว ปิดหน้าต่าง' : 'Got it'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

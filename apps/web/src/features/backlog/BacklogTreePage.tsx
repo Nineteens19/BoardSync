@@ -1,8 +1,9 @@
-import { Calendar, GitBranchPlus, Plus } from 'lucide-react';
+import { Calendar, GitBranchPlus, HelpCircle, Info, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
+import { BUG_LEVEL_GUIDES, WORK_ITEM_GUIDES } from '../../lib/work-item-guide.js';
 import { useAuthStore } from '../../stores/auth.store.js';
 import type {
   BoardMemberDTO,
@@ -27,11 +28,13 @@ const TYPE_CHIP_STYLES: Record<string, string> = {
 };
 
 export function BacklogTreePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isTh = i18n.language === 'th';
   const { projectId } = useParams<{ projectId: string }>();
   const { user } = useAuthStore();
   const { projects, setActiveProject } = useProjectStore();
   const activeProject = projects.find((p) => p.id === projectId);
+  const [showTypeGuide, setShowTypeGuide] = useState(false);
 
   const [items, setItems] = useState<WorkItemViewDTO[]>([]);
   const [members, setMembers] = useState<BoardMemberDTO[]>([]);
@@ -373,6 +376,15 @@ export function BacklogTreePage() {
           </select>
 
           <button
+            type="button"
+            onClick={() => setShowTypeGuide((v) => !v)}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <HelpCircle className="h-4 w-4 text-indigo-500" />
+            {isTh ? 'คู่มือประเภทงาน' : 'Type Guide'}
+          </button>
+
+          <button
             data-testid="backlog-create-item-button"
             type="button"
             onClick={() => {
@@ -391,6 +403,49 @@ export function BacklogTreePage() {
           </button>
         </div>
       </div>
+
+      {showTypeGuide && (
+        <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-2xs dark:border-indigo-900/60 dark:bg-slate-900">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+              <Info className="h-4 w-4 text-indigo-600" />
+              {isTh
+                ? 'วิธีเลือกใช้ประเภทงาน (EPIC → FEATURE → STORY → TASK / BUG)'
+                : 'How to use Work Item Types (4-Level Hierarchy)'}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowTypeGuide(false)}
+              className="text-xs font-semibold text-slate-400 hover:text-slate-600"
+            >
+              {isTh ? 'ซ่อนคู่มือ' : 'Hide'}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
+            {(['EPIC', 'FEATURE', 'STORY', 'TASK', 'BUG'] as const).map((tp) => {
+              const g = WORK_ITEM_GUIDES[tp];
+              return (
+                <div key={tp} className={`rounded-xl border p-3.5 text-xs ${g.boxClass}`}>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className={`rounded px-2 py-0.5 font-mono text-xs font-bold ${g.badgeClass}`}>
+                      {tp}
+                    </span>
+                  </div>
+                  <div className="mt-2 font-bold">
+                    {isTh ? g.levelLabelTh : g.levelLabelEn}
+                  </div>
+                  <p className="mt-1 leading-relaxed opacity-90">
+                    {isTh ? g.whatTh : g.whatEn}
+                  </p>
+                  <p className="mt-1.5 text-[11px] font-semibold opacity-80">
+                    • {isTh ? g.estimateRuleTh : g.estimateRuleEn}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
@@ -424,43 +479,89 @@ export function BacklogTreePage() {
         >
           <form
             onSubmit={(e) => void handleCreate(e)}
-            className="animate-modal-pop w-full max-w-md space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop max-h-[90vh] w-full max-w-lg space-y-3.5 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
           >
-            <h2 className="text-sm font-bold">{t('backlog.createItem')}</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {t('backlog.createItem')}
+            </h2>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Type</label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className={createType === 'BUG' ? '' : 'sm:col-span-2'}>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {isTh ? 'ประเภทงาน (Work Item Type)' : 'Type'}
+                </label>
                 <select
                   value={createType}
                   onChange={(e) => {
                     setCreateType(e.target.value as WorkItemViewDTO['type']);
                     setParentId('');
                   }}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
                 >
-                  <option value="EPIC">EPIC</option>
-                  <option value="FEATURE">FEATURE</option>
-                  <option value="STORY">STORY</option>
-                  <option value="TASK">TASK</option>
-                  <option value="BUG">BUG</option>
+                  <option value="EPIC">
+                    {isTh ? WORK_ITEM_GUIDES.EPIC.optionLabelTh : WORK_ITEM_GUIDES.EPIC.optionLabelEn}
+                  </option>
+                  <option value="FEATURE">
+                    {isTh
+                      ? WORK_ITEM_GUIDES.FEATURE.optionLabelTh
+                      : WORK_ITEM_GUIDES.FEATURE.optionLabelEn}
+                  </option>
+                  <option value="STORY">
+                    {isTh
+                      ? WORK_ITEM_GUIDES.STORY.optionLabelTh
+                      : WORK_ITEM_GUIDES.STORY.optionLabelEn}
+                  </option>
+                  <option value="TASK">
+                    {isTh ? WORK_ITEM_GUIDES.TASK.optionLabelTh : WORK_ITEM_GUIDES.TASK.optionLabelEn}
+                  </option>
+                  <option value="BUG">
+                    {isTh ? WORK_ITEM_GUIDES.BUG.optionLabelTh : WORK_ITEM_GUIDES.BUG.optionLabelEn}
+                  </option>
                 </select>
               </div>
 
               {createType === 'BUG' && (
                 <div>
-                  <label className="mb-1 block text-xs font-semibold">Bug Mode</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {isTh ? 'โหมดการติดตาม Bug' : 'Bug Mode'}
+                  </label>
                   <select
                     value={bugLevel}
                     onChange={(e) => setBugLevel(e.target.value as 'TASK_LEVEL' | 'STORY_LEVEL')}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
                   >
-                    <option value="TASK_LEVEL">TASK_LEVEL</option>
-                    <option value="STORY_LEVEL">STORY_LEVEL</option>
+                    <option value="TASK_LEVEL">TASK_LEVEL (ชั่วโมง / การ์ดบอร์ด)</option>
+                    <option value="STORY_LEVEL">STORY_LEVEL (Story Points / แตก Task)</option>
                   </select>
                 </div>
               )}
             </div>
+
+            {/* Contextual Live Explanation Box for the selected Work Item Type */}
+            {(() => {
+              const guide = WORK_ITEM_GUIDES[createType];
+              return (
+                <div className={`rounded-xl border p-3.5 text-xs ${guide.boxClass}`}>
+                  <div className="flex items-center gap-2 font-bold">
+                    <Info className="h-4 w-4 shrink-0" />
+                    <span>{isTh ? guide.levelLabelTh : guide.levelLabelEn}</span>
+                  </div>
+                  <p className="mt-1 leading-relaxed opacity-90">
+                    {isTh ? guide.howToUseTh : guide.howToUseEn}
+                  </p>
+                  {createType === 'BUG' && (
+                    <p className="mt-1.5 rounded-lg bg-white/70 px-2.5 py-1.5 text-xs font-medium dark:bg-slate-900/60">
+                      <strong>{bugLevel}:</strong>{' '}
+                      {isTh ? BUG_LEVEL_GUIDES[bugLevel].descTh : BUG_LEVEL_GUIDES[bugLevel].descEn}
+                    </p>
+                  )}
+                  <div className="mt-1.5 text-xs opacity-75">
+                    <strong>{isTh ? 'ตัวอย่าง:' : 'Example:'}</strong>{' '}
+                    {isTh ? guide.exampleTh : guide.exampleEn}
+                  </div>
+                </div>
+              );
+            })()}
 
             {createType !== 'EPIC' && (
               <div>

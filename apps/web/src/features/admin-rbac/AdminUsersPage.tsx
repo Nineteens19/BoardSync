@@ -1,4 +1,4 @@
-import { UserPlus } from 'lucide-react';
+import { Copy, Eye, EyeOff, KeyRound, Loader2, RefreshCw, UserPlus, X } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
@@ -14,6 +14,20 @@ interface AdminUserRow {
   mfaEnabled: boolean;
 }
 
+function generateStrongPassword(): string {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const digits = '23456789';
+  const symbols = '!@#$%^&*';
+  const all = upper + lower + digits + symbols;
+  const pick = (pool: string) => pool[Math.floor(Math.random() * pool.length)]!;
+  const chars = [pick(upper), pick(lower), pick(digits), pick(symbols)];
+  for (let i = 0; i < 8; i += 1) {
+    chars.push(pick(all));
+  }
+  return chars.sort(() => Math.random() - 0.5).join('');
+}
+
 export function AdminUsersPage() {
   const { t, i18n } = useTranslation();
   const isTh = i18n.language === 'th';
@@ -22,6 +36,13 @@ export function AdminUsersPage() {
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  // Admin Reset Password Modal state
+  const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
+  const [resetPassword, setResetPassword] = useState('');
+  const [showResetPw, setShowResetPw] = useState(true);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetting, setResetting] = useState(false);
 
   const load = useCallback(async () => {
     const res = await apiRequest<{ users: AdminUserRow[] }>('/api/v1/admin/users');
@@ -81,6 +102,50 @@ export function AdminUsersPage() {
     }
   };
 
+  const openResetModal = (u: AdminUserRow) => {
+    setResetTarget(u);
+    setResetPassword('');
+    setShowResetPw(true);
+    setResetError(null);
+  };
+
+  const handleResetPasswordSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!resetTarget || !resetPassword) return;
+    setResetError(null);
+    setResetting(true);
+    try {
+      await apiRequest(`/api/v1/admin/users/${resetTarget.id}/password`, {
+        method: 'PATCH',
+        body: JSON.stringify({ newPassword: resetPassword }),
+      });
+      toast.success(
+        isTh ? 'เปลี่ยนรหัสผ่านเรียบร้อยแล้ว' : 'Password updated',
+        isTh
+          ? `อัปเดตรหัสผ่านให้ ${resetTarget.displayName} (${resetTarget.email}) แล้ว`
+          : `Updated password for ${resetTarget.displayName}`,
+      );
+      setResetTarget(null);
+      setResetPassword('');
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Failed to reset password.';
+      setResetError(msg);
+      toast.error(isTh ? 'เปลี่ยนรหัสผ่านไม่สำเร็จ' : 'Password reset failed', msg);
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  const handleCopyPassword = async () => {
+    if (!resetPassword) return;
+    try {
+      await navigator.clipboard.writeText(resetPassword);
+      toast.info(isTh ? 'คัดลอกรหัสผ่านแล้ว' : 'Password copied');
+    } catch {
+      toast.warning(isTh ? 'ไม่สามารถคัดลอกอัตโนมัติได้' : 'Unable to copy automatically');
+    }
+  };
+
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
       <div>
@@ -89,8 +154,8 @@ export function AdminUsersPage() {
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
           {isTh
-            ? 'สร้างบัญชีพนักงานใหม่ ตรวจสอบสถานะ MFA และเปิด/ปิดสิทธิ์การเข้าใช้งานระบบ'
-            : 'Provision employee accounts, inspect MFA enrollment, and manage active status.'}
+            ? 'สร้างบัญชีพนักงานใหม่ เปลี่ยนรหัสผ่านให้ผู้ใช้ ตรวจสอบสถานะ MFA และเปิด/ปิดสิทธิ์การเข้าใช้งาน'
+            : 'Provision employee accounts, reset user passwords, inspect MFA status, and manage access.'}
         </p>
       </div>
 
@@ -166,7 +231,7 @@ export function AdminUsersPage() {
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[600px] text-left text-xs">
+          <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
               <tr>
                 <th className="px-5 py-3">{isTh ? 'ผู้ใช้งาน' : 'User'}</th>
@@ -186,7 +251,7 @@ export function AdminUsersPage() {
                   </td>
                   <td className="px-5 py-3">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         u.mfaEnabled
                           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                           : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
@@ -203,7 +268,7 @@ export function AdminUsersPage() {
                   </td>
                   <td className="px-5 py-3">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         u.isActive
                           ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                           : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
@@ -213,19 +278,30 @@ export function AdminUsersPage() {
                     </span>
                   </td>
                   <td className="px-5 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => void toggleActive(u)}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      {u.isActive
-                        ? isTh
-                          ? 'ระงับบัญชี'
-                          : 'Deactivate'
-                        : isTh
-                          ? 'เปิดใช้งาน'
-                          : 'Activate'}
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        data-testid="admin-user-reset-password-button"
+                        type="button"
+                        onClick={() => openResetModal(u)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
+                      >
+                        <KeyRound className="h-3.5 w-3.5" />
+                        {isTh ? 'เปลี่ยนรหัสผ่าน' : 'Reset Password'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void toggleActive(u)}
+                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        {u.isActive
+                          ? isTh
+                            ? 'ระงับบัญชี'
+                            : 'Deactivate'
+                          : isTh
+                            ? 'เปิดใช้งาน'
+                            : 'Activate'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -233,6 +309,128 @@ export function AdminUsersPage() {
           </table>
         </div>
       </div>
+
+      {/* Centered Animated Admin Reset Password Modal */}
+      {resetTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !resetting) setResetTarget(null);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
+          <form
+            onSubmit={(e) => void handleResetPasswordSubmit(e)}
+            className="animate-modal-pop w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                  <KeyRound className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {isTh ? 'เปลี่ยนรหัสผ่านผู้ใช้งาน' : 'Reset User Password'}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {resetTarget.displayName} ({resetTarget.email})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setResetTarget(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4 px-6 py-5">
+              {resetError && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                  {resetError}
+                </div>
+              )}
+
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {isTh ? 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)' : 'New Password (8+ chars)'}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setResetPassword(generateStrongPassword())}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    {isTh ? 'สุ่มรหัสผ่าน' : 'Generate'}
+                  </button>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      data-testid="admin-reset-password-input"
+                      type={showResetPw ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      value={resetPassword}
+                      onChange={(e) => setResetPassword(e.target.value)}
+                      placeholder={isTh ? 'กรอกรหัสผ่านใหม่หรือกดสุ่ม...' : 'Enter new password...'}
+                      autoFocus
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-9 font-mono text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowResetPw((v) => !v)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      {showResetPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!resetPassword}
+                    onClick={() => void handleCopyPassword()}
+                    title={isTh ? 'คัดลอกรหัสผ่าน' : 'Copy password'}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                {isTh
+                  ? 'หมายเหตุ: เพื่อความปลอดภัย ระบบจะยกเลิก Session เดิมของผู้ใช้คนนี้ทุกอุปกรณ์ เพื่อให้เข้าสู่ระบบใหม่ด้วยรหัสผ่านนี้ทันที'
+                  : 'Note: Existing sessions for this user will be revoked so they sign in fresh with the new password.'}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setResetTarget(null)}
+                className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {t('app.cancel')}
+              </button>
+              <button
+                data-testid="admin-reset-password-submit"
+                type="submit"
+                disabled={resetting || resetPassword.length < 8}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {resetting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {isTh ? 'บันทึกรหัสผ่านใหม่' : 'Update Password'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

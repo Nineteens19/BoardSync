@@ -13,6 +13,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
+import { BUG_LEVEL_GUIDES } from '../../lib/work-item-guide.js';
 import { useAuthStore } from '../../stores/auth.store.js';
 import { useProjectStore, type ProjectSummary } from '../../stores/project.store.js';
 import { toast } from '../../stores/toast.store.js';
@@ -180,9 +181,12 @@ export function ProjectsListPage() {
                 onChange={(e) => setDefaultBugMode(e.target.value as 'TASK_LEVEL' | 'STORY_LEVEL')}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
               >
-                <option value="TASK_LEVEL">TASK_LEVEL (Hours / Capacity)</option>
-                <option value="STORY_LEVEL">STORY_LEVEL (Story Points)</option>
+                <option value="TASK_LEVEL">TASK_LEVEL (บั๊กทั่วไป — ชั่วโมง/บอร์ด)</option>
+                <option value="STORY_LEVEL">STORY_LEVEL (บั๊กใหญ่ — Story Points/แตก Task)</option>
               </select>
+              <p className="mt-1 text-xs text-slate-500">
+                {BUG_LEVEL_GUIDES[defaultBugMode].descTh}
+              </p>
             </div>
           </div>
 

@@ -24,6 +24,10 @@ const updateUserStatusSchema = z.object({
   isActive: z.boolean(),
 });
 
+const adminResetPasswordSchema = z.object({
+  newPassword: z.string().min(8).max(128),
+});
+
 const createTeamSchema = z.object({
   name: z.string().trim().min(2).max(120),
   description: z.string().trim().max(2000).default(''),
@@ -122,6 +126,23 @@ export async function registerProjectRoutes(
         request.ip,
       );
       return reply.status(200).send({ status: 'UPDATED' });
+    },
+  );
+
+  app.patch(
+    '/api/v1/admin/users/:userId/password',
+    { preHandler: [requireAuth, requireManageUsers] },
+    async (request, reply) => {
+      const { userId } = z.object({ userId: uuidSchema }).parse(request.params);
+      const body = adminResetPasswordSchema.parse(request.body);
+      await projectsService.adminResetUserPassword(
+        request.auth!.userId,
+        userId,
+        body.newPassword,
+        request.id,
+        request.ip,
+      );
+      return reply.status(200).send({ status: 'PASSWORD_RESET' });
     },
   );
 
