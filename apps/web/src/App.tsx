@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell.js';
+import { ToastViewport } from './components/ToastViewport.js';
 import { AdminAuditLogsPage } from './features/admin-rbac/AdminAuditLogsPage.js';
 import { AdminTeamsPage } from './features/admin-rbac/AdminTeamsPage.js';
 import { AdminUsersPage } from './features/admin-rbac/AdminUsersPage.js';
@@ -44,6 +45,7 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <ToastViewport />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/mfa" element={<MfaChallengePage />} />

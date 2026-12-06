@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
+import { toast } from '../../stores/toast.store.js';
 
 interface TeamRow {
   id: string;
@@ -148,12 +149,16 @@ export function AdminTeamsPage() {
       setNewName('');
       setNewDescription('');
       setShowCreateForm(false);
-      setNotice(
-        isTh ? `สร้างทีม "${res.team.name}" เรียบร้อยแล้ว` : `Team "${res.team.name}" created.`,
-      );
+      const okMsg = isTh
+        ? `สร้างทีม "${res.team.name}" เรียบร้อยแล้ว`
+        : `Team "${res.team.name}" created.`;
+      setNotice(okMsg);
+      toast.success(okMsg);
       await loadTeams(res.team.id);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to create team.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to create team.';
+      setError(msg);
+      toast.error(isTh ? 'สร้างทีมไม่สำเร็จ' : 'Failed to create team', msg);
     } finally {
       setBusy(false);
     }
@@ -173,14 +178,16 @@ export function AdminTeamsPage() {
           description: editDescription.trim(),
         }),
       });
-      setNotice(
-        isTh
-          ? `บันทึกการแก้ไขทีม "${editName.trim()}" เรียบร้อยแล้ว`
-          : `Team "${editName.trim()}" updated.`,
-      );
+      const okMsg = isTh
+        ? `บันทึกการแก้ไขทีม "${editName.trim()}" เรียบร้อยแล้ว`
+        : `Team "${editName.trim()}" updated.`;
+      setNotice(okMsg);
+      toast.success(okMsg);
       await loadTeams(selectedTeam.id);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to update team.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to update team.';
+      setError(msg);
+      toast.error(isTh ? 'บันทึกไม่สำเร็จ' : 'Failed to update team', msg);
     } finally {
       setBusy(false);
     }
@@ -193,10 +200,14 @@ export function AdminTeamsPage() {
     try {
       await apiRequest(`/api/v1/teams/${teamId}`, { method: 'DELETE' });
       setConfirmDeleteId(null);
-      setNotice(isTh ? 'ลบทีมเรียบร้อยแล้ว' : 'Team deleted.');
+      const okMsg = isTh ? 'ลบทีมเรียบร้อยแล้ว' : 'Team deleted.';
+      setNotice(okMsg);
+      toast.success(okMsg);
       await loadTeams('');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to delete team.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to delete team.';
+      setError(msg);
+      toast.error(isTh ? 'ลบทีมไม่สำเร็จ' : 'Failed to delete team', msg);
     } finally {
       setBusy(false);
     }
@@ -214,10 +225,14 @@ export function AdminTeamsPage() {
         body: JSON.stringify({ userId: addUserId, roleId: addRoleId }),
       });
       setAddUserId('');
-      setNotice(isTh ? 'เพิ่ม/อัปเดตสมาชิกในทีมเรียบร้อยแล้ว' : 'Team member assigned.');
+      const okMsg = isTh ? 'เพิ่ม/อัปเดตสมาชิกในทีมเรียบร้อยแล้ว' : 'Team member assigned.';
+      setNotice(okMsg);
+      toast.success(okMsg);
       await Promise.all([loadTeamMembers(selectedTeam.id), loadTeams(selectedTeam.id)]);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to assign member.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to assign member.';
+      setError(msg);
+      toast.error(isTh ? 'เพิ่มสมาชิกไม่สำเร็จ' : 'Failed to assign member', msg);
     } finally {
       setBusy(false);
     }
@@ -232,10 +247,14 @@ export function AdminTeamsPage() {
       await apiRequest(`/api/v1/teams/${selectedTeam.id}/members/${userId}`, {
         method: 'DELETE',
       });
-      setNotice(isTh ? 'นำสมาชิกออกจากทีมแล้ว' : 'Member removed from team.');
+      const okMsg = isTh ? 'นำสมาชิกออกจากทีมเรียบร้อยแล้ว' : 'Member removed from team.';
+      setNotice(okMsg);
+      toast.success(okMsg);
       await Promise.all([loadTeamMembers(selectedTeam.id), loadTeams(selectedTeam.id)]);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to remove member.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to remove member.';
+      setError(msg);
+      toast.error(isTh ? 'นำสมาชิกออกไม่สำเร็จ' : 'Failed to remove member', msg);
     } finally {
       setBusy(false);
     }

@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
+import { toast } from '../../stores/toast.store.js';
 
 interface RoleRow {
   id: string;
@@ -476,24 +477,28 @@ export function CustomRolesMatrixPage() {
           method: 'POST',
           body: JSON.stringify({ name, description, scopeType, visibilityScope, permissions }),
         });
-        setNotice(
-          isTh ? `สร้างบทบาท "${name}" เรียบร้อยแล้ว` : `Custom role "${name}" created.`,
-        );
+        const okMsg = isTh
+          ? `สร้างบทบาท "${name}" เรียบร้อยแล้ว`
+          : `Custom role "${name}" created.`;
+        setNotice(okMsg);
+        toast.success(okMsg);
         await loadRoles(created.role?.id);
       } else if (selectedRole) {
         await apiRequest(`/api/v1/roles/${selectedRole.id}`, {
           method: 'PATCH',
           body: JSON.stringify({ name, description, visibilityScope, permissions }),
         });
-        setNotice(
-          isTh
-            ? `บันทึกการตั้งค่าสิทธิ์ของ "${name}" เรียบร้อยแล้ว`
-            : `Updated permissions for "${name}".`,
-        );
+        const okMsg = isTh
+          ? `บันทึกการตั้งค่าสิทธิ์ของ "${name}" เรียบร้อยแล้ว`
+          : `Updated permissions for "${name}".`;
+        setNotice(okMsg);
+        toast.success(okMsg);
         await loadRoles(selectedRole.id);
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to save role.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to save role.';
+      setError(msg);
+      toast.error(isTh ? 'บันทึกบทบาทไม่สำเร็จ' : 'Failed to save role', msg);
     } finally {
       setSaving(false);
     }
@@ -506,10 +511,14 @@ export function CustomRolesMatrixPage() {
       await apiRequest(`/api/v1/roles/${roleId}`, { method: 'DELETE' });
       setSelectedRole(null);
       setIsCreating(false);
-      setNotice(isTh ? 'ลบบทบาทเรียบร้อยแล้ว' : 'Role deleted.');
+      const okMsg = isTh ? 'ลบบทบาทเรียบร้อยแล้ว' : 'Role deleted.';
+      setNotice(okMsg);
+      toast.success(okMsg);
       await loadRoles();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to delete role.');
+      const msg = err instanceof ApiError ? err.message : 'Unable to delete role.';
+      setError(msg);
+      toast.error(isTh ? 'ลบบทบาทไม่สำเร็จ' : 'Unable to delete role', msg);
     }
   };
 

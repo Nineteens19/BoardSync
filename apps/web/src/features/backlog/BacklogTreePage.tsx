@@ -10,6 +10,7 @@ import type {
   WorkItemViewDTO,
 } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
+import { toast } from '../../stores/toast.store.js';
 import { WorkItemDetailDrawer } from './WorkItemDetailDrawer.js';
 
 interface TreeNode {
@@ -169,8 +170,11 @@ export function BacklogTreePage() {
       setItems((prev) => [...prev, res.item]);
       setInlineTaskTitle('');
       setInlineTaskEst('4');
+      toast.success('แตก Task ย่อยเรียบร้อยแล้ว', res.item.title);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to split task.');
+      const msg = err instanceof Error ? err.message : 'Failed to split task.';
+      setError(msg);
+      toast.error('แตก Task ไม่สำเร็จ', msg);
     }
   }
 
@@ -201,8 +205,11 @@ export function BacklogTreePage() {
       setItems((prev) => [...prev, res.item]);
       setShowCreate(false);
       setTitle('');
+      toast.success('สร้างงานใน Backlog เรียบร้อยแล้ว', `[${res.item.type}] ${res.item.title}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create work item.');
+      const msg = err instanceof Error ? err.message : 'Failed to create work item.';
+      setError(msg);
+      toast.error('สร้างงานไม่สำเร็จ', msg);
     }
   }
 
@@ -409,10 +416,15 @@ export function BacklogTreePage() {
       </div>
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCreate(false);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
           <form
             onSubmit={(e) => void handleCreate(e)}
-            className="w-full max-w-md space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-md space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
           >
             <h2 className="text-sm font-bold">{t('backlog.createItem')}</h2>
 

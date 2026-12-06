@@ -40,6 +40,7 @@ import {
   type WorkItemViewDTO,
 } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
+import { toast as notify } from '../../stores/toast.store.js';
 import { WorkItemDetailDrawer } from '../backlog/WorkItemDetailDrawer.js';
 
 type SwimlaneMode = 'CUSTOM' | 'ASSIGNEE' | 'PARENT_STORY' | 'PRIORITY';
@@ -170,9 +171,9 @@ function BoardCard({
         data-testid="board-card"
         data-card-id={item.id}
         onClick={() => onSelect(item)}
-        className={`group flex cursor-pointer overflow-hidden rounded-[10px] border bg-white shadow-2xs transition hover:border-indigo-300 hover:shadow-sm dark:bg-slate-900 ${
+        className={`group flex cursor-pointer overflow-hidden rounded-[10px] border bg-white shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:bg-slate-900 ${
           dragging
-            ? 'border-indigo-500 opacity-50'
+            ? 'scale-[0.98] border-indigo-500 opacity-50'
             : 'border-slate-200 dark:border-slate-800'
         }`}
       >
@@ -633,8 +634,11 @@ export function KanbanBoard2DPage() {
       }
       if (quickType === 'STORY') setShowStories(true);
       setQuickCreateColId(null);
+      notify.success('สร้างการ์ดใหม่เรียบร้อยแล้ว', res.item.title);
     } catch (err) {
-      setQuickError(err instanceof Error ? err.message : 'Failed to create card.');
+      const msg = err instanceof Error ? err.message : 'Failed to create card.';
+      setQuickError(msg);
+      notify.error('สร้างการ์ดไม่สำเร็จ', msg);
     }
   }
 
@@ -657,26 +661,34 @@ export function KanbanBoard2DPage() {
         isDefault: false,
       });
     }
-    await apiRequest(`/api/v1/projects/${projectId}/board/config`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        columns: draftColumns.map((c, idx) => ({
-          id: c.id || undefined,
-          name: c.name,
-          wipLimit: Number(c.wipLimit) || 0,
-          sortOrder: idx + 1,
-          mappedState: c.mappedState,
-        })),
-        swimlanes: lanesPayload.map((l, idx) => ({
-          id: l.id || undefined,
-          name: l.name,
-          sortOrder: idx,
-          isDefault: l.isDefault,
-        })),
-      }),
-    });
-    setShowConfigModal(false);
-    await fetchSnapshot(projectId, selectedSprintId || undefined);
+    try {
+      await apiRequest(`/api/v1/projects/${projectId}/board/config`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          columns: draftColumns.map((c, idx) => ({
+            id: c.id || undefined,
+            name: c.name,
+            wipLimit: Number(c.wipLimit) || 0,
+            sortOrder: idx + 1,
+            mappedState: c.mappedState,
+          })),
+          swimlanes: lanesPayload.map((l, idx) => ({
+            id: l.id || undefined,
+            name: l.name,
+            sortOrder: idx,
+            isDefault: l.isDefault,
+          })),
+        }),
+      });
+      setShowConfigModal(false);
+      notify.success('บันทึกการตั้งค่าบอร์ดเรียบร้อยแล้ว');
+      await fetchSnapshot(projectId, selectedSprintId || undefined);
+    } catch (err) {
+      notify.error(
+        'บันทึกการตั้งค่าบอร์ดไม่สำเร็จ',
+        err instanceof Error ? err.message : undefined,
+      );
+    }
   }
 
   const syncMode = syncState.mode;
@@ -981,10 +993,15 @@ export function KanbanBoard2DPage() {
 
       {/* Quick Create Card Modal (Directly from Board) */}
       {quickCreateColId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setQuickCreateColId(null);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
           <form
             onSubmit={(e) => void handleQuickCreateSubmit(e)}
-            className="w-full max-w-md space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-md space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
           >
             <h2 className="text-sm font-bold">สร้างการ์ดใหม่บนบอร์ด</h2>
             {quickError && (
@@ -1110,8 +1127,13 @@ export function KanbanBoard2DPage() {
 
       {/* Board Config Modal */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowConfigModal(false);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
+          <div className="animate-modal-pop w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <h2 className="mb-4 text-sm font-bold">{t('board.configure')}</h2>
             <div className="space-y-3">
               <div className="text-xs font-semibold text-slate-500">Columns & Soft WIP Limit</div>

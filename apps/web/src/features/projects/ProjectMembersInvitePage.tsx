@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
 import { useAuthStore } from '../../stores/auth.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
+import { toast } from '../../stores/toast.store.js';
 
 interface ProjectMemberRow {
   userId: string;
@@ -116,19 +117,31 @@ export function ProjectMembersInvitePage() {
           expiresInDays: 7,
         }),
       });
-      setMessage(isTh ? 'ส่งคำเชิญเข้าโปรเจกต์เรียบร้อยแล้ว' : 'Invitation sent.');
+      const okMsg = isTh ? 'ส่งคำเชิญเข้าโปรเจกต์เรียบร้อยแล้ว' : 'Invitation sent.';
+      setMessage(okMsg);
+      toast.success(okMsg);
       setSelectedUserId('');
       await loadData();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to send invitation.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to send invitation.';
+      setError(msg);
+      toast.error(isTh ? 'ส่งคำเชิญไม่สำเร็จ' : 'Failed to send invitation', msg);
     }
   };
 
   const handleRevoke = async (invitationId: string) => {
-    await apiRequest(`/api/v1/projects/${projectId}/invitations/${invitationId}`, {
-      method: 'DELETE',
-    });
-    await loadData();
+    try {
+      await apiRequest(`/api/v1/projects/${projectId}/invitations/${invitationId}`, {
+        method: 'DELETE',
+      });
+      toast.success(isTh ? 'ยกเลิกคำเชิญเรียบร้อยแล้ว' : 'Invitation revoked.');
+      await loadData();
+    } catch (err) {
+      toast.error(
+        isTh ? 'ยกเลิกคำเชิญไม่สำเร็จ' : 'Failed to revoke invitation',
+        err instanceof Error ? err.message : undefined,
+      );
+    }
   };
 
   return (

@@ -19,6 +19,7 @@ import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
 import type { BoardMemberDTO, WorkItemViewDTO } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
+import { toast } from '../../stores/toast.store.js';
 
 interface SprintDTO {
   id: string;
@@ -341,9 +342,14 @@ export function SprintCapacityPage() {
           body: JSON.stringify({ assigneeId }),
         })
           .then(() => {
+            toast.success('โอนงานให้สมาชิกเรียบร้อยแล้ว');
             if (selectedSprintId) void refreshCurrentSprint(selectedSprintId);
           })
-          .catch((err) => setError(err instanceof Error ? err.message : 'Reassign failed.'));
+          .catch((err) => {
+            const msg = err instanceof Error ? err.message : 'Reassign failed.';
+            setError(msg);
+            toast.error('โอนงานไม่สำเร็จ', msg);
+          });
       },
     });
   }, [selectedSprintId, projectId]);
@@ -375,10 +381,14 @@ export function SprintCapacityPage() {
       }
       setShowCreate(false);
       setNewName('');
-      setMessage(`สร้าง "${res.sprint.name}" และตั้งค่า Capacity เริ่มต้นให้สมาชิกในโปรเจกต์เรียบร้อยแล้ว`);
+      const okMsg = `สร้าง "${res.sprint.name}" และตั้งค่า Capacity เริ่มต้นให้สมาชิกในโปรเจกต์เรียบร้อยแล้ว`;
+      setMessage(okMsg);
+      toast.success('สร้าง Sprint ใหม่เรียบร้อยแล้ว', res.sprint.name);
       await loadProjectSprintContext(projectId, res.sprint.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create sprint.');
+      const msg = err instanceof Error ? err.message : 'Failed to create sprint.';
+      setError(msg);
+      toast.error('สร้าง Sprint ไม่สำเร็จ', msg);
     }
   }
 
@@ -396,10 +406,14 @@ export function SprintCapacityPage() {
           }),
         });
       }
-      setMessage(`ตั้งค่า Capacity เริ่มต้น (8 ชม./วัน) ให้สมาชิกทั้ง ${projectMembers.length} คนในโปรเจกต์แล้ว`);
+      const okMsg = `ตั้งค่า Capacity เริ่มต้น (8 ชม./วัน) ให้สมาชิกทั้ง ${projectMembers.length} คนในโปรเจกต์แล้ว`;
+      setMessage(okMsg);
+      toast.success('ตั้งค่า Capacity เรียบร้อยแล้ว', okMsg);
       await refreshCurrentSprint(selectedSprintId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to initialize member capacities.');
+      const msg = err instanceof Error ? err.message : 'Failed to initialize member capacities.';
+      setError(msg);
+      toast.error('ตั้งค่า Capacity ไม่สำเร็จ', msg);
     }
   }
 
@@ -436,9 +450,12 @@ export function SprintCapacityPage() {
       }
       setShowCapModal(false);
       setMessage('บันทึกกำลังการผลิต (Capacity) ของสมาชิกในโปรเจกต์เรียบร้อยแล้ว');
+      toast.success('บันทึก Capacity เรียบร้อยแล้ว');
       await refreshCurrentSprint(selectedSprintId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save capacities.');
+      const msg = err instanceof Error ? err.message : 'Failed to save capacities.';
+      setError(msg);
+      toast.error('บันทึก Capacity ไม่สำเร็จ', msg);
     }
   }
 
@@ -453,21 +470,31 @@ export function SprintCapacityPage() {
         body: JSON.stringify({ sourceSprintId: prevSprint.id }),
       },
     );
-    setMessage(`คัดลอก Capacity ${res.copiedCount} รายการจาก ${prevSprint.name} เรียบร้อยแล้ว`);
+    const okMsg = `คัดลอก Capacity ${res.copiedCount} รายการจาก ${prevSprint.name} เรียบร้อยแล้ว`;
+    setMessage(okMsg);
+    toast.success('คัดลอก Capacity เรียบร้อยแล้ว', okMsg);
     await refreshCurrentSprint(selectedSprintId);
   }
 
   async function handleAtomicMoveStory(storyId: string, targetIterationId: string) {
     if (!storyId) return;
-    const res = await apiRequest<{ movedCount: number }>(
-      `/api/v1/work-items/${storyId}/move-sprint`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ iterationId: targetIterationId || null }),
-      },
-    );
-    setMessage(`ย้าย Story + Task ลูกแบบ Atomic สำเร็จ (${res.movedCount} รายการ)`);
-    if (selectedSprintId) await refreshCurrentSprint(selectedSprintId);
+    try {
+      const res = await apiRequest<{ movedCount: number }>(
+        `/api/v1/work-items/${storyId}/move-sprint`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ iterationId: targetIterationId || null }),
+        },
+      );
+      const okMsg = `ย้าย Story + Task ลูกแบบ Atomic สำเร็จ (${res.movedCount} รายการ)`;
+      setMessage(okMsg);
+      toast.success('ย้าย Story ข้าม Sprint เรียบร้อยแล้ว', okMsg);
+      if (selectedSprintId) await refreshCurrentSprint(selectedSprintId);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Move story failed.';
+      setError(msg);
+      toast.error('ย้าย Story ไม่สำเร็จ', msg);
+    }
   }
 
   const displayNameMap = new Map([
@@ -766,10 +793,15 @@ export function SprintCapacityPage() {
 
       {/* Create Sprint Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCreate(false);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
           <form
             onSubmit={(e) => void handleCreateSprint(e)}
-            className="w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
           >
             <h2 className="text-sm font-bold">
               {t('sprints.createSprint')} {activeProject ? `(${activeProject.projectKey})` : ''}
@@ -819,10 +851,15 @@ export function SprintCapacityPage() {
 
       {/* Member Capacity Editor Modal */}
       {showCapModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCapModal(false);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
           <form
             onSubmit={(e) => void handleSaveCapacities(e)}
-            className="w-full max-w-lg space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-lg space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
           >
             <h2 className="text-sm font-bold">
               ตั้งค่ากำลังการผลิตสมาชิก ({capacity?.iteration.name})

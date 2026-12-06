@@ -7,6 +7,7 @@ import {
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../lib/api-client.js';
 import type { ServerBoardWsMessage, WsBroadcastWorkItem } from '../lib/realtime-client.js';
+import { toast as globalToast } from './toast.store.js';
 
 export interface WorkItemViewDTO {
   id: string;
@@ -344,6 +345,18 @@ export const useBoardStore = create<BoardStoreState>((set, get) => ({
         }),
       });
 
+      if (res.wipWarning.exceeded) {
+        globalToast.warning(
+          `WIP Limit เกินกำหนด (${res.wipWarning.currentCount}/${res.wipWarning.wipLimit})`,
+          'ย้ายการ์ดแล้ว แต่จำนวนการ์ดในคอลัมน์นี้เกินขีดจำกัดที่ตั้งไว้',
+        );
+      } else {
+        globalToast.success(
+          'ย้ายการ์ดเรียบร้อยแล้ว',
+          targetCol ? `ย้ายไปยังคอลัมน์ "${targetCol.name}"` : undefined,
+        );
+      }
+
       set((prev) => ({
         syncState: ReplayQueueStateMachine.commitOptimisticMove(
           prev.syncState,
@@ -359,6 +372,14 @@ export const useBoardStore = create<BoardStoreState>((set, get) => ({
           : prev.toast,
       }));
     } catch (err) {
+      const errorMsg =
+        err instanceof ApiError && err.status === 409
+          ? 'เกิดการแก้ไขพร้อมกัน (409 Conflict) — กำลังซิงค์บอร์ดล่าสุด...'
+          : err instanceof Error
+            ? err.message
+            : 'Move failed.';
+      globalToast.error('ย้ายการ์ดไม่สำเร็จ', errorMsg);
+
       // Rollback optimistic move cleanly on 409 Conflict or 403 Forbidden (US-20)
       set((prev) => {
         const rolledSync = ReplayQueueStateMachine.rollbackOptimisticMove(prev.syncState, txId);
@@ -373,16 +394,10 @@ export const useBoardStore = create<BoardStoreState>((set, get) => ({
             version: restored.version,
           };
         }
-        const message =
-          err instanceof ApiError && err.status === 409
-            ? 'เกิดการแก้ไขพร้อมกัน (409 Conflict) — กำลังซิงค์บอร์ดล่าสุด...'
-            : err instanceof Error
-              ? err.message
-              : 'Move failed.';
         return {
           syncState: rolledSync,
           itemMetaById: nextMeta,
-          toast: { type: 'error', message },
+          toast: { type: 'error', message: errorMsg },
         };
       });
 

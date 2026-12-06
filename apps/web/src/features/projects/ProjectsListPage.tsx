@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
 import { useAuthStore } from '../../stores/auth.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
+import { toast } from '../../stores/toast.store.js';
 
 interface TeamOption {
   id: string;
@@ -49,12 +50,15 @@ export function ProjectsListPage() {
         body: JSON.stringify({ teamId, projectKey, name, description, defaultBugMode }),
       });
       setShowCreate(false);
+      toast.success('สร้างโปรเจกต์ใหม่เรียบร้อยแล้ว', `[${projectKey}] ${name}`);
       setProjectKey('');
       setName('');
       setDescription('');
       await fetchProjects();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to create project.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to create project.';
+      setError(msg);
+      toast.error('สร้างโปรเจกต์ไม่สำเร็จ', msg);
     }
   };
 

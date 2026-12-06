@@ -27,6 +27,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useProjectStore, type BoardViewMode } from '../stores/project.store.js';
 import { useThemeStore } from '../stores/theme.store.js';
+import { toast } from '../stores/toast.store.js';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation();
@@ -459,7 +460,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                             data-testid="invitation-accept-button"
                             type="button"
                             onClick={() =>
-                              void respondInvitation(inv.id, 'ACCEPTED').then(() => fetchProjects())
+                              void respondInvitation(inv.id, 'ACCEPTED')
+                                .then(() => fetchProjects())
+                                .then(() =>
+                                  toast.success(
+                                    'ตอบรับคำเชิญเข้าโปรเจกต์เรียบร้อยแล้ว',
+                                    inv.projectName,
+                                  ),
+                                )
                             }
                             className="rounded-md bg-indigo-600 px-2.5 py-1 font-semibold text-white hover:bg-indigo-700"
                           >
@@ -468,7 +476,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                           <button
                             data-testid="invitation-decline-button"
                             type="button"
-                            onClick={() => void respondInvitation(inv.id, 'DECLINED')}
+                            onClick={() =>
+                              void respondInvitation(inv.id, 'DECLINED').then(() =>
+                                toast.info('ปฏิเสธคำเชิญเรียบร้อยแล้ว', inv.projectName),
+                              )
+                            }
                             className="rounded-md border border-slate-300 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
                           >
                             {t('projects.decline')}

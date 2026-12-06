@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
 import { useAuthStore } from '../../stores/auth.store.js';
+import { toast } from '../../stores/toast.store.js';
 
 export function SecuritySettingsPage() {
   const { t, i18n } = useTranslation();
@@ -25,9 +26,13 @@ export function SecuritySettingsPage() {
         body: JSON.stringify({ defaultDailyHours: Number(defaultDailyHours) }),
       });
       await fetchMe();
-      setNotice(isTh ? 'บันทึกการตั้งค่าชั่วโมงทำงานต่อวันเรียบร้อยแล้ว' : 'Preferences saved.');
+      const okMsg = isTh ? 'บันทึกการตั้งค่าชั่วโมงทำงานต่อวันเรียบร้อยแล้ว' : 'Preferences saved.';
+      setNotice(okMsg);
+      toast.success(okMsg);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to save preferences.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to save preferences.';
+      setError(msg);
+      toast.error(isTh ? 'บันทึกไม่สำเร็จ' : 'Save failed', msg);
     }
   };
 
@@ -42,14 +47,16 @@ export function SecuritySettingsPage() {
       });
       setCurrentPassword('');
       setNewPassword('');
-      setNotice(
-        isTh
-          ? 'เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
-          : 'Password changed. Please sign in again.',
-      );
+      const okMsg = isTh
+        ? 'เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+        : 'Password changed. Please sign in again.';
+      setNotice(okMsg);
+      toast.success(okMsg);
       await fetchMe();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Password change failed.');
+      const msg = err instanceof ApiError ? err.message : 'Password change failed.';
+      setError(msg);
+      toast.error(isTh ? 'เปลี่ยนรหัสผ่านไม่สำเร็จ' : 'Password change failed', msg);
     }
   };
 

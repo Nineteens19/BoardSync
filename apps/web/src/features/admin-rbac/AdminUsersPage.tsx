@@ -2,6 +2,7 @@ import { UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
+import { toast } from '../../stores/toast.store.js';
 
 interface AdminUserRow {
   id: string;
@@ -39,12 +40,19 @@ export function AdminUsersPage() {
         method: 'POST',
         body: JSON.stringify({ email, displayName, password }),
       });
+      const createdName = displayName;
       setEmail('');
       setDisplayName('');
       setPassword('');
+      toast.success(
+        isTh ? 'สร้างบัญชีผู้ใช้งานเรียบร้อยแล้ว' : 'User created successfully',
+        createdName,
+      );
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to create user.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to create user.';
+      setError(msg);
+      toast.error(isTh ? 'สร้างผู้ใช้งานไม่สำเร็จ' : 'Failed to create user', msg);
     }
   };
 
@@ -55,9 +63,21 @@ export function AdminUsersPage() {
         method: 'PATCH',
         body: JSON.stringify({ isActive: !u.isActive }),
       });
+      toast.success(
+        !u.isActive
+          ? isTh
+            ? 'เปิดใช้งานบัญชีเรียบร้อยแล้ว'
+            : 'User activated'
+          : isTh
+            ? 'ระงับบัญชีผู้ใช้งานเรียบร้อยแล้ว'
+            : 'User deactivated',
+        u.displayName,
+      );
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to update status.');
+      const msg = err instanceof ApiError ? err.message : 'Failed to update status.';
+      setError(msg);
+      toast.error(isTh ? 'เปลี่ยนสถานะไม่สำเร็จ' : 'Failed to update status', msg);
     }
   };
 
