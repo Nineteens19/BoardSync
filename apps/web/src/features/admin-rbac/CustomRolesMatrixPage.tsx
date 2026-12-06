@@ -848,20 +848,20 @@ export function CustomRolesMatrixPage() {
                               />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                  <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                                     {isTh ? perm.titleTh : perm.titleEn}
                                   </span>
                                   {perm.highRisk && (
-                                    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                                    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-bold uppercase text-rose-700 dark:bg-rose-950 dark:text-rose-300">
                                       {isTh ? 'สิทธิ์สูง' : 'High'}
                                     </span>
                                   )}
                                 </div>
-                                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                                   {isTh ? perm.descTh : perm.descEn}
                                 </p>
                                 {showTechKeys && (
-                                  <div className="mt-1 font-mono text-[10px] text-slate-400">
+                                  <div className="mt-1 font-mono text-[11px] text-slate-400">
                                     {perm.key}
                                   </div>
                                 )}

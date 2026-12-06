@@ -29,6 +29,11 @@ const createTeamSchema = z.object({
   description: z.string().trim().max(2000).default(''),
 });
 
+const updateTeamSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  description: z.string().trim().max(2000).optional(),
+});
+
 const assignTeamMemberSchema = z.object({
   userId: uuidSchema,
   roleId: uuidSchema,
@@ -138,6 +143,48 @@ export async function registerProjectRoutes(
     },
   );
 
+  app.patch(
+    '/api/v1/teams/:teamId',
+    { preHandler: [requireAuth, requireManageTeams] },
+    async (request, reply) => {
+      const { teamId } = z.object({ teamId: uuidSchema }).parse(request.params);
+      const body = updateTeamSchema.parse(request.body);
+      const updated = await projectsService.updateTeam(
+        request.auth!.userId,
+        teamId,
+        body,
+        request.id,
+        request.ip,
+      );
+      return reply.status(200).send({ team: updated });
+    },
+  );
+
+  app.delete(
+    '/api/v1/teams/:teamId',
+    { preHandler: [requireAuth, requireManageTeams] },
+    async (request, reply) => {
+      const { teamId } = z.object({ teamId: uuidSchema }).parse(request.params);
+      await projectsService.deleteTeam(
+        request.auth!.userId,
+        teamId,
+        request.id,
+        request.ip,
+      );
+      return reply.status(204).send();
+    },
+  );
+
+  app.get(
+    '/api/v1/teams/:teamId/members',
+    { preHandler: [requireAuth, requireManageTeams] },
+    async (request, reply) => {
+      const { teamId } = z.object({ teamId: uuidSchema }).parse(request.params);
+      const members = await projectsService.listTeamMembers(teamId);
+      return reply.status(200).send({ members });
+    },
+  );
+
   app.post(
     '/api/v1/teams/:teamId/members',
     { preHandler: [requireAuth, requireManageTeams] },
@@ -153,6 +200,24 @@ export async function registerProjectRoutes(
         request.ip,
       );
       return reply.status(200).send({ status: 'ASSIGNED' });
+    },
+  );
+
+  app.delete(
+    '/api/v1/teams/:teamId/members/:userId',
+    { preHandler: [requireAuth, requireManageTeams] },
+    async (request, reply) => {
+      const { teamId, userId } = z
+        .object({ teamId: uuidSchema, userId: uuidSchema })
+        .parse(request.params);
+      await projectsService.removeTeamMember(
+        request.auth!.userId,
+        teamId,
+        userId,
+        request.id,
+        request.ip,
+      );
+      return reply.status(204).send();
     },
   );
 

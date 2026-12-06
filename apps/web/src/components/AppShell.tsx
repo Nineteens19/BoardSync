@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isProjectRoute = location.pathname.startsWith('/projects/') && activeProject;
 
   const navLinkClass = (path: string) =>
-    `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
+    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
       location.pathname === path || (path !== '/projects' && location.pathname.startsWith(path))
         ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
         : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70'
@@ -121,8 +121,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       )}
 
-      {/* Redesigned Clean Pinned Sidebar (248px) */}
-      <aside className="flex h-screen w-62 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      {/* Redesigned Clean Pinned Sidebar (264px) */}
+      <aside className="flex h-screen w-66 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         {/* Brand Header */}
         <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
           <img
@@ -368,12 +368,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Slim 56px Topbar with Breadcrumb & Segmented View Switcher */}
-        <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 lg:px-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+        {/* Slim 64px Topbar with Breadcrumb & Segmented View Switcher */}
+        <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 lg:px-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-base">
             {isProjectRoute && activeProject && (
               <>
-                <span className="max-w-[180px] truncate text-slate-400">{activeProject.name}</span>
+                <span className="max-w-[200px] truncate text-slate-400">{activeProject.name}</span>
                 <span className="shrink-0 text-slate-300 dark:text-slate-600">/</span>
               </>
             )}
@@ -384,14 +384,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* Segmented Control View Switcher (keeps stable testid) */}
             <div
               data-testid="topbar-view-switcher"
-              className="hidden items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 md:flex dark:bg-slate-800"
+              className="hidden items-center gap-0.5 rounded-lg bg-slate-100 p-1 lg:flex dark:bg-slate-800"
             >
               {viewOptions.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setViewMode(opt.value)}
-                  className={`whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                  className={`whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold transition ${
                     viewMode === opt.value
                       ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
                       : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'

@@ -200,27 +200,54 @@ export class ProjectsService {
 
   // ---- Multi-Team Management (US-05) ----
   async listTeams(userId: string, policy: EffectivePolicy) {
-    if (policy.isGlobalAdmin || policy.globalVisibilityScope === 'ALL_TEAMS') {
-      return this.db
-        .select()
-        .from(teams)
-        .where(isNull(teams.deletedAt))
-        .orderBy(teams.name);
-    }
-    return this.db
-      .select({
-        id: teams.id,
-        name: teams.name,
-        description: teams.description,
-        createdBy: teams.createdBy,
-        createdAt: teams.createdAt,
-        updatedAt: teams.updatedAt,
-        deletedAt: teams.deletedAt,
-      })
-      .from(teams)
-      .innerJoin(teamMembers, eq(teams.id, teamMembers.teamId))
-      .where(and(eq(teamMembers.userId, userId), isNull(teams.deletedAt)))
-      .orderBy(teams.name);
+    const baseTeams =
+      policy.isGlobalAdmin || policy.globalVisibilityScope === 'ALL_TEAMS'
+        ? await this.db
+            .select()
+            .from(teams)
+            .where(isNull(teams.deletedAt))
+            .orderBy(teams.name)
+        : await this.db
+            .select({
+              id: teams.id,
+              name: teams.name,
+              description: teams.description,
+              createdBy: teams.createdBy,
+              createdAt: teams.createdAt,
+              updatedAt: teams.updatedAt,
+              deletedAt: teams.deletedAt,
+            })
+            .from(teams)
+            .innerJoin(teamMembers, eq(teams.id, teamMembers.teamId))
+            .where(and(eq(teamMembers.userId, userId), isNull(teams.deletedAt)))
+            .orderBy(teams.name);
+
+    const [memberCounts, projectCounts] = await Promise.all([
+      this.db
+        .select({
+          teamId: teamMembers.teamId,
+          count: sql<number>`COUNT(*)::int`,
+        })
+        .from(teamMembers)
+        .groupBy(teamMembers.teamId),
+      this.db
+        .select({
+          teamId: projects.teamId,
+          count: sql<number>`COUNT(*)::int`,
+        })
+        .from(projects)
+        .where(isNull(projects.deletedAt))
+        .groupBy(projects.teamId),
+    ]);
+
+    const memberCountMap = new Map(memberCounts.map((r) => [r.teamId, Number(r.count)]));
+    const projectCountMap = new Map(projectCounts.map((r) => [r.teamId, Number(r.count)]));
+
+    return baseTeams.map((tm) => ({
+      ...tm,
+      memberCount: memberCountMap.get(tm.id) ?? 0,
+      projectCount: projectCountMap.get(tm.id) ?? 0,
+    }));
   }
 
   async createTeam(
@@ -250,7 +277,128 @@ export class ProjectsService {
       severity: 'INFO',
     });
 
-    return created!;
+    return { ...created!, memberCount: 0, projectCount: 0 };
+  }
+
+  async updateTeam(
+    actorId: string,
+    teamId: string,
+    input: { name?: string | undefined; description?: string | undefined },
+    correlationId: string,
+    ipAddress: string,
+  ) {
+    const [existing] = await this.db
+      .select()
+      .from(teams)
+      .where(and(eq(teams.id, teamId), isNull(teams.deletedAt)))
+      .limit(1);
+
+    if (!existing) {
+      throw notFound('Team not found.');
+    }
+
+    const nextName = input.name !== undefined ? input.name.trim() : existing.name;
+    const nextDesc =
+      input.description !== undefined ? input.description.trim() : existing.description;
+
+    const [updated] = await this.db
+      .update(teams)
+      .set({
+        name: nextName,
+        description: nextDesc,
+        updatedAt: new Date(),
+      })
+      .where(eq(teams.id, teamId))
+      .returning();
+
+    await this.auditService.record({
+      actorId,
+      eventCategory: 'PROJECT',
+      action: 'TEAM_UPDATED',
+      resourceType: 'team',
+      resourceId: teamId,
+      correlationId,
+      ipAddress,
+      beforeState: { name: existing.name, description: existing.description },
+      afterState: { name: nextName, description: nextDesc },
+      severity: 'INFO',
+    });
+
+    return updated!;
+  }
+
+  async deleteTeam(
+    actorId: string,
+    teamId: string,
+    correlationId: string,
+    ipAddress: string,
+  ): Promise<void> {
+    const [existing] = await this.db
+      .select()
+      .from(teams)
+      .where(and(eq(teams.id, teamId), isNull(teams.deletedAt)))
+      .limit(1);
+
+    if (!existing) {
+      throw notFound('Team not found.');
+    }
+
+    const [activeProject] = await this.db
+      .select({ id: projects.id, name: projects.name })
+      .from(projects)
+      .where(and(eq(projects.teamId, teamId), isNull(projects.deletedAt)))
+      .limit(1);
+
+    if (activeProject) {
+      throw conflict(
+        'VALIDATION_ERROR',
+        `ไม่สามารถลบทีมนี้ได้ เนื่องจากยังมีโปรเจกต์ "${activeProject.name}" ผูกอยู่`,
+      );
+    }
+
+    await this.db
+      .update(teams)
+      .set({ deletedAt: new Date(), updatedAt: new Date() })
+      .where(eq(teams.id, teamId));
+
+    await this.auditService.record({
+      actorId,
+      eventCategory: 'PROJECT',
+      action: 'TEAM_DELETED',
+      resourceType: 'team',
+      resourceId: teamId,
+      correlationId,
+      ipAddress,
+      beforeState: { name: existing.name },
+      severity: 'WARN',
+    });
+  }
+
+  async listTeamMembers(teamId: string) {
+    const [existing] = await this.db
+      .select({ id: teams.id })
+      .from(teams)
+      .where(and(eq(teams.id, teamId), isNull(teams.deletedAt)))
+      .limit(1);
+
+    if (!existing) {
+      throw notFound('Team not found.');
+    }
+
+    return this.db
+      .select({
+        userId: users.id,
+        displayName: users.displayName,
+        email: users.email,
+        roleId: roles.id,
+        roleName: roles.name,
+        joinedAt: teamMembers.createdAt,
+      })
+      .from(teamMembers)
+      .innerJoin(users, eq(teamMembers.userId, users.id))
+      .innerJoin(roles, eq(teamMembers.roleId, roles.id))
+      .where(and(eq(teamMembers.teamId, teamId), isNull(users.deletedAt)))
+      .orderBy(users.displayName);
   }
 
   async addTeamMember(
@@ -279,6 +427,35 @@ export class ProjectsService {
       ipAddress,
       afterState: { userId, roleId },
       severity: 'INFO',
+    });
+  }
+
+  async removeTeamMember(
+    actorId: string,
+    teamId: string,
+    userId: string,
+    correlationId: string,
+    ipAddress: string,
+  ): Promise<void> {
+    const deleted = await this.db
+      .delete(teamMembers)
+      .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)))
+      .returning({ userId: teamMembers.userId });
+
+    if (deleted.length === 0) {
+      throw notFound('Team member not found.');
+    }
+
+    await this.auditService.record({
+      actorId,
+      eventCategory: 'RBAC',
+      action: 'TEAM_MEMBER_REMOVED',
+      resourceType: 'team',
+      resourceId: teamId,
+      correlationId,
+      ipAddress,
+      beforeState: { userId },
+      severity: 'WARN',
     });
   }
 
