@@ -4,7 +4,7 @@ import {
   sanitizePlainText,
   type PermissionKey,
 } from '@boardsync/shared';
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Database } from '../../db/pool.js';
 import {
   boardColumns,
@@ -1034,6 +1034,8 @@ export class WorkItemsService {
       fieldName: string;
       oldValue: unknown;
       newValue: unknown;
+      oldDisplay: string | null;
+      newDisplay: string | null;
       createdAt: string;
     }>
   > {
@@ -1055,6 +1057,93 @@ export class WorkItemsService {
       .where(eq(workItemHistory.workItemId, workItemId))
       .orderBy(desc(workItemHistory.createdAt));
 
+    // Collect referenced UUIDs by entity type to resolve human-readable labels in batch
+    const colIds = new Set<string>();
+    const laneIds = new Set<string>();
+    const sprintIds = new Set<string>();
+    const userIds = new Set<string>();
+    const parentIds = new Set<string>();
+
+    const collectId = (set: Set<string>, val: unknown) => {
+      if (typeof val === 'string' && val.length >= 32) {
+        set.add(val);
+      }
+    };
+
+    for (const r of rows) {
+      if (r.fieldName === 'columnId') {
+        collectId(colIds, r.oldValue);
+        collectId(colIds, r.newValue);
+      } else if (r.fieldName === 'swimlaneId') {
+        collectId(laneIds, r.oldValue);
+        collectId(laneIds, r.newValue);
+      } else if (r.fieldName === 'iterationId') {
+        collectId(sprintIds, r.oldValue);
+        collectId(sprintIds, r.newValue);
+      } else if (r.fieldName === 'assigneeId') {
+        collectId(userIds, r.oldValue);
+        collectId(userIds, r.newValue);
+      } else if (r.fieldName === 'parentId') {
+        collectId(parentIds, r.oldValue);
+        collectId(parentIds, r.newValue);
+      }
+    }
+
+    const [colRows, laneRows, sprintRows, userRows, parentRows] = await Promise.all([
+      colIds.size > 0
+        ? this.db
+            .select({ id: boardColumns.id, name: boardColumns.name })
+            .from(boardColumns)
+            .where(inArray(boardColumns.id, Array.from(colIds)))
+        : Promise.resolve([]),
+      laneIds.size > 0
+        ? this.db
+            .select({ id: swimlanes.id, name: swimlanes.name })
+            .from(swimlanes)
+            .where(inArray(swimlanes.id, Array.from(laneIds)))
+        : Promise.resolve([]),
+      sprintIds.size > 0
+        ? this.db
+            .select({ id: sprintIterations.id, name: sprintIterations.name })
+            .from(sprintIterations)
+            .where(inArray(sprintIterations.id, Array.from(sprintIds)))
+        : Promise.resolve([]),
+      userIds.size > 0
+        ? this.db
+            .select({ id: users.id, displayName: users.displayName })
+            .from(users)
+            .where(inArray(users.id, Array.from(userIds)))
+        : Promise.resolve([]),
+      parentIds.size > 0
+        ? this.db
+            .select({ id: workItems.id, type: workItems.type, title: workItems.title })
+            .from(workItems)
+            .where(inArray(workItems.id, Array.from(parentIds)))
+        : Promise.resolve([]),
+    ]);
+
+    const colMap = new Map(colRows.map((c) => [c.id, c.name]));
+    const laneMap = new Map(laneRows.map((l) => [l.id, l.name]));
+    const sprintMap = new Map(sprintRows.map((s) => [s.id, s.name]));
+    const userMap = new Map(userRows.map((u) => [u.id, u.displayName]));
+    const parentMap = new Map(parentRows.map((p) => [p.id, `[${p.type}] ${p.title}`]));
+
+    const resolveDisplay = (fieldName: string, val: unknown): string | null => {
+      if (val === null || val === undefined) return null;
+      if (typeof val === 'string') {
+        if (fieldName === 'columnId') return colMap.get(val) ?? val;
+        if (fieldName === 'swimlaneId') return laneMap.get(val) ?? val;
+        if (fieldName === 'iterationId') return sprintMap.get(val) ?? val;
+        if (fieldName === 'assigneeId') return userMap.get(val) ?? val;
+        if (fieldName === 'parentId') return parentMap.get(val) ?? val;
+        return val;
+      }
+      if (typeof val === 'number' || typeof val === 'boolean') {
+        return String(val);
+      }
+      return JSON.stringify(val);
+    };
+
     return rows.map((r) => ({
       id: r.id,
       workItemId: r.workItemId,
@@ -1063,6 +1152,8 @@ export class WorkItemsService {
       fieldName: r.fieldName,
       oldValue: r.oldValue,
       newValue: r.newValue,
+      oldDisplay: resolveDisplay(r.fieldName, r.oldValue),
+      newDisplay: resolveDisplay(r.fieldName, r.newValue),
       createdAt: r.createdAt.toISOString(),
     }));
   }

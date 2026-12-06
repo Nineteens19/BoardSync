@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Check,
   History,
   Loader2,
@@ -30,7 +31,91 @@ interface HistoryDTO {
   fieldName: string;
   oldValue: unknown;
   newValue: unknown;
+  oldDisplay?: string | null;
+  newDisplay?: string | null;
   createdAt: string;
+}
+
+const HISTORY_FIELD_LABELS: Record<string, { th: string; en: string }> = {
+  title: { th: 'หัวข้องาน', en: 'Title' },
+  state: { th: 'สถานะงาน', en: 'State' },
+  columnId: { th: 'คอลัมน์บนบอร์ด', en: 'Board Column' },
+  swimlaneId: { th: 'แถว Swimlane', en: 'Swimlane' },
+  iterationId: { th: 'รอบ Sprint', en: 'Sprint' },
+  assigneeId: { th: 'ผู้รับผิดชอบ', en: 'Assignee' },
+  parentId: { th: 'งานแม่ (Parent)', en: 'Parent Item' },
+  priority: { th: 'ความสำคัญ', en: 'Priority' },
+  storyPoints: { th: 'Story Points', en: 'Story Points' },
+  originalEstimate: { th: 'เวลาประเมินตั้งต้น', en: 'Original Estimate' },
+  completedWork: { th: 'ชั่วโมงที่ทำไปแล้ว', en: 'Completed Work' },
+  remainingWork: { th: 'ชั่วโมงคงเหลือ', en: 'Remaining Work' },
+  plannedStartDate: { th: 'วันที่เริ่มวางแผน', en: 'Planned Start Date' },
+  dueDate: { th: 'วันครบกำหนด', en: 'Due Date' },
+  description: { th: 'รายละเอียดงาน', en: 'Description' },
+  acceptanceCriteria: { th: 'เงื่อนไขการยอมรับ (AC)', en: 'Acceptance Criteria' },
+  activity: { th: 'ประเภทกิจกรรม', en: 'Activity' },
+  bugLevel: { th: 'ระดับ Bug', en: 'Bug Level' },
+  valueArea: { th: 'หมวดคุณค่า', en: 'Value Area' },
+  rankCode: { th: 'ลำดับการ์ด', en: 'Card Order' },
+};
+
+function formatHistoryValue(
+  fieldName: string,
+  displayVal: string | null | undefined,
+  rawVal: unknown,
+  isTh: boolean,
+): string {
+  const effective =
+    displayVal !== undefined
+      ? displayVal
+      : rawVal === null || rawVal === undefined
+        ? null
+        : typeof rawVal === 'string'
+          ? rawVal
+          : String(rawVal);
+
+  if (effective === null || effective === '') {
+    if (fieldName === 'iterationId') return isTh ? 'Backlog (ยังไม่ลง Sprint)' : 'Backlog';
+    if (fieldName === 'assigneeId') return isTh ? 'ยังไม่ระบุผู้รับผิดชอบ' : 'Unassigned';
+    if (fieldName === 'parentId') return isTh ? 'ไม่มีงานแม่' : 'None';
+    return isTh ? 'ไม่มีค่า (เริ่มต้น)' : 'None';
+  }
+
+  if (fieldName === 'state') {
+    const map: Record<string, { th: string; en: string }> = {
+      NEW: { th: 'ใหม่ (NEW)', en: 'New' },
+      ACTIVE: { th: 'กำลังทำ (ACTIVE)', en: 'Active' },
+      RESOLVED: { th: 'รอตรวจสอบ (RESOLVED)', en: 'Resolved' },
+      CLOSED: { th: 'เสร็จสิ้น (CLOSED)', en: 'Closed' },
+    };
+    const found = map[effective];
+    return found ? (isTh ? found.th : found.en) : effective;
+  }
+
+  if (fieldName === 'priority') {
+    const map: Record<string, { th: string; en: string }> = {
+      '1': { th: 'P1 — สูงสุด', en: 'P1 — Critical' },
+      '2': { th: 'P2 — สูง', en: 'P2 — High' },
+      '3': { th: 'P3 — ปกติ', en: 'P3 — Normal' },
+      '4': { th: 'P4 — ต่ำ', en: 'P4 — Low' },
+    };
+    const found = map[effective];
+    return found ? (isTh ? found.th : found.en) : `P${effective}`;
+  }
+
+  if (
+    fieldName === 'originalEstimate' ||
+    fieldName === 'completedWork' ||
+    fieldName === 'remainingWork'
+  ) {
+    return isTh ? `${effective} ชม.` : `${effective}h`;
+  }
+
+  if (fieldName === 'storyPoints') {
+    return `${effective} pts`;
+  }
+
+  return effective;
 }
 
 interface Props {
@@ -623,22 +708,60 @@ export function WorkItemDetailDrawer({
               {history.length === 0 ? (
                 <p className="py-6 text-center text-xs text-slate-400">{t('workItem.noHistory')}</p>
               ) : (
-                history.map((h) => (
-                  <div
-                    key={h.id}
-                    className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800"
-                  >
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span className="font-semibold text-slate-700 dark:text-slate-200">
-                        {h.actorName} • <span className="font-mono">{h.fieldName}</span>
-                      </span>
-                      <span>{new Date(h.createdAt).toLocaleString()}</span>
+                history.map((h) => {
+                  const fieldMeta = HISTORY_FIELD_LABELS[h.fieldName];
+                  const fieldLabel = fieldMeta
+                    ? isTh
+                      ? fieldMeta.th
+                      : fieldMeta.en
+                    : h.fieldName;
+                  const oldText = formatHistoryValue(h.fieldName, h.oldDisplay, h.oldValue, isTh);
+                  const newText = formatHistoryValue(h.fieldName, h.newDisplay, h.newValue, isTh);
+                  const isInitialCreation = h.oldValue === null || h.oldValue === undefined;
+
+                  return (
+                    <div
+                      key={h.id}
+                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/30"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-slate-900 dark:text-slate-100">
+                            {h.actorName}
+                          </span>
+                          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            {isInitialCreation && h.fieldName === 'state'
+                              ? isTh
+                                ? 'สร้างรายการงาน'
+                                : 'Created Work Item'
+                              : fieldLabel}
+                          </span>
+                        </div>
+                        <span className="text-xs text-slate-400">
+                          {new Date(h.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                        {isInitialCreation && h.fieldName === 'state' ? (
+                          <span className="rounded-md bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            {isTh ? `ตั้งสถานะเริ่มต้น: ${newText}` : `Initial state: ${newText}`}
+                          </span>
+                        ) : (
+                          <>
+                            <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-500 line-through decoration-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                              {oldText}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <span className="rounded-md border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 font-semibold text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200">
+                              {newText}
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <div className="mt-1.5 font-mono text-xs text-slate-600 dark:text-slate-400">
-                      {JSON.stringify(h.oldValue)} → {JSON.stringify(h.newValue)}
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
