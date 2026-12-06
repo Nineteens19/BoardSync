@@ -65,6 +65,11 @@ services:
       dockerfile: apps/api/Dockerfile
     image: boardsync-api:${APP_VERSION:-0.4.0}
     command: ["node", "apps/api/dist/worker.js"]
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'dist/worker.js' >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
     depends_on:
       postgres:
