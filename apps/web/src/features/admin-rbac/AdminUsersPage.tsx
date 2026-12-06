@@ -35,6 +35,7 @@ export function AdminUsersPage() {
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
+  const [showCreatePw, setShowCreatePw] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Admin Reset Password Modal state
@@ -207,15 +208,26 @@ export function AdminUsersPage() {
             <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
               {isTh ? 'รหัสผ่านเริ่มต้น (8+ ตัวอักษร)' : 'Password (8+ chars)'}
             </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-            />
+            <div className="relative">
+              <input
+                type={showCreatePw ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-9 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCreatePw((v) => !v)}
+                aria-label={showCreatePw ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                {showCreatePw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="md:col-span-2">

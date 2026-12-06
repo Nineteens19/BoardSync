@@ -45,6 +45,7 @@ export function LoginPage() {
   const [recoverMfaCode, setRecoverMfaCode] = useState('');
   const [recoverNewPassword, setRecoverNewPassword] = useState('');
   const [recoverConfirmPassword, setRecoverConfirmPassword] = useState('');
+  const [showRecoverPw, setShowRecoverPw] = useState(false);
   const [recoverError, setRecoverError] = useState<string | null>(null);
   const [recovering, setRecovering] = useState(false);
   const [showCliHelp, setShowCliHelp] = useState(false);
@@ -482,31 +483,53 @@ export function LoginPage() {
                   <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
                     {isThai ? 'รหัสผ่านใหม่ (8+ ตัวอักษร)' : 'New Password (8+ chars)'}
                   </label>
-                  <input
-                    data-testid="recover-new-password-input"
-                    type="password"
-                    required
-                    minLength={8}
-                    value={recoverNewPassword}
-                    onChange={(e) => setRecoverNewPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-                  />
+                  <div className="relative">
+                    <input
+                      data-testid="recover-new-password-input"
+                      type={showRecoverPw ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      value={recoverNewPassword}
+                      onChange={(e) => setRecoverNewPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRecoverPw((v) => !v)}
+                      aria-label={showRecoverPw ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-600"
+                    >
+                      {showRecoverPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
                     {isThai ? 'ยืนยันรหัสผ่านใหม่' : 'Confirm New Password'}
                   </label>
-                  <input
-                    data-testid="recover-confirm-password-input"
-                    type="password"
-                    required
-                    minLength={8}
-                    value={recoverConfirmPassword}
-                    onChange={(e) => setRecoverConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-                  />
+                  <div className="relative">
+                    <input
+                      data-testid="recover-confirm-password-input"
+                      type={showRecoverPw ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      value={recoverConfirmPassword}
+                      onChange={(e) => setRecoverConfirmPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRecoverPw((v) => !v)}
+                      aria-label={showRecoverPw ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-600"
+                    >
+                      {showRecoverPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
               </div>
 

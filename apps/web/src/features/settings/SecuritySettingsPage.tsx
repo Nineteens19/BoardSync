@@ -1,4 +1,4 @@
-import { Clock, KeyRound } from 'lucide-react';
+import { Clock, Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
@@ -13,6 +13,13 @@ export function SecuritySettingsPage() {
   const [defaultDailyHours, setDefaultDailyHours] = useState(user?.defaultDailyHours ?? 8);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
+  const [capsLockOn, setCapsLockOn] = useState(false);
+  const [changingPw, setChangingPw] = useState(false);
+
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,6 +47,16 @@ export function SecuritySettingsPage() {
     e.preventDefault();
     setError(null);
     setNotice(null);
+    if (newPassword !== confirmNewPassword) {
+      const mismatchMsg = isTh
+        ? 'รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน'
+        : 'New password and confirmation do not match.';
+      setError(mismatchMsg);
+      toast.error(isTh ? 'เปลี่ยนรหัสผ่านไม่สำเร็จ' : 'Password change failed', mismatchMsg);
+      return;
+    }
+
+    setChangingPw(true);
     try {
       await apiRequest('/api/v1/auth/change-password', {
         method: 'POST',
@@ -47,6 +64,7 @@ export function SecuritySettingsPage() {
       });
       setCurrentPassword('');
       setNewPassword('');
+      setConfirmNewPassword('');
       const okMsg = isTh
         ? 'เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
         : 'Password changed. Please sign in again.';
@@ -54,9 +72,15 @@ export function SecuritySettingsPage() {
       toast.success(okMsg);
       await fetchMe();
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'Password change failed.';
-      setError(msg);
-      toast.error(isTh ? 'เปลี่ยนรหัสผ่านไม่สำเร็จ' : 'Password change failed', msg);
+      const rawMsg = err instanceof ApiError ? err.message : 'Password change failed.';
+      const friendlyMsg =
+        rawMsg === 'Current password is incorrect.' && isTh
+          ? 'รหัสผ่านปัจจุบันไม่ถูกต้อง (ลองกดไอคอนรูปตาเพื่อตรวจดูว่าคีย์บอร์ดเป็นภาษาอังกฤษ/Caps Lock หรือไม่)'
+          : rawMsg;
+      setError(friendlyMsg);
+      toast.error(isTh ? 'เปลี่ยนรหัสผ่านไม่สำเร็จ' : 'Password change failed', friendlyMsg);
+    } finally {
+      setChangingPw(false);
     }
   };
 
@@ -74,12 +98,12 @@ export function SecuritySettingsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
           {notice}
         </div>
       )}
@@ -127,43 +151,109 @@ export function SecuritySettingsPage() {
         onSubmit={handlePasswordChange}
         className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
       >
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-          <KeyRound className="h-4 w-4 text-indigo-600" />
-          {isTh ? 'เปลี่ยนรหัสผ่าน' : 'Change Password'}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <KeyRound className="h-4 w-4 text-indigo-600" />
+            {isTh ? 'เปลี่ยนรหัสผ่าน' : 'Change Password'}
+            {user?.email && (
+              <span className="font-mono text-xs font-normal text-slate-400">({user.email})</span>
+            )}
+          </div>
+          {capsLockOn && (
+            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              {isTh ? 'Caps Lock เปิดอยู่' : 'Caps Lock is ON'}
+            </span>
+          )}
         </div>
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
               {isTh ? 'รหัสผ่านปัจจุบัน' : 'Current Password'}
             </label>
-            <input
-              type="password"
-              required
-              placeholder="••••••••"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-            />
+            <div className="relative">
+              <input
+                type={showCurrentPw ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-10 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrentPw((v) => !v)}
+                aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                {showCurrentPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
+
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
               {isTh ? 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)' : 'New Strong Password (8+ chars)'}
             </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              placeholder="••••••••"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-            />
+            <div className="relative">
+              <input
+                type={showNewPw ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="••••••••"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-10 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPw((v) => !v)}
+                aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              {isTh ? 'ยืนยันรหัสผ่านใหม่' : 'Confirm New Password'}
+            </label>
+            <div className="relative">
+              <input
+                type={showConfirmPw ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="••••••••"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-10 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPw((v) => !v)}
+                aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                {showConfirmPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
         </div>
+
         <button
           type="submit"
-          className="h-10 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+          disabled={changingPw}
+          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
         >
+          {changingPw && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {isTh ? 'อัปเดตรหัสผ่าน' : 'Update Password'}
         </button>
       </form>
