@@ -1,11 +1,20 @@
 import { PolicyEvaluator } from '@boardsync/shared';
-import { CalendarClock, Kanban, ListTree, Plus, UsersRound } from 'lucide-react';
+import {
+  AlertTriangle,
+  CalendarClock,
+  Kanban,
+  ListTree,
+  Loader2,
+  Plus,
+  Trash2,
+  UsersRound,
+} from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
 import { useAuthStore } from '../../stores/auth.store.js';
-import { useProjectStore } from '../../stores/project.store.js';
+import { useProjectStore, type ProjectSummary } from '../../stores/project.store.js';
 import { toast } from '../../stores/toast.store.js';
 
 interface TeamOption {
@@ -28,6 +37,8 @@ export function ProjectsListPage() {
   const [defaultBugMode, setDefaultBugMode] = useState<'TASK_LEVEL' | 'STORY_LEVEL'>('TASK_LEVEL');
   const [syncTeamMembers, setSyncTeamMembers] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ProjectSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const selectedTeamObj = teams.find((tm) => tm.id === teamId);
 
@@ -79,6 +90,23 @@ export function ProjectsListPage() {
       const msg = err instanceof ApiError ? err.message : 'Failed to create project.';
       setError(msg);
       toast.error('สร้างโปรเจกต์ไม่สำเร็จ', msg);
+    }
+  };
+
+  const handleDeleteProject = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await apiRequest(`/api/v1/projects/${deleteTarget.id}`, { method: 'DELETE' });
+      const deletedTitle = `[${deleteTarget.projectKey}] ${deleteTarget.name}`;
+      setDeleteTarget(null);
+      await fetchProjects();
+      toast.success('ลบโปรเจกต์เรียบร้อยแล้ว', deletedTitle);
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Failed to delete project.';
+      toast.error('ลบโปรเจกต์ไม่สำเร็จ', msg);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -215,70 +243,154 @@ export function ProjectsListPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p) => (
-          <div
-            key={p.id}
-            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-indigo-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                  {p.projectKey}
-                </span>
-                {p.roleName && (
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                    {p.roleName}
+        {projects.map((p) => {
+          const canDeleteThisProject = PolicyEvaluator.hasPermission(
+            policy,
+            'project.delete',
+            p.id,
+          );
+          return (
+            <div
+              key={p.id}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-indigo-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    {p.projectKey}
                   </span>
-                )}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {p.roleName && (
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {p.roleName}
+                      </span>
+                    )}
+                    {canDeleteThisProject && (
+                      <button
+                        data-testid="project-delete-open-button"
+                        type="button"
+                        title="ลบโปรเจกต์นี้"
+                        onClick={() => setDeleteTarget(p)}
+                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <h2 className="mt-2.5 truncate text-base font-bold text-slate-900 dark:text-white">
+                  {p.name}
+                </h2>
+                <p className="mt-1 line-clamp-2 min-h-[32px] text-xs text-slate-500">
+                  {p.description || `ทีมเจ้าของ: ${p.teamName}`}
+                </p>
               </div>
-              <h2 className="mt-2.5 truncate text-base font-bold text-slate-900 dark:text-white">
-                {p.name}
-              </h2>
-              <p className="mt-1 line-clamp-2 min-h-[32px] text-xs text-slate-500">
-                {p.description || `ทีมเจ้าของ: ${p.teamName}`}
-              </p>
+
+              <div className="mt-4 space-y-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+                <div className="text-[11px] text-slate-400">ทีม: {p.teamName}</div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <Link
+                    to={`/projects/${p.id}/board`}
+                    onClick={() => setActiveProject(p.id)}
+                    className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  >
+                    <Kanban className="h-3.5 w-3.5" />
+                    บอร์ด
+                  </Link>
+                  <Link
+                    to={`/projects/${p.id}/backlog`}
+                    onClick={() => setActiveProject(p.id)}
+                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <ListTree className="h-3.5 w-3.5" />
+                    Backlog
+                  </Link>
+                  <Link
+                    to={`/projects/${p.id}/sprints`}
+                    onClick={() => setActiveProject(p.id)}
+                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <CalendarClock className="h-3.5 w-3.5" />
+                    Sprint
+                  </Link>
+                  <Link
+                    to={`/projects/${p.id}/members`}
+                    onClick={() => setActiveProject(p.id)}
+                    className="ml-auto inline-flex items-center gap-1 font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400"
+                  >
+                    <UsersRound className="h-3.5 w-3.5" />
+                    {t('nav.members')}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Centered Animated Delete Project Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !deleting) setDeleteTarget(null);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
+          <div className="animate-modal-pop w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="p-6">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-400">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    ยืนยันการลบโปรเจกต์
+                  </h2>
+                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                    คุณต้องการลบโปรเจกต์{' '}
+                    <span className="font-bold text-slate-900 dark:text-white">
+                      [{deleteTarget.projectKey}] {deleteTarget.name}
+                    </span>{' '}
+                    ใช่หรือไม่?
+                  </p>
+                  <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+                    โปรเจกต์และคำเชิญที่ค้างอยู่จะถูกยกเลิกออกจากพื้นที่ทำงาน และคุณสามารถนำรหัส{' '}
+                    <span className="font-mono font-semibold">{deleteTarget.projectKey}</span>{' '}
+                    กลับมาสร้างใหม่ได้ทันทีหากสร้างผิด
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="mt-4 space-y-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-              <div className="text-[11px] text-slate-400">ทีม: {p.teamName}</div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <Link
-                  to={`/projects/${p.id}/board`}
-                  onClick={() => setActiveProject(p.id)}
-                  className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
-                >
-                  <Kanban className="h-3.5 w-3.5" />
-                  บอร์ด
-                </Link>
-                <Link
-                  to={`/projects/${p.id}/backlog`}
-                  onClick={() => setActiveProject(p.id)}
-                  className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <ListTree className="h-3.5 w-3.5" />
-                  Backlog
-                </Link>
-                <Link
-                  to={`/projects/${p.id}/sprints`}
-                  onClick={() => setActiveProject(p.id)}
-                  className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <CalendarClock className="h-3.5 w-3.5" />
-                  Sprint
-                </Link>
-                <Link
-                  to={`/projects/${p.id}/members`}
-                  onClick={() => setActiveProject(p.id)}
-                  className="ml-auto inline-flex items-center gap-1 font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400"
-                >
-                  <UsersRound className="h-3.5 w-3.5" />
-                  {t('nav.members')}
-                </Link>
-              </div>
+            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {t('app.cancel')}
+              </button>
+              <button
+                data-testid="project-delete-confirm-button"
+                type="button"
+                disabled={deleting}
+                onClick={() => void handleDeleteProject()}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-rose-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-rose-700 disabled:opacity-60"
+              >
+                {deleting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" />
+                )}
+                {deleting ? 'กำลังลบ...' : 'ยืนยันลบโปรเจกต์'}
+              </button>
             </div>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

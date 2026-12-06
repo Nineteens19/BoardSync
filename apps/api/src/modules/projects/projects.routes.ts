@@ -62,6 +62,11 @@ export async function registerProjectRoutes(
     'project.invite_member',
     (req) => (req.params as { projectId?: string }).projectId,
   );
+  const requireDeleteProject = createPermissionGuard(
+    auditService,
+    'project.delete',
+    (req) => (req.params as { projectId?: string }).projectId,
+  );
 
   // Admin Users
   app.get(
@@ -265,6 +270,21 @@ export async function registerProjectRoutes(
     );
     return reply.status(201).send({ project: created });
   });
+
+  app.delete(
+    '/api/v1/projects/:projectId',
+    { preHandler: [requireAuth, requireDeleteProject] },
+    async (request, reply) => {
+      const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
+      await projectsService.deleteProject(
+        request.auth!.userId,
+        projectId,
+        request.id,
+        request.ip,
+      );
+      return reply.status(204).send();
+    },
+  );
 
   app.get(
     '/api/v1/projects/:projectId/members',

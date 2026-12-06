@@ -658,6 +658,63 @@ export class ProjectsService {
     return created;
   }
 
+  async deleteProject(
+    actorId: string,
+    projectId: string,
+    correlationId: string,
+    ipAddress: string,
+  ): Promise<void> {
+    const [existing] = await this.db
+      .select({
+        id: projects.id,
+        projectKey: projects.projectKey,
+        name: projects.name,
+        teamId: projects.teamId,
+      })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+      .limit(1);
+
+    if (!existing) {
+      throw notFound('Project not found.');
+    }
+
+    const now = new Date();
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(projects)
+        .set({ deletedAt: now, updatedAt: now })
+        .where(eq(projects.id, projectId));
+
+      // Revoke any pending invitations so invitees don't see stale invites for a deleted project
+      await tx
+        .update(projectInvitations)
+        .set({ status: 'REVOKED', respondedAt: now })
+        .where(
+          and(
+            eq(projectInvitations.projectId, projectId),
+            eq(projectInvitations.status, 'PENDING'),
+          ),
+        );
+    });
+
+    await this.auditService.record({
+      actorId,
+      eventCategory: 'PROJECT',
+      action: 'PROJECT_DELETED',
+      resourceType: 'project',
+      resourceId: projectId,
+      correlationId,
+      ipAddress,
+      beforeState: {
+        projectKey: existing.projectKey,
+        name: existing.name,
+        teamId: existing.teamId,
+      },
+      severity: 'ALERT',
+    });
+  }
+
   async addTeamMembersToProject(
     actorId: string,
     actorPolicy: EffectivePolicy,

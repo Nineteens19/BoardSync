@@ -36,11 +36,16 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
     set({ isLoading: true });
     try {
       const res = await apiRequest<{ projects: ProjectSummary[] }>('/api/v1/projects');
-      set((state) => ({
-        projects: res.projects,
-        activeProjectId: state.activeProjectId ?? res.projects[0]?.id ?? null,
-        isLoading: false,
-      }));
+      set((state) => {
+        const stillExists =
+          state.activeProjectId !== null &&
+          res.projects.some((p) => p.id === state.activeProjectId);
+        return {
+          projects: res.projects,
+          activeProjectId: stillExists ? state.activeProjectId : (res.projects[0]?.id ?? null),
+          isLoading: false,
+        };
+      });
     } catch {
       set({ isLoading: false });
     }
