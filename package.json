@@ -1,0 +1,21 @@
+{
+  "name": "boardsync-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.6.5",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "corepack pnpm -r build",
+    "typecheck": "corepack pnpm --filter @boardsync/shared build && corepack pnpm -r typecheck",
+    "test": "vitest run",
+    "test:unit": "vitest run --exclude '**/*.pbt.test.ts'",
+    "test:pbt": "vitest run .pbt.test.",
+    "db:migrate": "corepack pnpm --filter @boardsync/api db:migrate"
+  },
+  "devDependencies": {
+    "typescript": "5.8.2",
+    "vitest": "3.0.9"
+  }
+}
