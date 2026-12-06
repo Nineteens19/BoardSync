@@ -104,16 +104,20 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const isProjectRoute = location.pathname.startsWith('/projects/') && activeProject;
 
-  const navLinkClass = (path: string) =>
-    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${location.pathname === path || (path !== '/projects' && location.pathname.startsWith(path))
-      ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70'
+  const navLinkClass = (path: string) => {
+    const isActive =
+      location.pathname === path || (path !== '/projects' && location.pathname.startsWith(path));
+    return `group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-all duration-150 ${
+      isActive
+        ? 'bg-white font-semibold text-zinc-950 shadow-[0_1px_2px_rgba(24,24,27,0.06)] ring-1 ring-zinc-200/90 dark:bg-zinc-800/90 dark:text-white dark:ring-zinc-700/80'
+        : 'font-medium text-zinc-600 hover:bg-zinc-200/55 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/55 dark:hover:text-zinc-100'
     }`;
+  };
 
   const userInitial = (user?.displayName ?? user?.email ?? 'U').trim().charAt(0).toUpperCase();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-screen overflow-hidden bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-100">
       {/* Click-away backdrop for open popovers */}
       {(showProjectMenu || showInvites) && (
         <div
@@ -125,21 +129,29 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       )}
 
-      {/* Redesigned Clean Pinned Sidebar (264px) */}
-      <aside className="flex h-screen w-66 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      {/* Architectural Pinned Sidebar (264px) */}
+      <aside className="flex h-screen w-66 shrink-0 flex-col border-r border-zinc-200/80 bg-zinc-50/90 dark:border-zinc-800/80 dark:bg-zinc-950/95">
         {/* Brand Header */}
-        <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
-          <img
-            src="/boardsync-logo.png"
-            alt="BoardSync"
-            className="h-8 w-8 rounded-lg shadow-xs"
-          />
-          <div className="min-w-0">
-            <div className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-              {t('app.title')}
+        <div className="flex items-center justify-between px-4 pt-4 pb-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <img
+              src="/boardsync-logo.png"
+              alt="BoardSync"
+              className="h-8 w-8 rounded-xl shadow-xs ring-1 ring-zinc-900/10 dark:ring-white/10"
+            />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold tracking-[-0.02em] text-zinc-950 dark:text-white">
+                {t('app.title')}
+              </div>
+              <div className="flex items-center gap-1.5 truncate text-[11px] font-medium text-zinc-500">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span>Agile Workspace</span>
+              </div>
             </div>
-            <div className="truncate text-[11px] text-slate-400">Agile Workspace</div>
           </div>
+          <span className="rounded-md border border-zinc-200/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            v1.1
+          </span>
         </div>
 
         {/* Compact Project Switcher Dropdown */}
@@ -147,29 +159,29 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setShowProjectMenu((v) => !v)}
-            className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-left transition hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80"
+            className="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-white px-2.5 py-2 text-left shadow-[0_1px_2px_rgba(24,24,27,0.03)] transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
           >
             <div className="flex min-w-0 items-center gap-2">
               {activeProject ? (
                 <>
-                  <span className="shrink-0 rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                  <span className="shrink-0 rounded-md bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-white dark:bg-zinc-100 dark:text-zinc-950">
                     {activeProject.projectKey}
                   </span>
-                  <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  <span className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                     {activeProject.name}
                   </span>
                 </>
               ) : (
-                <span className="truncate text-xs font-medium text-slate-500">
+                <span className="truncate text-xs font-medium text-zinc-500">
                   {t('nav.projects')}...
                 </span>
               )}
             </div>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
           </button>
 
           {showProjectMenu && (
-            <div className="absolute left-3.5 right-3.5 top-11 z-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            <div className="animate-modal-pop absolute left-3.5 right-3.5 top-11 z-40 rounded-xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95">
               {projects.length === 0 ? (
                 <button
                   type="button"
@@ -177,7 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     setShowProjectMenu(false);
                     navigate('/projects');
                   }}
-                  className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+                  className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
                 >
                   + {t('projects.createBtn')}
                 </button>
@@ -193,24 +205,30 @@ export function AppShell({ children }: { children: ReactNode }) {
                         navigate(`/projects/${p.id}/board`);
                       }}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${activeProject?.id === p.id
-                        ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                        : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                        ? 'bg-zinc-900 font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800'
                         }`}
                     >
                       <span className="truncate">{p.name}</span>
-                      <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] dark:bg-slate-800">
+                      <span
+                        className={`ml-2 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                          activeProject?.id === p.id
+                            ? 'bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-950'
+                            : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                        }`}
+                      >
                         {p.projectKey}
                       </span>
                     </button>
                   ))}
-                  <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                  <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
                   <button
                     type="button"
                     onClick={() => {
                       setShowProjectMenu(false);
                       navigate('/projects');
                     }}
-                    className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+                    className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-sky-700 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/40"
                   >
                     + {t('projects.createBtn')}
                   </button>
@@ -343,24 +361,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Clean User Profile Footer Card */}
-        <div className="p-3.5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-800/60">
+        <div className="border-t border-zinc-200/70 p-3.5 dark:border-zinc-800/70">
+          <div className="rounded-xl border border-zinc-200/80 bg-white p-2.5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                 {userInitial}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                <div className="truncate text-xs font-semibold text-zinc-950 dark:text-white">
                   {user?.displayName}
                 </div>
-                <div className="truncate text-[11px] text-slate-500">{user?.email}</div>
+                <div className="truncate text-[11px] text-zinc-500">{user?.email}</div>
               </div>
               <button
                 data-testid="topbar-logout-button"
                 type="button"
                 title={t('app.logout')}
                 onClick={() => void logout().then(() => navigate('/login', { replace: true }))}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
@@ -370,33 +388,37 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Column */}
-      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Slim 64px Topbar with Breadcrumb & Segmented View Switcher */}
-        <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 lg:px-6 dark:border-slate-800 dark:bg-slate-900">
+      <div className="bg-architectural-dots flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Frosted Translucent 64px Topbar */}
+        <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/75 px-5 backdrop-blur-md lg:px-6 dark:border-zinc-800/80 dark:bg-zinc-950/75">
           <div className="flex min-w-0 flex-1 items-center gap-2 text-base">
             {isProjectRoute && activeProject && (
               <>
-                <span className="max-w-[200px] truncate text-slate-400">{activeProject.name}</span>
-                <span className="shrink-0 text-slate-300 dark:text-slate-600">/</span>
+                <span className="hidden max-w-[200px] truncate rounded-md border border-zinc-200/80 bg-zinc-100/70 px-2 py-0.5 text-xs font-medium text-zinc-600 sm:inline dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                  {activeProject.name}
+                </span>
+                <span className="hidden shrink-0 text-zinc-300 sm:inline dark:text-zinc-700">/</span>
               </>
             )}
-            <span className="truncate font-bold text-slate-900 dark:text-white">{pageTitle}</span>
+            <span className="truncate font-bold tracking-[-0.02em] text-zinc-950 dark:text-white">
+              {pageTitle}
+            </span>
           </div>
 
           <div className="relative flex shrink-0 items-center gap-2">
             {/* Segmented Control View Switcher (keeps stable testid) */}
             <div
               data-testid="topbar-view-switcher"
-              className="hidden items-center gap-0.5 rounded-lg bg-slate-100 p-1 lg:flex dark:bg-slate-800"
+              className="hidden items-center gap-0.5 rounded-xl border border-zinc-200/80 bg-zinc-100/80 p-1 lg:flex dark:border-zinc-800 dark:bg-zinc-900"
             >
               {viewOptions.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setViewMode(opt.value)}
-                  className={`whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold transition ${viewMode === opt.value
-                    ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                  className={`whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition ${viewMode === opt.value
+                    ? 'bg-zinc-900 text-white shadow-2xs dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                     }`}
                 >
                   {opt.label}
@@ -410,9 +432,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setShowHelpGuide(true)}
               title={i18n.language === 'th' ? 'คู่มือประเภทงานและวิธีใช้งาน' : 'Usage Guide'}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
-              <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <HelpCircle className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
               <span className="hidden sm:inline">
                 {i18n.language === 'th' ? 'คู่มือ' : 'Guide'}
               </span>
@@ -423,11 +445,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               data-testid="topbar-invitations-bell"
               type="button"
               onClick={() => setShowInvites((v) => !v)}
-              className="relative rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="relative rounded-xl border border-zinc-200/90 bg-white p-1.5 text-zinc-600 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <Bell className="h-4 w-4" />
               {pendingInvitations.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-zinc-950">
                   {pendingInvitations.length}
                 </span>
               )}
@@ -437,7 +459,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               data-testid="topbar-language-toggle"
               type="button"
               onClick={() => void setLocale(i18n.language === 'th' ? 'en' : 'th')}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-xl border border-zinc-200/90 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               <Languages className="h-3.5 w-3.5" />
               {i18n.language.toUpperCase()}
@@ -447,27 +469,27 @@ export function AppShell({ children }: { children: ReactNode }) {
               data-testid="topbar-theme-toggle"
               type="button"
               onClick={toggleTheme}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-xl border border-zinc-200/90 bg-white p-1.5 text-zinc-600 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
 
             {showInvites && (
-              <div className="absolute right-0 top-11 z-40 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+              <div className="animate-modal-pop absolute right-0 top-11 z-40 w-80 rounded-2xl border border-zinc-200/90 bg-white/95 p-4 shadow-2xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95">
                 <div className="mb-2 text-xs font-bold">{t('projects.myInvitations')}</div>
                 {pendingInvitations.length === 0 ? (
-                  <p className="text-xs text-slate-500">{t('projects.noInvitations')}</p>
+                  <p className="text-xs text-zinc-500">{t('projects.noInvitations')}</p>
                 ) : (
                   <div className="space-y-2">
                     {pendingInvitations.map((inv) => (
                       <div
                         key={inv.id}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
+                        className="rounded-xl border border-zinc-200/80 bg-zinc-50 p-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-800/50"
                       >
                         <div className="font-semibold">
                           [{inv.projectKey}] {inv.projectName}
                         </div>
-                        <div className="text-slate-500">
+                        <div className="text-zinc-500">
                           Role: {inv.roleName} • By {inv.inviterName}
                         </div>
                         <div className="mt-2 flex gap-2">
@@ -484,7 +506,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                   ),
                                 )
                             }
-                            className="rounded-md bg-indigo-600 px-2.5 py-1 font-semibold text-white hover:bg-indigo-700"
+                            className="rounded-lg bg-zinc-900 px-2.5 py-1 font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
                           >
                             {t('projects.accept')}
                           </button>
@@ -496,7 +518,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 toast.info('ปฏิเสธคำเชิญเรียบร้อยแล้ว', inv.projectName),
                               )
                             }
-                            className="rounded-md border border-slate-300 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                            className="rounded-lg border border-zinc-300 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300"
                           >
                             {t('projects.decline')}
                           </button>
@@ -646,11 +668,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </div>
 
-            <div className="flex shrink-0 justify-end border-t border-slate-200 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+            <div className="flex shrink-0 justify-end border-t border-zinc-200 bg-zinc-50/80 px-6 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/80">
               <button
                 type="button"
                 onClick={() => setShowHelpGuide(false)}
-                className="h-10 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="h-10 rounded-xl bg-zinc-900 px-5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
               >
                 {i18n.language === 'th' ? 'เข้าใจแล้ว ปิดหน้าต่าง' : 'Got it'}
               </button>

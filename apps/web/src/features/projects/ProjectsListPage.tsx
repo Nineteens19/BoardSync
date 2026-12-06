@@ -12,6 +12,7 @@ import {
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { BlurFade, MagicCard, ShimmerButton } from '../../components/magicui/index.js';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
 import { BUG_LEVEL_GUIDES } from '../../lib/work-item-guide.js';
 import { useAuthStore } from '../../stores/auth.store.js';
@@ -113,27 +114,27 @@ export function ProjectsListPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <BlurFade delay={20} className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
             {t('projects.title')}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-zinc-500">
             เลือกโปรเจกต์เพื่อเข้าสู่บอร์ด Kanban, Backlog, Sprint Capacity หรือจัดการสมาชิก
           </p>
         </div>
         {canCreateProject && (
-          <button
+          <ShimmerButton
             data-testid="project-create-open-button"
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+            className="h-9 px-4 text-xs"
           >
             <Plus className="h-4 w-4" />
             {t('projects.createBtn')}
-          </button>
+          </ShimmerButton>
         )}
-      </div>
+      </BlurFade>
 
       {showCreate && (
         <form
@@ -235,99 +236,100 @@ export function ProjectsListPage() {
             >
               {t('app.cancel')}
             </button>
-            <button
+            <ShimmerButton
               data-testid="project-create-submit-button"
               type="submit"
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              className="px-4 py-2 text-sm"
             >
               {t('app.create')}
-            </button>
+            </ShimmerButton>
           </div>
         </form>
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p) => {
+        {projects.map((p, idx) => {
           const canDeleteThisProject = PolicyEvaluator.hasPermission(
             policy,
             'project.delete',
             p.id,
           );
           return (
-            <div
-              key={p.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-indigo-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                    {p.projectKey}
-                  </span>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {p.roleName && (
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                        {p.roleName}
+            <BlurFade key={p.id} delay={Math.min(idx * 45, 240)}>
+              <MagicCard className="h-full p-5" gradientColor="rgba(14, 165, 233, 0.085)">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wide text-white dark:bg-zinc-100 dark:text-zinc-950">
+                        {p.projectKey}
                       </span>
-                    )}
-                    {canDeleteThisProject && (
-                      <button
-                        data-testid="project-delete-open-button"
-                        type="button"
-                        title="ลบโปรเจกต์นี้"
-                        onClick={() => setDeleteTarget(p)}
-                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {p.roleName && (
+                          <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                            {p.roleName}
+                          </span>
+                        )}
+                        {canDeleteThisProject && (
+                          <button
+                            data-testid="project-delete-open-button"
+                            type="button"
+                            title="ลบโปรเจกต์นี้"
+                            onClick={() => setDeleteTarget(p)}
+                            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <h2 className="mt-3 truncate text-base font-bold tracking-[-0.015em] text-zinc-950 dark:text-white">
+                      {p.name}
+                    </h2>
+                    <p className="mt-1 line-clamp-2 min-h-[34px] text-xs leading-relaxed text-zinc-500">
+                      {p.description || `ทีมเจ้าของ: ${p.teamName}`}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 space-y-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                    <div className="text-[11px] font-medium text-zinc-400">ทีม: {p.teamName}</div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <Link
+                        to={`/projects/${p.id}/board`}
+                        onClick={() => setActiveProject(p.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-2.5 py-1 font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
+                        <Kanban className="h-3.5 w-3.5" />
+                        บอร์ด
+                      </Link>
+                      <Link
+                        to={`/projects/${p.id}/backlog`}
+                        onClick={() => setActiveProject(p.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                      >
+                        <ListTree className="h-3.5 w-3.5" />
+                        Backlog
+                      </Link>
+                      <Link
+                        to={`/projects/${p.id}/sprints`}
+                        onClick={() => setActiveProject(p.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                      >
+                        <CalendarClock className="h-3.5 w-3.5" />
+                        Sprint
+                      </Link>
+                      <Link
+                        to={`/projects/${p.id}/members`}
+                        onClick={() => setActiveProject(p.id)}
+                        className="ml-auto inline-flex items-center gap-1 font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                      >
+                        <UsersRound className="h-3.5 w-3.5" />
+                        {t('nav.members')}
+                      </Link>
+                    </div>
                   </div>
                 </div>
-                <h2 className="mt-2.5 truncate text-base font-bold text-slate-900 dark:text-white">
-                  {p.name}
-                </h2>
-                <p className="mt-1 line-clamp-2 min-h-[32px] text-xs text-slate-500">
-                  {p.description || `ทีมเจ้าของ: ${p.teamName}`}
-                </p>
-              </div>
-
-              <div className="mt-4 space-y-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-                <div className="text-[11px] text-slate-400">ทีม: {p.teamName}</div>
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <Link
-                    to={`/projects/${p.id}/board`}
-                    onClick={() => setActiveProject(p.id)}
-                    className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
-                  >
-                    <Kanban className="h-3.5 w-3.5" />
-                    บอร์ด
-                  </Link>
-                  <Link
-                    to={`/projects/${p.id}/backlog`}
-                    onClick={() => setActiveProject(p.id)}
-                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    <ListTree className="h-3.5 w-3.5" />
-                    Backlog
-                  </Link>
-                  <Link
-                    to={`/projects/${p.id}/sprints`}
-                    onClick={() => setActiveProject(p.id)}
-                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    <CalendarClock className="h-3.5 w-3.5" />
-                    Sprint
-                  </Link>
-                  <Link
-                    to={`/projects/${p.id}/members`}
-                    onClick={() => setActiveProject(p.id)}
-                    className="ml-auto inline-flex items-center gap-1 font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400"
-                  >
-                    <UsersRound className="h-3.5 w-3.5" />
-                    {t('nav.members')}
-                  </Link>
-                </div>
-              </div>
-            </div>
+              </MagicCard>
+            </BlurFade>
           );
         })}
       </div>

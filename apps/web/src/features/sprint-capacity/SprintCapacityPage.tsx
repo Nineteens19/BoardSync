@@ -22,6 +22,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
+import {
+  BlurFade,
+  BorderBeam,
+  ShimmerButton,
+} from '../../components/magicui/index.js';
 import type { BoardMemberDTO, WorkItemViewDTO } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
 import { toast } from '../../stores/toast.store.js';
@@ -622,19 +627,19 @@ export function SprintCapacityPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
       {/* Row 1: Page Title + Primary Actions */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                 {activeProject.projectKey}
               </span>
             )}
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
               {t('sprints.title')}
             </h1>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{t('sprints.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{t('sprints.subtitle')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -642,7 +647,7 @@ export function SprintCapacityPage() {
             <button
               type="button"
               onClick={openCapacityEditor}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               ตั้งค่า Capacity ({projectMembers.length})
@@ -654,29 +659,33 @@ export function SprintCapacityPage() {
             type="button"
             disabled={sprints.length < 2}
             onClick={() => void handleCopyCapacity()}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
           >
             <Copy className="h-3.5 w-3.5" />
             {t('sprints.copyCapacity')}
           </button>
 
-          <button
+          <ShimmerButton
             data-testid="sprint-create-button"
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+            className="h-9 px-3.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             {t('sprints.createSprint')}
-          </button>
+          </ShimmerButton>
         </div>
-      </div>
+      </BlurFade>
 
-      {/* Row 2: Dedicated Sprint Selector Bar */}
+      {/* Row 2: Dedicated Sprint Selector Bar with Magic UI BorderBeam on Active Sprint */}
       {sprints.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <BlurFade delay={60}>
+        <div className="surface-card relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3">
+          {capacity?.iteration.status === 'ACTIVE' && (
+            <BorderBeam size={140} duration={12} colorFrom="#0ea5e9" colorTo="#10b981" radius={16} />
+          )}
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <span className="text-xs font-semibold text-slate-500">Sprint ที่กำลังวางแผน:</span>
+            <span className="text-xs font-semibold text-zinc-500">Sprint ที่กำลังวางแผน:</span>
             <select
               data-testid="sprint-select"
               value={selectedSprintId}
@@ -685,7 +694,7 @@ export function SprintCapacityPage() {
                 setSelectedSprintId(nextId);
                 if (nextId) void refreshCurrentSprint(nextId);
               }}
-              className="h-9 max-w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 sm:min-w-[300px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="h-9 max-w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-900 sm:min-w-[300px] dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             >
               {sprints.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -699,17 +708,18 @@ export function SprintCapacityPage() {
                 data-testid="sprint-edit-button"
                 type="button"
                 onClick={openEditSprintModal}
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 แก้ไขวัน / ชื่อ Sprint
               </button>
             )}
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] font-medium text-zinc-400">
             ทั้งหมด {sprints.length} Sprint ในโปรเจกต์นี้
           </div>
         </div>
+        </BlurFade>
       )}
 
       {error && (

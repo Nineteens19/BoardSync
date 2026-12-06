@@ -2,6 +2,7 @@ import { Calendar, GitBranchPlus, HelpCircle, Info, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { BlurFade, ShimmerButton } from '../../components/magicui/index.js';
 import { apiRequest } from '../../lib/api-client.js';
 import { BUG_LEVEL_GUIDES, WORK_ITEM_GUIDES } from '../../lib/work-item-guide.js';
 import { useAuthStore } from '../../stores/auth.store.js';
@@ -345,26 +346,26 @@ export function BacklogTreePage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                 {activeProject.projectKey}
               </span>
             )}
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
               {t('backlog.title')}
             </h1>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{t('backlog.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{t('backlog.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
             data-testid="backlog-sprint-filter"
             value={sprintFilter}
             onChange={(e) => setSprintFilter(e.target.value)}
-            className="h-9 max-w-[240px] rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="h-9 max-w-[240px] rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-medium text-zinc-700 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
           >
             <option value="ALL">ทุก Sprint & Backlog</option>
             <option value="BACKLOG">เฉพาะ Backlog (ยังไม่ลง Sprint)</option>
@@ -378,13 +379,13 @@ export function BacklogTreePage() {
           <button
             type="button"
             onClick={() => setShowTypeGuide((v) => !v)}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
           >
-            <HelpCircle className="h-4 w-4 text-indigo-500" />
+            <HelpCircle className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             {isTh ? 'คู่มือประเภทงาน' : 'Type Guide'}
           </button>
 
-          <button
+          <ShimmerButton
             data-testid="backlog-create-item-button"
             type="button"
             onClick={() => {
@@ -396,13 +397,13 @@ export function BacklogTreePage() {
               setTitle('');
               setShowCreate(true);
             }}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+            className="h-9 px-3.5 text-xs"
           >
             <Plus className="h-4 w-4" />
             {t('backlog.createItem')}
-          </button>
+          </ShimmerButton>
         </div>
-      </div>
+      </BlurFade>
 
       {showTypeGuide && (
         <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-2xs dark:border-indigo-900/60 dark:bg-slate-900">

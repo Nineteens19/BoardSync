@@ -16,6 +16,7 @@ import {
   YAxis,
 } from 'recharts';
 import { apiRequest } from '../../lib/api-client.js';
+import { BlurFade, MagicCard, NumberTicker } from '../../components/magicui/index.js';
 import { useAuthStore } from '../../stores/auth.store.js';
 import type { SprintOptionDTO } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
@@ -133,25 +134,37 @@ export function AnalyticsDashboardPage() {
     };
   }, [projectId, selectedSprintId]);
 
+  const latestActualPoint = [...burndown].reverse().find((b) => b.actualRemaining !== null);
+  const currentRemainingHrs = latestActualPoint?.actualRemaining ?? 0;
+  const currentCompletedHrs = latestActualPoint?.completedWork ?? 0;
+  const avgVelocityPts =
+    velocity.length > 0
+      ? velocity.reduce((sum, v) => sum + v.completedPoints, 0) / velocity.length
+      : 0;
+  const avgPortfolioPct =
+    portfolio.length > 0
+      ? Math.round(portfolio.reduce((sum, n) => sum + n.progressPercent, 0) / portfolio.length)
+      : 0;
+
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                 {activeProject.projectKey}
               </span>
             )}
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
               {t('analytics.title')}
             </h1>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{t('analytics.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{t('analytics.subtitle')}</p>
         </div>
 
         <div className="relative flex items-center">
-          <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-indigo-500" />
+          <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500" />
           <select
             data-testid="analytics-sprint-select"
             value={selectedSprintId}
@@ -159,7 +172,7 @@ export function AnalyticsDashboardPage() {
               setSprintSelection({ projectId: projectId ?? '', sprintId: e.target.value })
             }
             disabled={sprints.length === 0}
-            className="h-9 max-w-[300px] rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs font-semibold text-slate-700 shadow-2xs disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="h-9 max-w-[300px] rounded-xl border border-zinc-200/90 bg-white pl-8 pr-3 text-xs font-semibold text-zinc-700 shadow-2xs disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
           >
             {sprints.length === 0 ? (
               <option value="">โปรเจกต์นี้ยังไม่มี Sprint</option>
@@ -172,27 +185,62 @@ export function AnalyticsDashboardPage() {
             )}
           </select>
         </div>
-      </div>
+      </BlurFade>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      {/* Executive KPI Bento Strip */}
+      <BlurFade delay={60} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <MagicCard className="p-4" gradientColor="rgba(14, 165, 233, 0.1)">
+          <div className="text-xs font-medium text-zinc-500">งานคงเหลือใน Sprint</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-sky-600 dark:text-sky-400">
+            <NumberTicker value={currentRemainingHrs} decimalPlaces={1} suffix=" ชม." />
+          </div>
+          <div className="mt-1 text-[11px] text-zinc-400">Actual Remaining Work</div>
+        </MagicCard>
+
+        <MagicCard className="p-4" gradientColor="rgba(16, 185, 129, 0.1)">
+          <div className="text-xs font-medium text-zinc-500">งานที่ทำเสร็จแล้ว</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <NumberTicker value={currentCompletedHrs} decimalPlaces={1} suffix=" ชม." />
+          </div>
+          <div className="mt-1 text-[11px] text-zinc-400">Completed Burnup</div>
+        </MagicCard>
+
+        <MagicCard className="p-4" gradientColor="rgba(24, 24, 27, 0.08)">
+          <div className="text-xs font-medium text-zinc-500">Velocity เฉลี่ยต่อ Sprint</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <NumberTicker value={avgVelocityPts} decimalPlaces={1} suffix=" pts" />
+          </div>
+          <div className="mt-1 text-[11px] text-zinc-400">จาก {velocity.length} Sprint</div>
+        </MagicCard>
+
+        <MagicCard className="p-4" gradientColor="rgba(16, 185, 129, 0.1)">
+          <div className="text-xs font-medium text-zinc-500">ความคืบหน้า Portfolio</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <NumberTicker value={avgPortfolioPct} suffix="%" />
+          </div>
+          <div className="mt-1 text-[11px] text-zinc-400">{portfolio.length} รายการระดับแผน</div>
+        </MagicCard>
+      </BlurFade>
+
+      <BlurFade delay={110} className="grid gap-5 lg:grid-cols-2">
         {/* Sprint Burndown & Burnup Chart */}
         <div
           data-testid="analytics-burndown-chart"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+          className="surface-card rounded-2xl p-5"
         >
-          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <TrendingDown className="h-4 w-4 text-indigo-600" />
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
+            <TrendingDown className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             {t('analytics.burndownTitle')}
           </div>
           <div className="h-72 w-full">
             {burndown.length === 0 ? (
-              <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-slate-200 text-xs text-slate-400 dark:border-slate-800">
+              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-zinc-200 text-xs text-zinc-400 dark:border-zinc-800">
                 ยังไม่มีข้อมูล Burndown สำหรับ Sprint นี้ (สร้าง Sprint และเพิ่มงานเพื่อเริ่มเก็บข้อมูล)
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={burndown} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
                   <XAxis dataKey="date" tick={{ fontSize: 11 }} tickMargin={6} />
                   <YAxis tick={{ fontSize: 11 }} unit="h" width={46} />
                   <Tooltip />
@@ -201,7 +249,7 @@ export function AnalyticsDashboardPage() {
                     type="monotone"
                     dataKey="idealRemaining"
                     name="Ideal Remaining"
-                    stroke="#94a3b8"
+                    stroke="#a1a1aa"
                     strokeDasharray="5 5"
                     dot={false}
                   />
@@ -209,8 +257,8 @@ export function AnalyticsDashboardPage() {
                     type="monotone"
                     dataKey="actualRemaining"
                     name="Actual Remaining"
-                    stroke="#4f46e5"
-                    strokeWidth={2}
+                    stroke="#0284c7"
+                    strokeWidth={2.25}
                     connectNulls
                   />
                   <Line
@@ -230,39 +278,40 @@ export function AnalyticsDashboardPage() {
         {/* Team Velocity Bar Chart */}
         <div
           data-testid="analytics-velocity-chart"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+          className="surface-card rounded-2xl p-5"
         >
-          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <BarChart3 className="h-4 w-4 text-indigo-600" />
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
+            <BarChart3 className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
             {t('analytics.velocityTitle')}
           </div>
           <div className="h-72 w-full">
             {velocity.length === 0 ? (
-              <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-slate-200 text-xs text-slate-400 dark:border-slate-800">
+              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-zinc-200 text-xs text-zinc-400 dark:border-zinc-800">
                 ยังไม่มีข้อมูล Team Velocity ของโปรเจกต์นี้
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={velocity} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
                   <XAxis dataKey="iterationName" tick={{ fontSize: 11 }} tickMargin={6} />
                   <YAxis tick={{ fontSize: 11 }} width={36} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-                  <Bar dataKey="committedPoints" name="Committed Pts" fill="#94a3b8" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="completedPoints" name="Completed Pts" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="committedPoints" name="Committed Pts" fill="#a1a1aa" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="completedPoints" name="Completed Pts" fill="#18181b" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
           </div>
         </div>
-      </div>
+      </BlurFade>
 
       {/* Portfolio Rollup Table (Executive / Admin) */}
       {canViewPortfolio && (
+        <BlurFade delay={160}>
         <div
           data-testid="analytics-portfolio-table"
-          className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+          className="surface-card overflow-hidden rounded-2xl"
         >
           <div className="border-b border-slate-200 px-5 py-3 text-sm font-bold dark:border-slate-800">
             {t('analytics.portfolioTitle')}
@@ -308,6 +357,7 @@ export function AnalyticsDashboardPage() {
             </table>
           </div>
         </div>
+        </BlurFade>
       )}
     </div>
   );

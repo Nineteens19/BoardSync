@@ -11,6 +11,11 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  BlurFade,
+  MagicCard,
+  NumberTicker,
+} from '../../components/magicui/index.js';
 import { apiRequest } from '../../lib/api-client.js';
 
 interface AuditLogRow {
@@ -283,12 +288,12 @@ export function AdminAuditLogsPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
             {isTh ? 'ประวัติการใช้งานและความปลอดภัย (Audit Logs)' : t('nav.adminAudit')}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-zinc-500">
             {isTh
               ? 'ตรวจสอบว่าใครทำอะไร เมื่อไหร่ และแจ้งเตือนเหตุการณ์สำคัญด้านความปลอดภัย (คลิกแต่ละแถวเพื่อดูรายละเอียดเต็ม)'
               : 'Track who performed what action and inspect security alerts (click any row for full details).'}
@@ -298,15 +303,58 @@ export function AdminAuditLogsPage() {
         <button
           type="button"
           onClick={() => void loadLogs()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           {isTh ? 'รีเฟรชข้อมูล' : 'Refresh'}
         </button>
-      </div>
+      </BlurFade>
+
+      {/* Interactive KPI Summary Bento Strip */}
+      <BlurFade delay={55} className="grid gap-3 sm:grid-cols-3">
+        <MagicCard
+          onClick={() => setSeverityFilter('ALL')}
+          className="cursor-pointer p-4"
+          gradientColor="rgba(24, 24, 27, 0.06)"
+        >
+          <div className="text-xs font-medium text-zinc-500">
+            {isTh ? 'เหตุการณ์ทั้งหมด' : 'Total Events'}
+          </div>
+          <div className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <NumberTicker value={logs.length} />
+          </div>
+        </MagicCard>
+
+        <MagicCard
+          onClick={() => setSeverityFilter(severityFilter === 'ALERT' ? 'ALL' : 'ALERT')}
+          className="cursor-pointer p-4"
+          gradientColor="rgba(225, 29, 72, 0.1)"
+        >
+          <div className="text-xs font-medium text-zinc-500">
+            {isTh ? 'สำคัญ / เฝ้าระวัง (ALERT)' : 'Security Alerts'}
+          </div>
+          <div className="mt-1 text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
+            <NumberTicker value={alertCount} />
+          </div>
+        </MagicCard>
+
+        <MagicCard
+          onClick={() => setSeverityFilter(severityFilter === 'WARN' ? 'ALL' : 'WARN')}
+          className="cursor-pointer p-4"
+          gradientColor="rgba(245, 158, 11, 0.1)"
+        >
+          <div className="text-xs font-medium text-zinc-500">
+            {isTh ? 'คำเตือน (WARN)' : 'Warnings'}
+          </div>
+          <div className="mt-1 text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+            <NumberTicker value={warnCount} />
+          </div>
+        </MagicCard>
+      </BlurFade>
 
       {/* Quick Summary Pills + Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <BlurFade delay={90}>
+      <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -367,9 +415,11 @@ export function AdminAuditLogsPage() {
           )}
         </div>
       </div>
+      </BlurFade>
 
       {/* Human-Readable Audit Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <BlurFade delay={120}>
+      <div className="surface-card overflow-hidden rounded-2xl">
         {filteredLogs.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-10 text-center text-xs text-slate-400">
             <ScrollText className="h-7 w-7 text-slate-300" />
@@ -459,6 +509,7 @@ export function AdminAuditLogsPage() {
           </div>
         )}
       </div>
+      </BlurFade>
 
       {/* Centered Animated Audit Detail Popup */}
       {selectedLog && (

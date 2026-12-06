@@ -7,26 +7,26 @@ const VARIANT_STYLES: Record<
 > = {
   success: {
     container:
-      'border-emerald-200 bg-white/95 text-slate-900 shadow-lg shadow-emerald-950/10 dark:border-emerald-800 dark:bg-slate-900/95 dark:text-white',
-    iconWrap: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400',
+      'border-zinc-200/90 bg-white/92 text-zinc-950 shadow-[0_12px_32px_-12px_rgba(24,24,27,0.2)] dark:border-zinc-800 dark:bg-zinc-900/92 dark:text-white',
+    iconWrap: 'bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
     bar: 'bg-emerald-500',
   },
   info: {
     container:
-      'border-indigo-200 bg-white/95 text-slate-900 shadow-lg shadow-indigo-950/10 dark:border-indigo-800 dark:bg-slate-900/95 dark:text-white',
-    iconWrap: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400',
-    bar: 'bg-indigo-500',
+      'border-zinc-200/90 bg-white/92 text-zinc-950 shadow-[0_12px_32px_-12px_rgba(24,24,27,0.2)] dark:border-zinc-800 dark:bg-zinc-900/92 dark:text-white',
+    iconWrap: 'bg-sky-500/12 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400',
+    bar: 'bg-sky-500',
   },
   warning: {
     container:
-      'border-amber-300 bg-white/95 text-slate-900 shadow-lg shadow-amber-950/10 dark:border-amber-800 dark:bg-slate-900/95 dark:text-white',
-    iconWrap: 'bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400',
+      'border-amber-200/90 bg-white/92 text-zinc-950 shadow-[0_12px_32px_-12px_rgba(24,24,27,0.2)] dark:border-amber-900/70 dark:bg-zinc-900/92 dark:text-white',
+    iconWrap: 'bg-amber-500/12 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400',
     bar: 'bg-amber-500',
   },
   error: {
     container:
-      'border-rose-300 bg-white/95 text-slate-900 shadow-lg shadow-rose-950/10 dark:border-rose-800 dark:bg-slate-900/95 dark:text-white',
-    iconWrap: 'bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-400',
+      'border-rose-200/90 bg-white/92 text-zinc-950 shadow-[0_12px_32px_-12px_rgba(24,24,27,0.2)] dark:border-rose-900/70 dark:bg-zinc-900/92 dark:text-white',
+    iconWrap: 'bg-rose-500/12 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400',
     bar: 'bg-rose-500',
   },
 };
@@ -55,7 +55,7 @@ export function ToastViewport() {
             key={item.id}
             role="status"
             data-testid={`toast-${item.variant}`}
-            className={`animate-toast-in pointer-events-auto relative overflow-hidden rounded-xl border backdrop-blur-md ${style.container}`}
+            className={`animate-toast-in pointer-events-auto relative overflow-hidden rounded-2xl border backdrop-blur-xl ${style.container}`}
           >
             <div className="flex items-start gap-3 px-4 py-3">
               <div

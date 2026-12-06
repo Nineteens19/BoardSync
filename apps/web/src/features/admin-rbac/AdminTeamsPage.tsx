@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BlurFade, ShimmerButton } from '../../components/magicui/index.js';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
 import { toast } from '../../stores/toast.store.js';
 
@@ -263,19 +264,19 @@ export function AdminTeamsPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
       {/* Page Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
             {t('nav.adminTeams')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-zinc-500">
             {isTh
               ? 'สร้าง แก้ไข ลบทีม และเพิ่ม/ลดสมาชิกในแต่ละทีมได้จากหน้านี้'
               : 'Create, edit, remove teams, and manage team members from one workspace.'}
           </p>
         </div>
 
-        <button
+        <ShimmerButton
           data-testid="team-create-open-button"
           type="button"
           onClick={() => {
@@ -283,7 +284,7 @@ export function AdminTeamsPage() {
             setError(null);
             setNotice(null);
           }}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+          className="h-10 px-4 text-sm"
         >
           {showCreateForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           {showCreateForm
@@ -293,8 +294,8 @@ export function AdminTeamsPage() {
             : isTh
               ? 'เพิ่มทีมใหม่'
               : 'Add New Team'}
-        </button>
-      </div>
+        </ShimmerButton>
+      </BlurFade>
 
       {/* Feedback Alerts */}
       {error && (

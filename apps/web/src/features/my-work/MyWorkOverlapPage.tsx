@@ -14,6 +14,12 @@ import {
   YAxis,
 } from 'recharts';
 import { apiRequest } from '../../lib/api-client.js';
+import {
+  BlurFade,
+  BorderBeam,
+  MagicCard,
+  NumberTicker,
+} from '../../components/magicui/index.js';
 import type { WorkItemViewDTO } from '../../stores/board.store.js';
 
 interface MyWorkProjectGroupDTO {
@@ -85,95 +91,100 @@ export function MyWorkOverlapPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      {/* Header + Segmented Range Switch (Figma Screen 02) */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Header + Segmented Range Switch */}
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
             {t('myWork.title')}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">{t('myWork.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{t('myWork.subtitle')}</p>
         </div>
 
-        <div className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="flex items-center gap-0.5 rounded-xl border border-zinc-200/90 bg-white/90 p-1 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
           {([7, 14, 30] as const).map((d) => (
             <button
               key={d}
               data-testid={`overlap-range-${d}`}
               type="button"
               onClick={() => setRangeDays(d)}
-              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                 rangeDays === d
-                  ? 'bg-indigo-600 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  ? 'bg-zinc-900 text-white shadow-2xs dark:bg-zinc-100 dark:text-zinc-950'
+                  : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
               {d} {t('myWork.days')}
             </button>
           ))}
         </div>
-      </div>
+      </BlurFade>
 
-      {/* 4 Crisp KPI Cards matching Figma KpiCard */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs font-medium text-slate-500">{t('myWork.totalRemaining')}</div>
-          <div className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
-            {(myWork?.totalRemainingHours ?? 0).toFixed(1)} ชม.
+      {/* 4 MagicCard KPI Tiles with NumberTicker */}
+      <BlurFade delay={60} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <MagicCard className="p-4" gradientColor="rgba(24, 24, 27, 0.06)">
+          <div className="text-xs font-medium text-zinc-500">{t('myWork.totalRemaining')}</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <NumberTicker value={myWork?.totalRemainingHours ?? 0} decimalPlaces={1} suffix=" ชม." />
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-[11px] text-zinc-400">
             กระจายอยู่ใน {projectCount} โปรเจกต์
           </div>
-        </div>
+        </MagicCard>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs font-medium text-slate-500">{t('myWork.dailyCap')}</div>
-          <div className="mt-1.5 text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-            {dailyCap.toFixed(1)} ชม./วัน
+        <MagicCard className="p-4" gradientColor="rgba(14, 165, 233, 0.1)">
+          <div className="text-xs font-medium text-zinc-500">{t('myWork.dailyCap')}</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-sky-600 dark:text-sky-400">
+            <NumberTicker value={dailyCap} decimalPlaces={1} suffix=" ชม./วัน" />
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">วันทำงาน จันทร์–ศุกร์</div>
-        </div>
+          <div className="mt-1 text-[11px] text-zinc-400">วันทำงาน จันทร์–ศุกร์</div>
+        </MagicCard>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs font-medium text-slate-500">{t('myWork.overlapDays')}</div>
-          <div className="mt-1.5 text-2xl font-bold text-amber-600">
-            {timeline?.multiProjectOverlapDaysCount ?? 0} วัน
+        <MagicCard className="p-4" gradientColor="rgba(245, 158, 11, 0.12)">
+          <div className="text-xs font-medium text-zinc-500">{t('myWork.overlapDays')}</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+            <NumberTicker value={timeline?.multiProjectOverlapDaysCount ?? 0} suffix=" วัน" />
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">ในช่วง {rangeDays} วันข้างหน้า</div>
-        </div>
+          <div className="mt-1 text-[11px] text-zinc-400">ในช่วง {rangeDays} วันข้างหน้า</div>
+        </MagicCard>
 
-        <div
+        <MagicCard
           data-testid="overlap-summary-overloaded"
-          className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+          className="p-4"
+          gradientColor="rgba(225, 29, 72, 0.12)"
         >
-          <div className="text-xs font-medium text-slate-500">{t('myWork.overloadedDays')}</div>
-          <div className="mt-1.5 flex items-center gap-1.5 text-2xl font-bold text-rose-600">
-            {timeline?.overloadedDaysCount ?? 0} วัน
+          {(timeline?.overloadedDaysCount ?? 0) > 0 && (
+            <BorderBeam size={110} duration={8} colorFrom="#f43f5e" colorTo="#fb7185" radius={16} />
+          )}
+          <div className="text-xs font-medium text-zinc-500">{t('myWork.overloadedDays')}</div>
+          <div className="mt-1.5 flex items-center gap-1.5 text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
+            <NumberTicker value={timeline?.overloadedDaysCount ?? 0} suffix=" วัน" />
             {(timeline?.overloadedDaysCount ?? 0) > 0 && <AlertTriangle className="h-5 w-5" />}
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-[11px] text-zinc-400">
             {(timeline?.overloadedDaysCount ?? 0) > 0
               ? 'แนะนำปรับแผนหรือโอนงาน'
               : 'ภาระงานอยู่ในเกณฑ์ปกติ'}
           </div>
-        </div>
-      </div>
+        </MagicCard>
+      </BlurFade>
 
       {/* Hero Cross-Project Overlap Timeline BarChart */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <BlurFade delay={110}>
+      <div className="surface-card rounded-2xl p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <CalendarRange className="h-4 w-4 text-indigo-600" />
+          <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
+            <CalendarRange className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             {t('myWork.timelineTitle')}
             {timeline && (
-              <span className="font-mono text-xs font-normal text-slate-400">
+              <span className="font-mono text-xs font-normal text-zinc-400">
                 ({timeline.rangeStartDate} → {timeline.rangeEndDate})
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-3.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-3.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-indigo-600" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-sky-600" />
               ปกติ
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -193,7 +204,7 @@ export function MyWorkOverlapPage() {
               data={timeline?.days ?? []}
               margin={{ top: 18, right: 20, left: 0, bottom: 6 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 11 }} tickMargin={6} />
               <YAxis tick={{ fontSize: 11 }} unit="h" width={44} />
               <Tooltip />
@@ -217,7 +228,7 @@ export function MyWorkOverlapPage() {
                         ? '#e11d48'
                         : entry.hasMultiProjectOverlap
                           ? '#d97706'
-                          : '#4f46e5'
+                          : '#0284c7'
                     }
                   />
                 ))}
@@ -272,44 +283,45 @@ export function MyWorkOverlapPage() {
             ))}
         </div>
       </div>
+      </BlurFade>
 
-      {/* 2-Column Project Group Cards (Figma Screen 02) */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-          <Layers className="h-4 w-4 text-indigo-600" />
+      {/* 2-Column Project Group Cards */}
+      <BlurFade delay={160} className="space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
+          <Layers className="h-4 w-4 text-sky-600 dark:text-sky-400" />
           {t('myWork.groupedTitle')}
         </div>
 
         {loading && !myWork ? (
-          <div className="text-xs text-slate-500">{t('app.loading')}</div>
+          <div className="text-xs text-zinc-500">{t('app.loading')}</div>
         ) : (myWork?.groups ?? []).length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-400 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-2xl p-8 text-center text-xs text-zinc-400">
             {t('myWork.empty')}
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             {(myWork?.groups ?? []).map((group) => (
-              <div
+              <MagicCard
                 key={group.projectId}
                 data-testid="my-work-project-group"
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+                gradientColor="rgba(14, 165, 233, 0.08)"
               >
-                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
+                <div className="flex items-center justify-between border-b border-zinc-200/80 bg-zinc-50/70 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/50">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                    <span className="rounded-md bg-zinc-900 px-2 py-0.5 font-mono text-[11px] font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                       {group.projectKey}
                     </span>
-                    <span className="text-[13px] font-bold text-slate-900 dark:text-white">
+                    <span className="text-[13px] font-bold text-zinc-950 dark:text-white">
                       {group.projectName}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-xs">
-                    <span className="font-mono font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="font-mono font-semibold text-zinc-600 dark:text-zinc-300">
                       {group.totalRemainingHours.toFixed(1)} ชม.
                     </span>
                     <Link
                       to={`/projects/${group.projectId}/board`}
-                      className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="inline-flex items-center gap-1 font-semibold text-sky-600 hover:underline dark:text-sky-400"
                     >
                       เปิดบอร์ด
                       <ExternalLink className="h-3 w-3" />
@@ -317,11 +329,11 @@ export function MyWorkOverlapPage() {
                   </div>
                 </div>
 
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
                   {group.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                      className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs transition hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span
@@ -333,24 +345,24 @@ export function MyWorkOverlapPage() {
                         >
                           {item.type}
                         </span>
-                        <span className="truncate font-medium text-slate-800 dark:text-slate-100">
+                        <span className="truncate font-medium text-zinc-800 dark:text-zinc-100">
                           {item.title}
                         </span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2.5 font-mono text-[11px]">
-                        {item.dueDate && <span className="text-slate-400">{item.dueDate}</span>}
-                        <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                        {item.dueDate && <span className="text-zinc-400">{item.dueDate}</span>}
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                           {item.remainingWork}h
                         </span>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
+              </MagicCard>
             ))}
           </div>
         )}
-      </div>
+      </BlurFade>
     </div>
   );
 }
