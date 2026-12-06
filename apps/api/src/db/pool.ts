@@ -1,13 +1,15 @@
 import fs from 'node:fs';
-import { Pool, type PoolConfig } from 'pg';
+import pg, { type Pool as PgPool, type PoolConfig } from 'pg';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { AppEnv } from '../config/env.js';
 import * as schema from './schema.js';
 
+const { Pool } = pg;
+
 export type Database = NodePgDatabase<typeof schema>;
 
 export function createDbPool(env: AppEnv, connectionString = env.DATABASE_URL): {
-  pool: Pool;
+  pool: PgPool;
   db: Database;
 } {
   let ssl: PoolConfig['ssl'] = false;

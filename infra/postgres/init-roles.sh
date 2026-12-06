@@ -10,6 +10,8 @@ set -euo pipefail
 psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" \
   -v app_pwd="${BOARDSYNC_APP_PASSWORD}" \
   -v migrator_pwd="${BOARDSYNC_MIGRATOR_PASSWORD}" <<'EOSQL'
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 SELECT format('CREATE ROLE boardsync_migrator LOGIN PASSWORD %L', :'migrator_pwd')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'boardsync_migrator')\gexec
 

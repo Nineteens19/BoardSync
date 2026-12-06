@@ -1,7 +1,9 @@
 import fs from 'node:fs';
-import { Client, type ClientConfig, type Pool } from 'pg';
+import pg, { type Client as PgClient, type ClientConfig, type Pool } from 'pg';
 import type { FastifyBaseLogger } from 'fastify';
 import type { AppEnv } from '../../config/env.js';
+
+const { Client } = pg;
 
 export const BOARD_EVENTS_CHANNEL = 'boardsync_board_events';
 
@@ -98,7 +100,7 @@ export class InMemoryEventBus implements RealtimeEventBus {
  */
 export class PgNotifyEventBus implements RealtimeEventBus {
   private readonly handlers = new Set<BoardEventHandler>();
-  private listenClient: Client | null = null;
+  private listenClient: PgClient | null = null;
   private closed = false;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempt = 0;

@@ -60,6 +60,9 @@ services:
 
   # 3. Dedicated Background Worker (LexoRank Rebalancer, Cleanup, Daily Burndown Snapshot)
   worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
     image: boardsync-api:${APP_VERSION:-0.4.0}
     command: ["node", "apps/api/dist/worker.js"]
     restart: unless-stopped
@@ -142,7 +145,7 @@ services:
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required for monitoring profile}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
     ports:
       - "127.0.0.1:3001:3000"
     volumes:

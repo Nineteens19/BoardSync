@@ -19,14 +19,18 @@
 	}
 
 	@api path /api/* /ws/* /healthz /readyz
-	reverse_proxy @api api:3000 {
-		header_up X-Forwarded-Proto {scheme}
-		header_up X-Real-IP {remote_host}
+	handle @api {
+		reverse_proxy api:3000 {
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
 	}
 
 	# Deny external access to Prometheus /metrics
 	@metrics path /metrics
-	respond @metrics 403
+	handle @metrics {
+		respond 403
+	}
 
 	handle {
 		root * /srv
