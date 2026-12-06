@@ -84,14 +84,14 @@ export function MyWorkOverlapPage() {
   const projectCount = myWork?.groups.length ?? 0;
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-7xl space-y-5">
       {/* Header + Segmented Range Switch (Figma Screen 02) */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t('myWork.title')}
           </h1>
-          <p className="text-xs text-slate-500">{t('myWork.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-slate-500">{t('myWork.subtitle')}</p>
         </div>
 
         <div className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
@@ -187,18 +187,26 @@ export function MyWorkOverlapPage() {
           </div>
         </div>
 
-        <div className="h-60 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={timeline?.days ?? []}>
+            <BarChart
+              data={timeline?.days ?? []}
+              margin={{ top: 18, right: 20, left: 0, bottom: 6 }}
+            >
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} unit="h" />
+              <XAxis dataKey="date" tick={{ fontSize: 11 }} tickMargin={6} />
+              <YAxis tick={{ fontSize: 11 }} unit="h" width={44} />
               <Tooltip />
               <ReferenceLine
                 y={dailyCap}
                 stroke="#e11d48"
                 strokeDasharray="4 4"
-                label={{ value: `Cap ${dailyCap}h`, fill: '#e11d48', fontSize: 11, position: 'insideTopLeft' }}
+                label={{
+                  value: `Cap ${dailyCap}h`,
+                  fill: '#e11d48',
+                  fontSize: 11,
+                  position: 'insideTopRight',
+                }}
               />
               <Bar dataKey="totalAllocatedHours" name="Allocated Hours" radius={[6, 6, 0, 0]}>
                 {(timeline?.days ?? []).map((entry) => (

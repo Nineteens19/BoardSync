@@ -334,27 +334,27 @@ export function BacklogTreePage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto w-full max-w-7xl space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-              {t('backlog.title')}
-            </h1>
             {activeProject && (
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                 {activeProject.projectKey}
               </span>
             )}
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {t('backlog.title')}
+            </h1>
           </div>
-          <p className="text-xs text-slate-500">{t('backlog.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-slate-500">{t('backlog.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
             data-testid="backlog-sprint-filter"
             value={sprintFilter}
             onChange={(e) => setSprintFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="h-9 max-w-[240px] rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           >
             <option value="ALL">ทุก Sprint & Backlog</option>
             <option value="BACKLOG">เฉพาะ Backlog (ยังไม่ลง Sprint)</option>
@@ -377,7 +377,7 @@ export function BacklogTreePage() {
               setTitle('');
               setShowCreate(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
           >
             <Plus className="h-4 w-4" />
             {t('backlog.createItem')}
@@ -391,7 +391,7 @@ export function BacklogTreePage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         {loading ? (
           <div className="p-8 text-center text-xs text-slate-500">{t('app.loading')}</div>
         ) : tree.length === 0 ? (
@@ -404,7 +404,7 @@ export function BacklogTreePage() {
             </p>
           </div>
         ) : (
-          tree.map((node) => renderNode(node, 0))
+          <div className="min-w-[680px]">{tree.map((node) => renderNode(node, 0))}</div>
         )}
       </div>
 

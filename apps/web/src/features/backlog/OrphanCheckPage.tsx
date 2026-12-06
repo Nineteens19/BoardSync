@@ -21,17 +21,38 @@ interface OrphanIssueDTO {
   detail: string;
 }
 
-const CATEGORY_COLORS: Record<OrphanIssueDTO['category'], string> = {
-  MISSING_PARENT: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
-  UNLINKED_STORY_OR_BUG: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-  ITERATION_MISMATCH: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-  ZERO_REMAINING_OPEN_TASK: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+const CATEGORY_META: Record<
+  OrphanIssueDTO['category'],
+  { color: string; labelTh: string; labelEn: string }
+> = {
+  MISSING_PARENT: {
+    color: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+    labelTh: 'ขาดงานแม่ (Missing Parent)',
+    labelEn: 'Missing Parent',
+  },
+  UNLINKED_STORY_OR_BUG: {
+    color: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+    labelTh: 'ยังไม่เชื่อม Feature/Story แม่',
+    labelEn: 'Unlinked Story/Bug',
+  },
+  ITERATION_MISMATCH: {
+    color: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+    labelTh: 'Sprint ไม่ตรงกับ Story แม่',
+    labelEn: 'Sprint Mismatch',
+  },
+  ZERO_REMAINING_OPEN_TASK: {
+    color: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+    labelTh: 'เหลือ 0 ชม. แต่ยังไม่ปิดงาน',
+    labelEn: '0h Remaining (Still Open)',
+  },
 };
 
 export function OrphanCheckPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isTh = i18n.language === 'th';
   const { projectId } = useParams<{ projectId: string }>();
-  const { setActiveProject } = useProjectStore();
+  const { projects, setActiveProject } = useProjectStore();
+  const activeProject = projects.find((p) => p.id === projectId);
 
   const [issues, setIssues] = useState<OrphanIssueDTO[]>([]);
   const [members, setMembers] = useState<BoardMemberDTO[]>([]);
@@ -65,24 +86,33 @@ export function OrphanCheckPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto w-full max-w-7xl space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold">{t('hygiene.title')}</h1>
-          <p className="text-xs text-slate-500">{t('hygiene.subtitle')}</p>
+          <div className="flex items-center gap-2">
+            {activeProject && (
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                {activeProject.projectKey}
+              </span>
+            )}
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {t('hygiene.title')}
+            </h1>
+          </div>
+          <p className="mt-0.5 text-xs text-slate-500">{t('hygiene.subtitle')}</p>
         </div>
         <button
           data-testid="orphan-refresh-button"
           type="button"
           onClick={() => void refresh()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold shadow-2xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           {t('hygiene.refresh')}
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         {issues.length === 0 && !loading ? (
           <div className="flex flex-col items-center gap-2 p-10 text-center">
             <CheckCircle2 className="h-8 w-8 text-emerald-500" />
@@ -90,36 +120,35 @@ export function OrphanCheckPage() {
           </div>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {issues.map((issue, idx) => (
-              <div
-                key={`${issue.workItemId}-${issue.category}-${idx}`}
-                data-testid="orphan-issue-row"
-                onClick={() => void openIssue(issue.workItemId)}
-                className="flex cursor-pointer items-center justify-between p-4 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/40"
-              >
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="h-4 w-4 text-amber-500" />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                          CATEGORY_COLORS[issue.category]
-                        }`}
-                      >
-                        {issue.category}
-                      </span>
-                      <span className="font-semibold text-slate-900 dark:text-slate-100">
-                        [{issue.type}] {issue.title}
-                      </span>
+            {issues.map((issue, idx) => {
+              const cat = CATEGORY_META[issue.category];
+              return (
+                <div
+                  key={`${issue.workItemId}-${issue.category}-${idx}`}
+                  data-testid="orphan-issue-row"
+                  onClick={() => void openIssue(issue.workItemId)}
+                  className="flex cursor-pointer items-center justify-between gap-4 p-4 text-xs transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold ${cat.color}`}>
+                          {isTh ? cat.labelTh : cat.labelEn}
+                        </span>
+                        <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                          [{issue.type}] {issue.title}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-slate-500">{issue.detail}</p>
                     </div>
-                    <p className="mt-0.5 text-slate-500">{issue.detail}</p>
                   </div>
+                  <span className="shrink-0 font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+                    {t('hygiene.inspect')}
+                  </span>
                 </div>
-                <span className="text-indigo-600 hover:underline dark:text-indigo-400">
-                  {t('hygiene.inspect')}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

@@ -1,10 +1,11 @@
 import { PolicyEvaluator, type PermissionKey, type VisibilityScope } from '@boardsync/shared';
-import { Send, Trash2 } from 'lucide-react';
+import { Search, Send, Trash2, UserCheck, UsersRound } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
 import { useAuthStore } from '../../stores/auth.store.js';
+import { useProjectStore } from '../../stores/project.store.js';
 
 interface ProjectMemberRow {
   userId: string;
@@ -38,10 +39,20 @@ interface RoleItem {
   permissions: PermissionKey[];
 }
 
+function formatVisibilityLabel(scope: string, isTh: boolean): string {
+  if (scope === 'OWN_ONLY') return isTh ? 'เฉพาะงานของตนเอง' : 'Own Work Only';
+  if (scope === 'TEAM_ONLY') return isTh ? 'ทั้งทีม / โปรเจกต์นี้' : 'Team / Project';
+  if (scope === 'ALL_TEAMS') return isTh ? 'ภาพรวมข้ามทุกทีม' : 'All Teams';
+  return scope;
+}
+
 export function ProjectMembersInvitePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isTh = i18n.language === 'th';
   const { projectId = '' } = useParams();
   const policy = useAuthStore((s) => s.policy);
+  const { projects, setActiveProject } = useProjectStore();
+  const activeProject = projects.find((p) => p.id === projectId);
 
   const [members, setMembers] = useState<ProjectMemberRow[]>([]);
   const [invitations, setInvitations] = useState<InvitationRow[]>([]);
@@ -79,8 +90,9 @@ export function ProjectMembersInvitePage() {
   }, [projectId, policy, canInvite, selectedRoleId]);
 
   useEffect(() => {
+    if (projectId) setActiveProject(projectId);
     void loadData();
-  }, [loadData]);
+  }, [projectId, setActiveProject, loadData]);
 
   useEffect(() => {
     if (!canInvite) return;
@@ -104,7 +116,7 @@ export function ProjectMembersInvitePage() {
           expiresInDays: 7,
         }),
       });
-      setMessage('Invitation sent.');
+      setMessage(isTh ? 'ส่งคำเชิญเข้าโปรเจกต์เรียบร้อยแล้ว' : 'Invitation sent.');
       setSelectedUserId('');
       await loadData();
     } catch (err) {
@@ -120,43 +132,78 @@ export function ProjectMembersInvitePage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <h1 className="text-xl font-semibold">{t('projects.membersTitle')}</h1>
+    <div className="mx-auto w-full max-w-7xl space-y-5">
+      <div>
+        <div className="flex items-center gap-2">
+          {activeProject && (
+            <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              {activeProject.projectKey}
+            </span>
+          )}
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t('projects.membersTitle')}
+          </h1>
+        </div>
+        <p className="mt-0.5 text-xs text-slate-500">
+          {isTh
+            ? 'จัดการรายชื่อสมาชิก บทบาท และส่งคำเชิญพนักงานเข้ามาร่วมงานในโปรเจกต์นี้'
+            : 'Manage project members, assigned roles, and pending invitations.'}
+        </p>
+      </div>
 
       {canInvite && (
         <form
           onSubmit={handleInvite}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
         >
-          <h2 className="text-sm font-semibold">{t('projects.inviteTitle')}</h2>
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <UsersRound className="h-4 w-4 text-indigo-600" />
+            {t('projects.inviteTitle')}
+          </div>
+
           {error && (
-            <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               {error}
             </div>
           )}
           {message && (
-            <div className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
               {message}
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div>
-              <input
-                data-testid="invite-user-search-input"
-                type="text"
-                placeholder={t('projects.searchUser')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
-              />
+          {/* Evenly aligned 2x2 / 4-column grid with matching labels and h-10 controls */}
+          <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-12">
+            <div className="md:col-span-3">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {isTh ? 'ค้นหาพนักงาน' : 'Filter Directory'}
+              </label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  data-testid="invite-user-search-input"
+                  type="text"
+                  placeholder={t('projects.searchUser')}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+            </div>
+
+            <div className="md:col-span-4">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {isTh ? 'เลือกผู้ใช้งานที่จะเชิญ' : 'Select User'}
+              </label>
               <select
                 required
                 value={selectedUserId}
                 onChange={(e) => setSelectedUserId(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
               >
-                <option value="">-- Select User --</option>
+                <option value="">
+                  {isTh ? '— เลือกรายชื่อพนักงาน —' : '— Select User —'}
+                </option>
                 {directory.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.displayName} ({u.email})
@@ -165,31 +212,33 @@ export function ProjectMembersInvitePage() {
               </select>
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-medium">{t('projects.selectRole')}</label>
+            <div className="md:col-span-3">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {t('projects.selectRole')}
+              </label>
               <select
                 data-testid="invite-role-select"
                 required
                 value={selectedRoleId}
                 onChange={(e) => setSelectedRoleId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.name} ({r.visibilityScope})
+                    {r.name} ({formatVisibilityLabel(r.visibilityScope, isTh)})
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="flex items-end">
+            <div className="md:col-span-2">
               <button
                 data-testid="invite-send-button"
                 type="submit"
                 disabled={!selectedUserId || !selectedRoleId}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-3.5 w-3.5" />
                 {t('projects.sendInvite')}
               </button>
             </div>
@@ -198,57 +247,74 @@ export function ProjectMembersInvitePage() {
       )}
 
       {/* Members Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
-            <tr>
-              <th className="px-4 py-3">Member</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3">Visibility Scope</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {members.map((m) => (
-              <tr key={m.userId}>
-                <td className="px-4 py-3">
-                  <div className="font-medium">{m.displayName}</div>
-                  <div className="text-xs text-slate-500">{m.email}</div>
-                </td>
-                <td className="px-4 py-3">{m.roleName}</td>
-                <td className="px-4 py-3">
-                  <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs dark:bg-slate-800">
-                    {m.visibilityScope}
-                  </span>
-                </td>
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+            <UserCheck className="h-4 w-4 text-emerald-600" />
+            {isTh ? `สมาชิกปัจจุบัน (${members.length} คน)` : `Active Members (${members.length})`}
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-xs">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
+              <tr>
+                <th className="px-5 py-3">{isTh ? 'สมาชิก' : 'Member'}</th>
+                <th className="px-5 py-3">{isTh ? 'บทบาท (Role)' : 'Role'}</th>
+                <th className="px-5 py-3">{isTh ? 'ขอบเขตการมองเห็น' : 'Visibility Scope'}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {members.map((m) => (
+                <tr key={m.userId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                  <td className="px-5 py-3">
+                    <div className="font-semibold text-slate-900 dark:text-white">
+                      {m.displayName}
+                    </div>
+                    <div className="text-[11px] text-slate-500">{m.email}</div>
+                  </td>
+                  <td className="px-5 py-3 font-medium text-slate-700 dark:text-slate-200">
+                    {m.roleName}
+                  </td>
+                  <td className="px-5 py-3">
+                    <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                      {formatVisibilityLabel(m.visibilityScope, isTh)}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Pending Invitations */}
       {canInvite && invitations.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-3 text-sm font-semibold">{t('projects.pendingInvites')}</h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="mb-3 text-xs font-bold text-slate-800 dark:text-slate-100">
+            {t('projects.pendingInvites')}
+          </h2>
           <div className="space-y-2">
             {invitations.map((inv) => (
               <div
                 key={inv.id}
-                className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-800"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-800"
               >
-                <div>
-                  <span className="font-semibold">{inv.inviteeName}</span> ({inv.inviteeEmail}) —{' '}
-                  <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                <div className="min-w-0">
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {inv.inviteeName}
+                  </span>{' '}
+                  <span className="text-slate-500">({inv.inviteeEmail})</span> —{' '}
+                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
                     {inv.roleName}
                   </span>{' '}
-                  • <span className="font-mono">{inv.status}</span>
+                  • <span className="font-mono text-[11px] text-slate-500">{inv.status}</span>
                 </div>
                 {inv.status === 'PENDING' && (
                   <button
                     data-testid="invite-revoke-button"
                     type="button"
                     onClick={() => void handleRevoke(inv.id)}
-                    className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     {t('projects.revoke')}

@@ -20,7 +20,7 @@
     "members": "สมาชิก & คำเชิญ",
     "adminUsers": "จัดการผู้ใช้",
     "adminTeams": "จัดการทีม",
-    "adminRoles": "Custom Role Matrix",
+    "adminRoles": "บทบาทและสิทธิ์ (Roles)",
     "adminAudit": "Audit Logs",
     "security": "ความปลอดภัย & โปรไฟล์"
   },
@@ -63,16 +63,16 @@
     "noInvitations": "ไม่มีคำเชิญที่รอการตอบรับ"
   },
   "rbac": {
-    "title": "จัดการ Custom Roles & Permission Matrix",
-    "createRole": "สร้าง Custom Role ใหม่",
-    "roleName": "ชื่อ Role",
-    "scopeType": "ขอบเขตบทบาท",
-    "visibilityScope": "ขอบเขตการมองเห็น (Visibility Scope)",
-    "vis_OWN_ONLY": "OWN_ONLY — เฉพาะงานของตนเอง",
-    "vis_TEAM_ONLY": "TEAM_ONLY — งานทั้งทีม/โปรเจกต์ที่สังกัด",
-    "vis_ALL_TEAMS": "ALL_TEAMS — ภาพรวมข้ามทุกทีม",
-    "systemBadge": "System Role",
-    "customBadge": "Custom Role"
+    "title": "จัดการบทบาทและสิทธิ์การใช้งาน (Roles & Permissions)",
+    "createRole": "สร้างบทบาทใหม่ (Custom Role)",
+    "roleName": "ชื่อบทบาท (Role Name)",
+    "scopeType": "ระดับการใช้งานบทบาท",
+    "visibilityScope": "ขอบเขตการมองเห็นข้อมูล (Visibility Scope)",
+    "vis_OWN_ONLY": "เฉพาะงานของตนเอง — เห็นเฉพาะงานที่ได้รับมอบหมาย",
+    "vis_TEAM_ONLY": "ทั้งทีม / โปรเจกต์ — เห็นงานทั้งหมดในโปรเจกต์ที่สังกัด",
+    "vis_ALL_TEAMS": "ข้ามทุกทีมในองค์กร — เห็นภาพรวมและ Portfolio ทุกโปรเจกต์",
+    "systemBadge": "บทบาทระบบ",
+    "customBadge": "สร้างเอง"
   },
   "board": {
     "searchPlaceholder": "ค้นหาการ์ด (Filter-Safe)...",

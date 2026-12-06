@@ -182,23 +182,26 @@ function BoardCard({
         <div className="flex flex-1 flex-col gap-2 p-3">
           {/* Top Metadata */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${style.chip}`}>
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
+              <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${style.chip}`}>
                 {item.type}
               </span>
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 P{item.priority}
               </span>
-              {sprintName && (
-                <span className="max-w-[96px] truncate rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-                  {sprintName}
-                </span>
-              )}
             </div>
-            <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+            <span className="shrink-0 font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
               {item.remainingWork}h
             </span>
           </div>
+
+          {sprintName && (
+            <div className="flex">
+              <span className="max-w-full truncate rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+                {sprintName}
+              </span>
+            </div>
+          )}
 
           {/* 2-line Title */}
           <div className="line-clamp-2 text-[13px] leading-snug font-medium text-slate-900 dark:text-slate-100">
@@ -686,17 +689,17 @@ export function KanbanBoard2DPage() {
 
   return (
     <div className="space-y-4">
-      {/* Redesigned Clean Board Toolbar (Figma Screen 01) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center gap-2.5">
+      {/* Redesigned Clean Board Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
               data-testid="board-search-input"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('board.searchPlaceholder')}
-              className="w-60 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs transition focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+              className="h-9 w-52 rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs transition focus:border-indigo-400 focus:bg-white focus:outline-none sm:w-60 dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -708,7 +711,7 @@ export function KanbanBoard2DPage() {
               onChange={(e) =>
                 setSprintFilter({ projectId: projectId ?? '', sprintId: e.target.value })
               }
-              className="rounded-lg border border-indigo-200 bg-indigo-50/70 py-1.5 pl-8 pr-3 text-xs font-semibold text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200"
+              className="h-9 max-w-[210px] rounded-lg border border-indigo-200 bg-indigo-50/70 pl-8 pr-3 text-xs font-semibold text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200"
             >
               <option value="">ทุก Sprint (ทั้งโปรเจกต์)</option>
               {sprints.map((s) => (
@@ -723,7 +726,7 @@ export function KanbanBoard2DPage() {
             data-testid="board-swimlane-mode-select"
             value={swimlaneMode}
             onChange={(e) => setSwimlaneMode(e.target.value as SwimlaneMode)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <option value="CUSTOM">{t('board.laneCustom')}</option>
             <option value="ASSIGNEE">{t('board.laneAssignee')}</option>
@@ -731,7 +734,7 @@ export function KanbanBoard2DPage() {
             <option value="PRIORITY">{t('board.lanePriority')}</option>
           </select>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
             <input
               data-testid="board-toggle-stories"
               type="checkbox"
@@ -743,10 +746,10 @@ export function KanbanBoard2DPage() {
           </label>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <span
             data-testid="board-connection-badge"
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${connectionBadgeClass}`}
+            className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[11px] font-semibold ${connectionBadgeClass}`}
           >
             {syncMode === 'LIVE' ? (
               <Wifi className="h-3 w-3" />
@@ -764,7 +767,7 @@ export function KanbanBoard2DPage() {
             <button
               type="button"
               onClick={() => openQuickCreate(columns[0]!.id, defaultCustomSwimlaneId)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
             >
               <Plus className="h-3.5 w-3.5" />
               สร้างการ์ดใหม่
@@ -776,7 +779,7 @@ export function KanbanBoard2DPage() {
               type="button"
               onClick={openConfigModal}
               title={t('board.configure')}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <Settings2 className="h-4 w-4" />
             </button>
@@ -824,124 +827,128 @@ export function KanbanBoard2DPage() {
         </div>
       )}
 
-      {/* 2D Grid: Columns × Collapsible Swimlanes */}
+      {/* 2D Grid: Columns × Collapsible Swimlanes (unified scroll canvas so headers & cells never drift) */}
       {loading && columns.length === 0 ? (
         <div className="p-8 text-center text-sm text-slate-500">{t('app.loading')}</div>
       ) : (
         <div className="overflow-x-auto pb-4">
-          <div
-            className="grid min-w-[820px] gap-3.5"
-            style={{
-              gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(240px, 1fr))`,
-            }}
-          >
-            {columns.map((col) => {
-              const colCount = allBoardItems.filter((i) => i.columnId === col.id).length;
-              const wipExceeded = col.wipLimit > 0 && colCount > col.wipLimit;
-              return (
-                <div
-                  key={col.id}
-                  data-testid="board-column-header"
-                  className={`flex items-center justify-between rounded-[10px] border px-3.5 py-2.5 ${
-                    wipExceeded
-                      ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
-                      : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
-                  }`}
-                >
-                  <div>
-                    <div className="text-[13px] font-bold text-slate-900 dark:text-slate-100">
-                      {col.name}
-                    </div>
-                    <div className="text-[10px] font-medium text-slate-400">{col.mappedState}</div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                      {colCount}
-                      {col.wipLimit > 0 ? ` / ${col.wipLimit}` : ''}
-                    </span>
-                    {wipExceeded && (
-                      <span
-                        data-testid="board-wip-warning-badge"
-                        title="Soft WIP Limit Exceeded"
-                        className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white"
-                      >
-                        <AlertTriangle className="h-3 w-3" />
-                        WIP เกิน
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-4 space-y-5">
-            {activeLanes.map((lane) => {
-              const isCollapsed = Boolean(collapsedLanes[lane.key]);
-              const laneCount = visibleBoardItems.filter((i) => getItemLaneKey(i) === lane.key).length;
-              const isExpedite = /expedite|ด่วน|urgent|hotfix/i.test(lane.label);
-
-              return (
-                <div key={lane.key} className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCollapsedLanes((prev) => ({ ...prev, [lane.key]: !prev[lane.key] }))
-                    }
-                    className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 dark:text-slate-300"
+          <div className="w-max min-w-full">
+            <div
+              className="grid gap-3.5"
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(260px, 1fr))`,
+              }}
+            >
+              {columns.map((col) => {
+                const colCount = allBoardItems.filter((i) => i.columnId === col.id).length;
+                const wipExceeded = col.wipLimit > 0 && colCount > col.wipLimit;
+                return (
+                  <div
+                    key={col.id}
+                    data-testid="board-column-header"
+                    className={`flex items-center justify-between rounded-[10px] border px-3.5 py-2.5 ${
+                      wipExceeded
+                        ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
+                        : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                    }`}
                   >
-                    {isCollapsed ? (
-                      <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-                    ) : (
-                      <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-                    )}
-                    <span
-                      className={
-                        isExpedite
-                          ? 'rounded-md bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                          : ''
-                      }
-                    >
-                      {lane.label}
-                    </span>
-                    <span className="text-[11px] font-normal text-slate-400">
-                      ({laneCount} การ์ด)
-                    </span>
-                  </button>
-
-                  {!isCollapsed && (
-                    <div
-                      className="grid min-w-[820px] gap-3.5"
-                      style={{
-                        gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(240px, 1fr))`,
-                      }}
-                    >
-                      {columns.map((col, colIdx) => {
-                        const cellCards = visibleBoardItems.filter(
-                          (i) => i.columnId === col.id && getItemLaneKey(i) === lane.key,
-                        );
-                        return (
-                          <BoardCell
-                            key={`${lane.key}:${col.id}`}
-                            columnId={col.id}
-                            swimlaneKey={lane.key}
-                            customSwimlaneId={lane.customSwimlaneId}
-                            cards={cellCards}
-                            memberNameMap={memberNameMap}
-                            sprintNameMap={sprintNameMap}
-                            onSelectCard={setSelectedItem}
-                            showQuickAdd={colIdx === 0}
-                            onQuickAddClick={() =>
-                              openQuickCreate(col.id, lane.customSwimlaneId)
-                            }
-                          />
-                        );
-                      })}
+                    <div className="min-w-0">
+                      <div className="truncate text-[13px] font-bold text-slate-900 dark:text-slate-100">
+                        {col.name}
+                      </div>
+                      <div className="text-[10px] font-medium text-slate-400">
+                        {col.mappedState}
+                      </div>
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        {colCount}
+                        {col.wipLimit > 0 ? ` / ${col.wipLimit}` : ''}
+                      </span>
+                      {wipExceeded && (
+                        <span
+                          data-testid="board-wip-warning-badge"
+                          title="Soft WIP Limit Exceeded"
+                          className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white"
+                        >
+                          <AlertTriangle className="h-3 w-3" />
+                          WIP เกิน
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 space-y-5">
+              {activeLanes.map((lane) => {
+                const isCollapsed = Boolean(collapsedLanes[lane.key]);
+                const laneCount = visibleBoardItems.filter((i) => getItemLaneKey(i) === lane.key).length;
+                const isExpedite = /expedite|ด่วน|urgent|hotfix/i.test(lane.label);
+
+                return (
+                  <div key={lane.key} className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCollapsedLanes((prev) => ({ ...prev, [lane.key]: !prev[lane.key] }))
+                      }
+                      className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 dark:text-slate-300"
+                    >
+                      {isCollapsed ? (
+                        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                      )}
+                      <span
+                        className={
+                          isExpedite
+                            ? 'rounded-md bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                            : ''
+                        }
+                      >
+                        {lane.label}
+                      </span>
+                      <span className="text-[11px] font-normal text-slate-400">
+                        ({laneCount} การ์ด)
+                      </span>
+                    </button>
+
+                    {!isCollapsed && (
+                      <div
+                        className="grid gap-3.5"
+                        style={{
+                          gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(260px, 1fr))`,
+                        }}
+                      >
+                        {columns.map((col, colIdx) => {
+                          const cellCards = visibleBoardItems.filter(
+                            (i) => i.columnId === col.id && getItemLaneKey(i) === lane.key,
+                          );
+                          return (
+                            <BoardCell
+                              key={`${lane.key}:${col.id}`}
+                              columnId={col.id}
+                              swimlaneKey={lane.key}
+                              customSwimlaneId={lane.customSwimlaneId}
+                              cards={cellCards}
+                              memberNameMap={memberNameMap}
+                              sprintNameMap={sprintNameMap}
+                              onSelectCard={setSelectedItem}
+                              showQuickAdd={colIdx === 0}
+                              onQuickAddClick={() =>
+                                openQuickCreate(col.id, lane.customSwimlaneId)
+                              }
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

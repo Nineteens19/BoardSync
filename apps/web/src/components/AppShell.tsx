@@ -109,9 +109,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const userInitial = (user?.displayName ?? user?.email ?? 'U').trim().charAt(0).toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      {/* Redesigned Clean Sidebar (240px) matching Figma Design System */}
-      <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      {/* Click-away backdrop for open popovers */}
+      {(showProjectMenu || showInvites) && (
+        <div
+          className="fixed inset-0 z-30"
+          onClick={() => {
+            setShowProjectMenu(false);
+            setShowInvites(false);
+          }}
+        />
+      )}
+
+      {/* Redesigned Clean Pinned Sidebar (248px) */}
+      <aside className="flex h-screen w-62 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         {/* Brand Header */}
         <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
           <img
@@ -356,31 +367,31 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         {/* Slim 56px Topbar with Breadcrumb & Segmented View Switcher */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex min-w-0 items-center gap-2 text-sm">
+        <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 lg:px-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
             {isProjectRoute && activeProject && (
               <>
-                <span className="truncate text-slate-400">{activeProject.name}</span>
-                <span className="text-slate-300 dark:text-slate-600">/</span>
+                <span className="max-w-[180px] truncate text-slate-400">{activeProject.name}</span>
+                <span className="shrink-0 text-slate-300 dark:text-slate-600">/</span>
               </>
             )}
             <span className="truncate font-bold text-slate-900 dark:text-white">{pageTitle}</span>
           </div>
 
-          <div className="relative flex items-center gap-2.5">
+          <div className="relative flex shrink-0 items-center gap-2">
             {/* Segmented Control View Switcher (keeps stable testid) */}
             <div
               data-testid="topbar-view-switcher"
-              className="hidden items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 sm:flex dark:bg-slate-800"
+              className="hidden items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 md:flex dark:bg-slate-800"
             >
               {viewOptions.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setViewMode(opt.value)}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                  className={`whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                     viewMode === opt.value
                       ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
                       : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
@@ -472,7 +483,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-5 lg:p-6">{children}</main>
       </div>
     </div>
   );
