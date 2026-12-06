@@ -285,6 +285,57 @@ export class SprintsService {
     return toSprintDTO(updated);
   }
 
+  async deleteSprint(
+    sprintId: string,
+    actor: AuthRequestContext,
+    meta: RequestMeta,
+  ): Promise<{ movedToBacklogCount: number }> {
+    const [existing] = await this.db
+      .select()
+      .from(sprintIterations)
+      .where(eq(sprintIterations.id, sprintId))
+      .limit(1);
+    if (!existing) {
+      throw notFound('Sprint iteration not found.');
+    }
+
+    if (!PolicyEvaluator.hasPermission(actor.policy, 'sprint.manage', existing.projectId)) {
+      throw forbidden('FORBIDDEN', 'Missing permission: sprint.manage');
+    }
+
+    const movedToBacklogCount = await this.db.transaction(async (tx) => {
+      // Safely move any work items in this sprint back to Backlog before removing the sprint
+      const moved = await tx
+        .update(workItems)
+        .set({ iterationId: null, updatedAt: new Date() })
+        .where(and(eq(workItems.iterationId, sprintId), isNull(workItems.deletedAt)))
+        .returning({ id: workItems.id });
+
+      await tx.delete(sprintIterations).where(eq(sprintIterations.id, sprintId));
+      return moved.length;
+    });
+
+    await this.auditService.record({
+      actorId: actor.userId,
+      eventCategory: 'SPRINT',
+      action: 'SPRINT_DELETED',
+      resourceType: 'sprint_iteration',
+      resourceId: sprintId,
+      correlationId: meta.correlationId,
+      ipAddress: meta.ipAddress,
+      beforeState: {
+        name: existing.name,
+        startDate: toIsoDate(existing.startDate),
+        endDate: toIsoDate(existing.endDate),
+        status: existing.status,
+      },
+      afterState: { movedToBacklogCount },
+      severity: 'WARN',
+    });
+
+    return { movedToBacklogCount };
+  }
+
   async getSprintCapacity(
     sprintId: string,
     actor: AuthRequestContext,

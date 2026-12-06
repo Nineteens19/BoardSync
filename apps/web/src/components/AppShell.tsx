@@ -76,11 +76,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       : []),
     ...(canViewAllTeams
       ? [
-          {
-            value: 'ALL_TEAMS' as BoardViewMode,
-            label: t('viewMode.ALL_TEAMS').replace(/^.*?:\s*/, ''),
-          },
-        ]
+        {
+          value: 'ALL_TEAMS' as BoardViewMode,
+          label: t('viewMode.ALL_TEAMS').replace(/^.*?:\s*/, ''),
+        },
+      ]
       : []),
   ];
 
@@ -105,10 +105,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isProjectRoute = location.pathname.startsWith('/projects/') && activeProject;
 
   const navLinkClass = (path: string) =>
-    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-      location.pathname === path || (path !== '/projects' && location.pathname.startsWith(path))
-        ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70'
+    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${location.pathname === path || (path !== '/projects' && location.pathname.startsWith(path))
+      ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70'
     }`;
 
   const userInitial = (user?.displayName ?? user?.email ?? 'U').trim().charAt(0).toUpperCase();
@@ -193,11 +192,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                         setShowProjectMenu(false);
                         navigate(`/projects/${p.id}/board`);
                       }}
-                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${
-                        activeProject?.id === p.id
-                          ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                          : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
-                      }`}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${activeProject?.id === p.id
+                        ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                        }`}
                     >
                       <span className="truncate">{p.name}</span>
                       <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] dark:bg-slate-800">
@@ -396,11 +394,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={opt.value}
                   type="button"
                   onClick={() => setViewMode(opt.value)}
-                  className={`whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold transition ${
-                    viewMode === opt.value
-                      ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-                  }`}
+                  className={`whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold transition ${viewMode === opt.value
+                    ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
+                    : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
                 >
                   {opt.label}
                 </button>

@@ -105,6 +105,15 @@ export async function registerSprintRoutes(
     return reply.status(200).send({ sprint });
   });
 
+  app.delete('/api/v1/sprints/:id', { preHandler: [requireAuth] }, async (request, reply) => {
+    const id = uuidSchema.parse((request.params as { id: string }).id);
+    const result = await sprintsService.deleteSprint(id, request.auth!, {
+      correlationId: request.id,
+      ipAddress: request.ip,
+    });
+    return reply.status(200).send(result);
+  });
+
   // Sprint Capacity, Days Off & Copy Capacity (US-12, US-13)
   app.get(
     '/api/v1/sprints/:id/capacity',

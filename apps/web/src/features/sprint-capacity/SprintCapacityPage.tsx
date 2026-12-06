@@ -6,12 +6,17 @@ import {
 import {
   AlertTriangle,
   ArrowDownToLine,
+  Calendar,
   Copy,
   GripVertical,
+  Loader2,
+  Pencil,
   Plus,
   ShieldAlert,
   SlidersHorizontal,
+  Trash2,
   UserPlus,
+  X,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -244,6 +249,18 @@ export function SprintCapacityPage() {
     new Date(Date.now() + 13 * 86_400_000).toISOString().slice(0, 10),
   );
 
+  // Edit / Adjust Sprint Dates & Status Modal state
+  const [showEditSprint, setShowEditSprint] = useState(false);
+  const [editSprintName, setEditSprintName] = useState('');
+  const [editSprintStart, setEditSprintStart] = useState('');
+  const [editSprintEnd, setEditSprintEnd] = useState('');
+  const [editSprintStatus, setEditSprintStatus] = useState<'PLANNED' | 'ACTIVE' | 'COMPLETED'>(
+    'ACTIVE',
+  );
+  const [savingSprintEdit, setSavingSprintEdit] = useState(false);
+  const [confirmDeleteSprint, setConfirmDeleteSprint] = useState(false);
+  const [deletingSprint, setDeletingSprint] = useState(false);
+
   const [showCapModal, setShowCapModal] = useState(false);
   const [capDrafts, setCapDrafts] = useState<
     Array<{ userId: string; displayName: string; dailyHours: string; activity: string }>
@@ -389,6 +406,105 @@ export function SprintCapacityPage() {
       const msg = err instanceof Error ? err.message : 'Failed to create sprint.';
       setError(msg);
       toast.error('สร้าง Sprint ไม่สำเร็จ', msg);
+    }
+  }
+
+  function openEditSprintModal() {
+    const cur = sprints.find((s) => s.id === selectedSprintId);
+    if (!cur) return;
+    setEditSprintName(cur.name);
+    setEditSprintStart(cur.startDate);
+    setEditSprintEnd(cur.endDate);
+    setEditSprintStatus(cur.status);
+    setConfirmDeleteSprint(false);
+    setShowEditSprint(true);
+  }
+
+  function shiftEditEndDate(deltaDays: number) {
+    if (!editSprintEnd) return;
+    const dt = new Date(`${editSprintEnd}T00:00:00.000Z`);
+    dt.setUTCDate(dt.getUTCDate() + deltaDays);
+    const nextIso = dt.toISOString().slice(0, 10);
+    if (editSprintStart && nextIso < editSprintStart) {
+      toast.warning('วันสิ้นสุดต้องไม่น้อยกว่าวันเริ่มต้น Sprint');
+      return;
+    }
+    setEditSprintEnd(nextIso);
+  }
+
+  function computeSprintDayStats(startIso: string, endIso: string): { total: number; working: number } {
+    if (!startIso || !endIso || endIso < startIso) return { total: 0, working: 0 };
+    let total = 0;
+    let working = 0;
+    const cur = new Date(`${startIso}T00:00:00.000Z`);
+    const end = new Date(`${endIso}T00:00:00.000Z`);
+    while (cur <= end && total <= 366) {
+      total += 1;
+      const dow = cur.getUTCDay();
+      if (dow !== 0 && dow !== 6) working += 1;
+      cur.setUTCDate(cur.getUTCDate() + 1);
+    }
+    return { total, working };
+  }
+
+  async function handleUpdateSprint(e: FormEvent) {
+    e.preventDefault();
+    if (!projectId || !selectedSprintId) return;
+    if (editSprintEnd < editSprintStart) {
+      toast.error('วันที่ไม่ถูกต้อง', 'วันสิ้นสุด Sprint ต้องมากกว่าหรือเท่ากับวันเริ่มต้น');
+      return;
+    }
+    setError(null);
+    setSavingSprintEdit(true);
+    try {
+      const res = await apiRequest<{ sprint: SprintDTO }>(`/api/v1/sprints/${selectedSprintId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: editSprintName.trim(),
+          startDate: editSprintStart,
+          endDate: editSprintEnd,
+          status: editSprintStatus,
+        }),
+      });
+      setShowEditSprint(false);
+      const okMsg = `อัปเดต "${res.sprint.name}" (${res.sprint.startDate} → ${res.sprint.endDate}) และคำนวณ Capacity ใหม่เรียบร้อยแล้ว`;
+      setMessage(okMsg);
+      toast.success('บันทึกการแก้ไข Sprint เรียบร้อยแล้ว', `${res.sprint.startDate} → ${res.sprint.endDate}`);
+      await loadProjectSprintContext(projectId, res.sprint.id);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to update sprint.';
+      setError(msg);
+      toast.error('แก้ไข Sprint ไม่สำเร็จ', msg);
+    } finally {
+      setSavingSprintEdit(false);
+    }
+  }
+
+  async function handleDeleteSprint() {
+    if (!projectId || !selectedSprintId) return;
+    setError(null);
+    setDeletingSprint(true);
+    try {
+      const curName = sprints.find((s) => s.id === selectedSprintId)?.name ?? 'Sprint';
+      const res = await apiRequest<{ movedToBacklogCount: number }>(
+        `/api/v1/sprints/${selectedSprintId}`,
+        { method: 'DELETE' },
+      );
+      setShowEditSprint(false);
+      setConfirmDeleteSprint(false);
+      const detail =
+        res.movedToBacklogCount > 0
+          ? `ย้ายงาน ${res.movedToBacklogCount} รายการกลับไปที่ Backlog แล้ว`
+          : curName;
+      setMessage(`ลบ "${curName}" เรียบร้อยแล้ว${res.movedToBacklogCount > 0 ? ` (${detail})` : ''}`);
+      toast.success('ลบ Sprint เรียบร้อยแล้ว', detail);
+      await loadProjectSprintContext(projectId);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to delete sprint.';
+      setError(msg);
+      toast.error('ลบ Sprint ไม่สำเร็จ', msg);
+    } finally {
+      setDeletingSprint(false);
     }
   }
 
@@ -577,6 +693,18 @@ export function SprintCapacityPage() {
                 </option>
               ))}
             </select>
+
+            {selectedSprintId && (
+              <button
+                data-testid="sprint-edit-button"
+                type="button"
+                onClick={openEditSprintModal}
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                แก้ไขวัน / ชื่อ Sprint
+              </button>
+            )}
           </div>
           <div className="text-[11px] text-slate-400">
             ทั้งหมด {sprints.length} Sprint ในโปรเจกต์นี้
@@ -844,6 +972,203 @@ export function SprintCapacityPage() {
               >
                 {t('app.create')}
               </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Sprint Dates / Name / Status / Delete Modal */}
+      {showEditSprint && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !savingSprintEdit && !deletingSprint) {
+              setShowEditSprint(false);
+            }
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        >
+          <form
+            onSubmit={(e) => void handleUpdateSprint(e)}
+            className="animate-modal-pop w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                  <Calendar className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                    แก้ไขการตั้งค่า Sprint
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    ปรับเพิ่ม/ลดวัน เปลี่ยนชื่อ หรืออัปเดตสถานะได้ทันที (ระบบคำนวณ Capacity ใหม่อัตโนมัติ)
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEditSprint(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4 px-6 py-5">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
+                <div className="sm:col-span-7">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    ชื่อ Sprint
+                  </label>
+                  <input
+                    data-testid="sprint-edit-name-input"
+                    value={editSprintName}
+                    onChange={(e) => setEditSprintName(e.target.value)}
+                    required
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    สถานะ Sprint
+                  </label>
+                  <select
+                    data-testid="sprint-edit-status-select"
+                    value={editSprintStatus}
+                    onChange={(e) =>
+                      setEditSprintStatus(e.target.value as 'PLANNED' | 'ACTIVE' | 'COMPLETED')
+                    }
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <option value="PLANNED">PLANNED — วางแผนไว้</option>
+                    <option value="ACTIVE">ACTIVE — กำลังดำเนินการ</option>
+                    <option value="COMPLETED">COMPLETED — เสร็จสิ้นแล้ว</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    วันเริ่มต้น (Start Date)
+                  </label>
+                  <input
+                    data-testid="sprint-edit-start-input"
+                    type="date"
+                    value={editSprintStart}
+                    onChange={(e) => setEditSprintStart(e.target.value)}
+                    required
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    วันสิ้นสุด (End Date)
+                  </label>
+                  <input
+                    data-testid="sprint-edit-end-input"
+                    type="date"
+                    value={editSprintEnd}
+                    onChange={(e) => setEditSprintEnd(e.target.value)}
+                    required
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+              </div>
+
+              {/* Quick Flex Day Adjustments */}
+              <div className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-indigo-950 dark:text-indigo-200">
+                    ปรับเพิ่ม / ลดวันสิ้นสุดแบบเร็ว:
+                  </span>
+                  {(() => {
+                    const stats = computeSprintDayStats(editSprintStart, editSprintEnd);
+                    return (
+                      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-indigo-700 shadow-2xs dark:bg-slate-900 dark:text-indigo-300">
+                        รวม {stats.total} วัน (วันทำงาน {stats.working} วัน)
+                      </span>
+                    );
+                  })()}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { label: '-3 วัน', delta: -3 },
+                    { label: '-1 วัน', delta: -1 },
+                    { label: '+1 วัน', delta: 1 },
+                    { label: '+3 วัน', delta: 3 },
+                    { label: '+7 วัน (1 สัปดาห์)', delta: 7 },
+                  ].map((btn) => (
+                    <button
+                      key={btn.delta}
+                      type="button"
+                      onClick={() => shiftEditEndDate(btn.delta)}
+                      className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950"
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+              {confirmDeleteSprint ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                    ยืนยันลบ? (งานจะย้ายกลับ Backlog)
+                  </span>
+                  <button
+                    data-testid="sprint-delete-confirm-button"
+                    type="button"
+                    disabled={deletingSprint}
+                    onClick={() => void handleDeleteSprint()}
+                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    {deletingSprint && <Loader2 className="h-3 w-3 animate-spin" />}
+                    ลบเลย
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteSprint(false)}
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >
+                    {t('app.cancel')}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  data-testid="sprint-delete-button"
+                  type="button"
+                  onClick={() => setConfirmDeleteSprint(true)}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-rose-200 px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  ลบ Sprint นี้
+                </button>
+              )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={savingSprintEdit}
+                  onClick={() => setShowEditSprint(false)}
+                  className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  {t('app.cancel')}
+                </button>
+                <button
+                  data-testid="sprint-edit-save-button"
+                  type="submit"
+                  disabled={savingSprintEdit}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {savingSprintEdit && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  บันทึกการแก้ไข
+                </button>
+              </div>
             </div>
           </form>
         </div>
