@@ -114,9 +114,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         {/* Brand Header */}
         <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-xs">
-            B
-          </div>
+          <img
+            src="/boardsync-logo.png"
+            alt="BoardSync"
+            className="h-8 w-8 rounded-lg shadow-xs"
+          />
           <div className="min-w-0">
             <div className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
               {t('app.title')}
