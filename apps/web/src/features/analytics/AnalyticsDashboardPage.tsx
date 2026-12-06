@@ -1,5 +1,5 @@
 import { PolicyEvaluator } from '@boardsync/shared';
-import { BarChart3, Calendar, TrendingDown } from 'lucide-react';
+import { BarChart3, Calendar, ChevronDown, TrendingDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -163,8 +163,8 @@ export function AnalyticsDashboardPage() {
           <p className="mt-0.5 text-xs text-zinc-500">{t('analytics.subtitle')}</p>
         </div>
 
-        <div className="relative flex items-center">
-          <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500" />
+        <div className="relative flex items-center rounded-xl border border-zinc-200/90 bg-white shadow-2xs transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-900 dark:focus-within:border-zinc-400 dark:focus-within:ring-white/10">
+          <Calendar className="pointer-events-none ml-3 h-3.5 w-3.5 shrink-0 text-zinc-500" />
           <select
             data-testid="analytics-sprint-select"
             value={selectedSprintId}
@@ -172,7 +172,7 @@ export function AnalyticsDashboardPage() {
               setSprintSelection({ projectId: projectId ?? '', sprintId: e.target.value })
             }
             disabled={sprints.length === 0}
-            className="h-9 max-w-[300px] rounded-xl border border-zinc-200/90 bg-white pl-8 pr-3 text-xs font-semibold text-zinc-700 shadow-2xs disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+            className="h-9 max-w-[300px] cursor-pointer appearance-none bg-transparent pl-2 pr-8 text-xs font-semibold text-zinc-700 focus:outline-none disabled:opacity-60 dark:text-zinc-200"
           >
             {sprints.length === 0 ? (
               <option value="">โปรเจกต์นี้ยังไม่มี Sprint</option>
@@ -184,14 +184,15 @@ export function AnalyticsDashboardPage() {
               ))
             )}
           </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-zinc-400" />
         </div>
       </BlurFade>
 
       {/* Executive KPI Bento Strip */}
       <BlurFade delay={60} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <MagicCard className="p-4" gradientColor="rgba(14, 165, 233, 0.1)">
+        <MagicCard className="p-4" gradientColor="rgba(24, 24, 27, 0.06)">
           <div className="text-xs font-medium text-zinc-500">งานคงเหลือใน Sprint</div>
-          <div className="mt-1.5 text-2xl font-bold tracking-tight text-sky-600 dark:text-sky-400">
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
             <NumberTicker value={currentRemainingHrs} decimalPlaces={1} suffix=" ชม." />
           </div>
           <div className="mt-1 text-[11px] text-zinc-400">Actual Remaining Work</div>
@@ -229,7 +230,7 @@ export function AnalyticsDashboardPage() {
           className="surface-card rounded-2xl p-5"
         >
           <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
-            <TrendingDown className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <TrendingDown className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
             {t('analytics.burndownTitle')}
           </div>
           <div className="h-72 w-full">
@@ -257,7 +258,7 @@ export function AnalyticsDashboardPage() {
                     type="monotone"
                     dataKey="actualRemaining"
                     name="Actual Remaining"
-                    stroke="#0284c7"
+                    stroke="#18181b"
                     strokeWidth={2.25}
                     connectNulls
                   />
@@ -313,12 +314,12 @@ export function AnalyticsDashboardPage() {
           data-testid="analytics-portfolio-table"
           className="surface-card overflow-hidden rounded-2xl"
         >
-          <div className="border-b border-slate-200 px-5 py-3 text-sm font-bold dark:border-slate-800">
+          <div className="border-b border-zinc-200 px-5 py-3 text-sm font-bold dark:border-zinc-800">
             {t('analytics.portfolioTitle')}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="bg-slate-50 text-[11px] uppercase text-slate-500 dark:bg-slate-800/60">
+              <thead className="bg-zinc-50 text-[11px] uppercase text-zinc-500 dark:bg-zinc-800/60">
                 <tr>
                   <th className="px-4 py-2.5">Project</th>
                   <th className="px-4 py-2.5">Type</th>
@@ -328,7 +329,7 @@ export function AnalyticsDashboardPage() {
                   <th className="px-4 py-2.5">Progress</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {portfolio.map((node) => (
                   <tr key={node.id}>
                     <td className="px-4 py-2.5 font-mono text-[11px]">{node.projectKey}</td>
@@ -342,7 +343,7 @@ export function AnalyticsDashboardPage() {
                     </td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2">
-                        <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                        <div className="h-2 w-24 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
                           <div
                             className="h-full bg-emerald-500"
                             style={{ width: `${node.progressPercent}%` }}

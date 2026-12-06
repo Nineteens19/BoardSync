@@ -22,7 +22,7 @@ export function BorderBeam({
   delay = 0,
   borderWidth = 1.5,
   radius = 16,
-  colorFrom = '#0ea5e9',
+  colorFrom = '#71717a',
   colorTo = '#18181b',
 }: BorderBeamProps) {
   const style = {

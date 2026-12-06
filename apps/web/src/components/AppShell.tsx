@@ -181,7 +181,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
 
           {showProjectMenu && (
-            <div className="animate-modal-pop absolute left-3.5 right-3.5 top-11 z-40 rounded-xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95">
+            <div className="animate-modal-pop absolute left-3.5 right-3.5 top-full z-40 mt-1.5 rounded-xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95">
               {projects.length === 0 ? (
                 <button
                   type="button"
@@ -228,7 +228,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       setShowProjectMenu(false);
                       navigate('/projects');
                     }}
-                    className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-sky-700 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/40"
+                    className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
                   >
                     + {t('projects.createBtn')}
                   </button>
@@ -242,7 +242,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="flex-1 space-y-4 overflow-y-auto px-3.5 py-1">
           {/* Personal Space */}
           <div className="space-y-0.5">
-            <div className="px-2.5 pb-1 text-[11px] font-semibold text-slate-400">
+            <div className="px-2.5 pb-1 text-[11px] font-semibold text-zinc-400">
               {i18n.language === 'th' ? 'พื้นที่ส่วนตัว' : 'Personal'}
             </div>
             <Link to="/my-work" className={navLinkClass('/my-work')}>
@@ -258,7 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* Current Project Workspace */}
           {activeProject && (
             <div className="space-y-0.5">
-              <div className="px-2.5 pb-1 text-[11px] font-semibold text-slate-400">
+              <div className="px-2.5 pb-1 text-[11px] font-semibold text-zinc-400">
                 {i18n.language === 'th' ? 'โปรเจกต์ปัจจุบัน' : 'Current Project'}
               </div>
               <Link
@@ -313,7 +313,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setAdminExpanded((v) => !v)}
-                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                 >
                   <span>{i18n.language === 'th' ? 'ตั้งค่าระบบ (Admin)' : 'Administration'}</span>
                   {adminExpanded ? (
@@ -434,7 +434,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               title={i18n.language === 'th' ? 'คู่มือประเภทงานและวิธีใช้งาน' : 'Usage Guide'}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+              <HelpCircle className="h-3.5 w-3.5 text-zinc-700 dark:text-zinc-300" />
               <span className="hidden sm:inline">
                 {i18n.language === 'th' ? 'คู่มือ' : 'Guide'}
               </span>
@@ -475,7 +475,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
 
             {showInvites && (
-              <div className="animate-modal-pop absolute right-0 top-11 z-40 w-80 rounded-2xl border border-zinc-200/90 bg-white/95 p-4 shadow-2xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95">
+              <div className="animate-modal-pop absolute right-0 top-full z-40 mt-2 w-80 rounded-2xl border border-zinc-200/90 bg-white/95 p-4 shadow-2xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95">
                 <div className="mb-2 text-xs font-bold">{t('projects.myInvitations')}</div>
                 {pendingInvitations.length === 0 ? (
                   <p className="text-xs text-zinc-500">{t('projects.noInvitations')}</p>
@@ -543,21 +543,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowHelpGuide(false);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px] sm:p-6"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px] sm:p-6"
         >
-          <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+          <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
                   <HelpCircle className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-bold text-zinc-950 dark:text-white">
                     {i18n.language === 'th'
                       ? 'คู่มือประเภทงานและวิธีใช้งาน BoardSync'
                       : 'BoardSync Quick Usage Guide'}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     {i18n.language === 'th'
                       ? 'เข้าใจความต่างของ EPIC, FEATURE, STORY, TASK, BUG และลำดับการทำงานใน 1 นาที'
                       : 'Understand EPIC, FEATURE, STORY, TASK, BUG and recommended workflow.'}
@@ -567,7 +567,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setShowHelpGuide(false)}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -575,32 +575,32 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
               {/* 4-Step Flow */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                <div className="mb-2.5 text-sm font-bold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-zinc-800 dark:bg-zinc-800/40">
+                <div className="mb-2.5 text-sm font-bold text-zinc-950 dark:text-white">
                   {i18n.language === 'th' ? 'ลำดับการใช้งานแนะนำ (4 ขั้นตอน)' : 'Recommended 4-Step Flow'}
                 </div>
                 <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
-                    <div className="font-bold text-indigo-600">1. ตั้งทีม & โปรเจกต์</div>
-                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                  <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="font-bold text-zinc-950 dark:text-white">1. ตั้งทีม &amp; โปรเจกต์</div>
+                    <p className="mt-1 text-zinc-600 dark:text-zinc-300">
                       สร้างทีมและเพิ่มคนเข้าทีม จากนั้นเปิดโปรเจกต์เพื่อดึงคนทั้งทีมเข้าอัตโนมัติ
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
-                    <div className="font-bold text-indigo-600">2. วาง Backlog</div>
-                    <p className="mt-1 text-slate-600 dark:text-slate-300">
-                      สร้าง Story (ใส่ Story Points) แล้วกด "แตก Task ย่อย" พร้อมใส่ชั่วโมงทำงาน
+                  <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="font-bold text-zinc-950 dark:text-white">2. วาง Backlog</div>
+                    <p className="mt-1 text-zinc-600 dark:text-zinc-300">
+                      สร้าง Story (ใส่ Story Points) แล้วกด &quot;แตก Task ย่อย&quot; พร้อมใส่ชั่วโมงทำงาน
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
-                    <div className="font-bold text-indigo-600">3. วางแผน Sprint</div>
-                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                  <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="font-bold text-zinc-950 dark:text-white">3. วางแผน Sprint</div>
+                    <p className="mt-1 text-zinc-600 dark:text-zinc-300">
                       สร้าง Sprint กำหนดวัน ดึง Story เข้า Sprint และเกลี่ยภาระงานบน Capacity Bar
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 shadow-2xs dark:bg-slate-900">
-                    <div className="font-bold text-indigo-600">4. เดินงานบนบอร์ด</div>
-                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                  <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="font-bold text-zinc-950 dark:text-white">4. เดินงานบนบอร์ด</div>
+                    <p className="mt-1 text-zinc-600 dark:text-zinc-300">
                       ลากการ์ดข้ามคอลัมน์ อัปเดตชั่วโมงคงเหลือ และติดตามกราฟ Burndown / My Work
                     </p>
                   </div>
@@ -609,7 +609,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
               {/* 5 Work Item Types */}
               <div className="space-y-3">
-                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                <div className="text-sm font-bold text-zinc-950 dark:text-white">
                   {i18n.language === 'th'
                     ? 'ประเภทงานทั้ง 5 แบบ ใช้อย่างไรและต่างกันอย่างไร?'
                     : '5 Work Item Types Explained'}
@@ -629,7 +629,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                               {isTh ? g.levelLabelTh : g.levelLabelEn}
                             </span>
                           </div>
-                          <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-semibold dark:bg-slate-900/60">
+                          <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[11px] font-semibold dark:bg-zinc-900/70">
                             {isTh ? g.estimateRuleTh : g.estimateRuleEn}
                           </span>
                         </div>
@@ -651,14 +651,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {(['TASK_LEVEL', 'STORY_LEVEL'] as const).map((mode) => (
                   <div
                     key={mode}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
+                    className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5 text-xs dark:border-zinc-800 dark:bg-zinc-800/40"
                   >
-                    <div className="font-bold text-slate-900 dark:text-white">
+                    <div className="font-bold text-zinc-950 dark:text-white">
                       {i18n.language === 'th'
                         ? BUG_LEVEL_GUIDES[mode].labelTh
                         : BUG_LEVEL_GUIDES[mode].labelEn}
                     </div>
-                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 text-zinc-600 dark:text-zinc-300">
                       {i18n.language === 'th'
                         ? BUG_LEVEL_GUIDES[mode].descTh
                         : BUG_LEVEL_GUIDES[mode].descEn}

@@ -2,6 +2,7 @@ import { Copy, Eye, EyeOff, KeyRound, Loader2, RefreshCw, UserPlus, X } from 'lu
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
+import { BlurFade, ShimmerButton } from '../../components/magicui/index.js';
 import { toast } from '../../stores/toast.store.js';
 
 interface AdminUserRow {
@@ -149,23 +150,23 @@ export function AdminUsersPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <BlurFade delay={20}>
+        <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
           {t('nav.adminUsers')}
         </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs text-zinc-500">
           {isTh
             ? 'สร้างบัญชีพนักงานใหม่ เปลี่ยนรหัสผ่านให้ผู้ใช้ ตรวจสอบสถานะ MFA และเปิด/ปิดสิทธิ์การเข้าใช้งาน'
             : 'Provision employee accounts, reset user passwords, inspect MFA status, and manage access.'}
         </p>
-      </div>
+      </BlurFade>
 
       <form
         onSubmit={handleCreate}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+        className="surface-card space-y-4 rounded-2xl p-5"
       >
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-          <UserPlus className="h-4 w-4 text-indigo-600" />
+        <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-100">
+          <UserPlus className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
           {isTh ? 'เพิ่มผู้ใช้งานใหม่' : 'Add New User'}
         </div>
 
@@ -177,7 +178,7 @@ export function AdminUsersPage() {
 
         <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-12">
           <div className="md:col-span-3">
-            <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
               {isTh ? 'ชื่อที่แสดง (Display Name)' : 'Display Name'}
             </label>
             <input
@@ -186,12 +187,12 @@ export function AdminUsersPage() {
               placeholder={isTh ? 'เช่น สมชาย ใจดี' : 'e.g. Jane Doe'}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+              className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
             />
           </div>
 
           <div className="md:col-span-4">
-            <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
               {isTh ? 'อีเมล' : 'Email'}
             </label>
             <input
@@ -200,12 +201,12 @@ export function AdminUsersPage() {
               placeholder="name@company.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+              className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
             />
           </div>
 
           <div className="md:col-span-3">
-            <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
               {isTh ? 'รหัสผ่านเริ่มต้น (8+ ตัวอักษร)' : 'Password (8+ chars)'}
             </label>
             <div className="relative">
@@ -217,13 +218,13 @@ export function AdminUsersPage() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-9 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-9 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               />
               <button
                 type="button"
                 onClick={() => setShowCreatePw((v) => !v)}
                 aria-label={showCreatePw ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
               >
                 {showCreatePw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -231,20 +232,17 @@ export function AdminUsersPage() {
           </div>
 
           <div className="md:col-span-2">
-            <button
-              type="submit"
-              className="h-10 w-full rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
-            >
+            <ShimmerButton type="submit" className="h-10 w-full px-4 text-xs">
               {t('app.create')}
-            </button>
+            </ShimmerButton>
           </div>
         </div>
       </form>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
+            <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950">
               <tr>
                 <th className="px-5 py-3">{isTh ? 'ผู้ใช้งาน' : 'User'}</th>
                 <th className="px-5 py-3">MFA</th>
@@ -252,21 +250,21 @@ export function AdminUsersPage() {
                 <th className="px-5 py-3 text-right">{isTh ? 'จัดการ' : 'Action'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {users.map((u) => (
-                <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                <tr key={u.id} className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30">
                   <td className="px-5 py-3">
-                    <div className="font-semibold text-slate-900 dark:text-white">
+                    <div className="font-semibold text-zinc-950 dark:text-white">
                       {u.displayName}
                     </div>
-                    <div className="text-[11px] text-slate-500">{u.email}</div>
+                    <div className="text-[11px] text-zinc-500">{u.email}</div>
                   </td>
                   <td className="px-5 py-3">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         u.mfaEnabled
                           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                          : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                          : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
                       }`}
                     >
                       {u.mfaEnabled
@@ -282,7 +280,7 @@ export function AdminUsersPage() {
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         u.isActive
-                          ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                           : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
                       }`}
                     >
@@ -295,7 +293,7 @@ export function AdminUsersPage() {
                         data-testid="admin-user-reset-password-button"
                         type="button"
                         onClick={() => openResetModal(u)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
+                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                       >
                         <KeyRound className="h-3.5 w-3.5" />
                         {isTh ? 'เปลี่ยนรหัสผ่าน' : 'Reset Password'}
@@ -303,7 +301,7 @@ export function AdminUsersPage() {
                       <button
                         type="button"
                         onClick={() => void toggleActive(u)}
-                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                       >
                         {u.isActive
                           ? isTh
@@ -330,22 +328,22 @@ export function AdminUsersPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget && !resetting) setResetTarget(null);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
           <form
             onSubmit={(e) => void handleResetPasswordSubmit(e)}
-            className="animate-modal-pop w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+            <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
                   <KeyRound className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
                     {isTh ? 'เปลี่ยนรหัสผ่านผู้ใช้งาน' : 'Reset User Password'}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     {resetTarget.displayName} ({resetTarget.email})
                   </p>
                 </div>
@@ -354,7 +352,7 @@ export function AdminUsersPage() {
                 type="button"
                 disabled={resetting}
                 onClick={() => setResetTarget(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -369,13 +367,13 @@ export function AdminUsersPage() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     {isTh ? 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)' : 'New Password (8+ chars)'}
                   </label>
                   <button
                     type="button"
                     onClick={() => setResetPassword(generateStrongPassword())}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-900 hover:underline dark:text-zinc-100"
                   >
                     <RefreshCw className="h-3 w-3" />
                     {isTh ? 'สุ่มรหัสผ่าน' : 'Generate'}
@@ -392,12 +390,12 @@ export function AdminUsersPage() {
                       onChange={(e) => setResetPassword(e.target.value)}
                       placeholder={isTh ? 'กรอกรหัสผ่านใหม่หรือกดสุ่ม...' : 'Enter new password...'}
                       autoFocus
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-9 font-mono text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-3 pr-9 font-mono text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                     />
                     <button
                       type="button"
                       onClick={() => setShowResetPw((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
                     >
                       {showResetPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -407,7 +405,7 @@ export function AdminUsersPage() {
                     disabled={!resetPassword}
                     onClick={() => void handleCopyPassword()}
                     title={isTh ? 'คัดลอกรหัสผ่าน' : 'Copy password'}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
                     <Copy className="h-4 w-4" />
                   </button>
@@ -421,24 +419,24 @@ export function AdminUsersPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+            <div className="flex items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/80 px-6 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/80">
               <button
                 type="button"
                 disabled={resetting}
                 onClick={() => setResetTarget(null)}
-                className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
               >
                 {t('app.cancel')}
               </button>
-              <button
+              <ShimmerButton
                 data-testid="admin-reset-password-submit"
                 type="submit"
                 disabled={resetting || resetPassword.length < 8}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                className="h-10 px-5 text-xs"
               >
                 {resetting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {isTh ? 'บันทึกรหัสผ่านใหม่' : 'Update Password'}
-              </button>
+              </ShimmerButton>
             </div>
           </form>
         </div>

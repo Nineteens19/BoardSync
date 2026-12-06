@@ -314,16 +314,16 @@ export function AdminTeamsPage() {
       {showCreateForm && (
         <form
           onSubmit={(e) => void handleCreateTeam(e)}
-          className="space-y-4 rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-900 dark:bg-slate-900"
+          className="surface-card space-y-4 rounded-2xl p-5"
         >
-          <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-            <Building2 className="h-5 w-5 text-indigo-600" />
+          <div className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
+            <Building2 className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             {isTh ? 'สร้างทีมใหม่' : 'Create a New Team'}
           </div>
 
           <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
             <div className="md:col-span-4">
-              <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                 {isTh ? 'ชื่อทีม *' : 'Team Name *'}
               </label>
               <input
@@ -335,12 +335,12 @@ export function AdminTeamsPage() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 autoFocus
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
 
             <div className="md:col-span-6">
-              <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                 {isTh ? 'คำอธิบายหน้าที่ของทีม' : 'Description'}
               </label>
               <input
@@ -350,20 +350,20 @@ export function AdminTeamsPage() {
                 }
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
 
             <div className="md:col-span-2">
-              <button
+              <ShimmerButton
                 data-testid="team-create-submit-button"
                 type="submit"
                 disabled={busy}
-                className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                className="h-10 w-full px-4 text-sm"
               >
                 <Plus className="h-4 w-4" />
                 {t('app.create')}
-              </button>
+              </ShimmerButton>
             </div>
           </div>
         </form>
@@ -373,7 +373,7 @@ export function AdminTeamsPage() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Left: Team List (5 cols) */}
         <div className="space-y-3 lg:col-span-5">
-          <div className="flex items-center justify-between px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <div className="flex items-center justify-between px-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">
             <span>
               {isTh ? `รายชื่อทีมทั้งหมด (${teams.length})` : `All Teams (${teams.length})`}
             </span>
@@ -381,7 +381,7 @@ export function AdminTeamsPage() {
           </div>
 
           {teams.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+            <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
               {isTh
                 ? 'ยังไม่มีทีมในระบบ กดปุ่ม "+ เพิ่มทีมใหม่" ด้านบนเพื่อเริ่มต้น'
                 : 'No teams yet. Click "Add New Team" above to create one.'}
@@ -399,32 +399,32 @@ export function AdminTeamsPage() {
                       setError(null);
                       setNotice(null);
                     }}
-                    className={`flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition ${isSelected
-                      ? 'border-indigo-500 bg-indigo-50/60 shadow-2xs ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                    className={`flex w-full items-start gap-3.5 rounded-2xl border p-4 text-left transition ${isSelected
+                      ? 'border-zinc-900 bg-white shadow-sm ring-1 ring-zinc-900/10 dark:border-zinc-200 dark:bg-zinc-900 dark:ring-white/10'
+                      : 'border-zinc-200/90 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700'
                       }`}
                   >
                     <div
-                      className={`mt-0.5 rounded-lg p-2.5 ${isSelected
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300'
+                      className={`mt-0.5 rounded-xl p-2.5 ${isSelected
+                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                         }`}
                     >
                       <Building2 className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-base font-bold text-slate-900 dark:text-white">
+                      <div className="truncate text-base font-bold text-zinc-950 dark:text-white">
                         {tm.name}
                       </div>
-                      <div className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="mt-0.5 line-clamp-2 text-xs text-zinc-500 dark:text-zinc-400">
                         {tm.description || (isTh ? 'ยังไม่มีคำอธิบายทีม' : 'No description')}
                       </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-800">
-                          <Users className="h-3.5 w-3.5 text-indigo-500" />
+                      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-500">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800">
+                          <Users className="h-3.5 w-3.5 text-zinc-700 dark:text-zinc-300" />
                           {tm.memberCount ?? 0} {isTh ? 'คน' : 'members'}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-800">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800">
                           <FolderKanban className="h-3.5 w-3.5 text-emerald-500" />
                           {tm.projectCount ?? 0} {isTh ? 'โปรเจกต์' : 'projects'}
                         </span>
@@ -444,21 +444,21 @@ export function AdminTeamsPage() {
               {/* Section 1: Edit Team Details & Delete Team */}
               <form
                 onSubmit={(e) => void handleUpdateTeam(e)}
-                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+                className="surface-card space-y-4 rounded-2xl p-6"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                    <Pencil className="h-4 w-4 text-indigo-600" />
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+                  <div className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
+                    <Pencil className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
                     {isTh ? 'แก้ไขข้อมูลทีม' : 'Edit Team Details'}
                   </div>
-                  <span className="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                     {selectedTeam.projectCount ?? 0} {isTh ? 'โปรเจกต์ในทีมนี้' : 'active projects'}
                   </span>
                 </div>
 
                 <div className="space-y-4">
                   <div>
-                    <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    <label className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {isTh ? 'ชื่อทีม' : 'Team Name'}
                     </label>
                     <input
@@ -468,12 +468,12 @@ export function AdminTeamsPage() {
                       minLength={2}
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    <label className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {isTh ? 'รายละเอียดความรับผิดชอบ' : 'Description'}
                     </label>
                     <textarea
@@ -483,12 +483,12 @@ export function AdminTeamsPage() {
                       placeholder={
                         isTh ? 'อธิบายหน้าที่หรือกลุ่มงานของทีมนี้...' : 'Describe this team...'
                       }
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
                   {confirmDeleteId === selectedTeam.id ? (
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
@@ -506,7 +506,7 @@ export function AdminTeamsPage() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
                       >
                         {t('app.cancel')}
                       </button>
@@ -516,30 +516,30 @@ export function AdminTeamsPage() {
                       data-testid="team-delete-button"
                       type="button"
                       onClick={() => setConfirmDeleteId(selectedTeam.id)}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-rose-200 px-3.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-200 px-3.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
                     >
                       <Trash2 className="h-4 w-4" />
                       {isTh ? 'ลบทีมนี้' : 'Delete Team'}
                     </button>
                   )}
 
-                  <button
+                  <ShimmerButton
                     data-testid="team-edit-save-button"
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                    className="h-10 px-5 text-sm"
                   >
                     <Save className="h-4 w-4" />
                     {isTh ? 'บันทึกการแก้ไข' : t('app.save')}
-                  </button>
+                  </ShimmerButton>
                 </div>
               </form>
 
               {/* Section 2: Team Members (Add / Remove) */}
-              <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                    <Users className="h-5 w-5 text-indigo-600" />
+              <div className="surface-card space-y-4 rounded-2xl p-6">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
+                  <div className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
+                    <Users className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
                     {isTh
                       ? `สมาชิกในทีม (${teamMembers.length} คน)`
                       : `Team Members (${teamMembers.length})`}
@@ -549,17 +549,17 @@ export function AdminTeamsPage() {
                 {/* Add Member to Team Form */}
                 <form
                   onSubmit={(e) => void handleAddMember(e)}
-                  className="grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-12 dark:border-slate-800 dark:bg-slate-800/40"
+                  className="grid grid-cols-1 items-end gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 sm:grid-cols-12 dark:border-zinc-800 dark:bg-zinc-800/40"
                 >
                   <div className="sm:col-span-5">
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {isTh ? 'เลือกพนักงานเพื่อเพิ่มเข้าทีม' : 'Select User'}
                     </label>
                     <select
                       required
                       value={addUserId}
                       onChange={(e) => setAddUserId(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     >
                       <option value="">
                         {isTh ? '— เลือกรายชื่อพนักงาน —' : '— Select User —'}
@@ -573,14 +573,14 @@ export function AdminTeamsPage() {
                   </div>
 
                   <div className="sm:col-span-4">
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {isTh ? 'บทบาทในทีม' : 'Role'}
                     </label>
                     <select
                       required
                       value={addRoleId}
                       onChange={(e) => setAddRoleId(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     >
                       {roles.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -591,46 +591,46 @@ export function AdminTeamsPage() {
                   </div>
 
                   <div className="sm:col-span-3">
-                    <button
+                    <ShimmerButton
                       type="submit"
                       disabled={busy || !addUserId || !addRoleId}
-                      className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                      className="h-10 w-full px-3 text-sm"
                     >
                       <UserPlus className="h-4 w-4" />
                       {isTh ? 'เพิ่มคนเข้าทีม' : 'Add Member'}
-                    </button>
+                    </ShimmerButton>
                   </div>
                 </form>
 
                 {/* Member Rows */}
                 {teamMembers.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400 dark:border-slate-800">
+                  <div className="rounded-xl border border-dashed border-zinc-200 p-6 text-center text-sm text-zinc-400 dark:border-zinc-800">
                     {isTh
                       ? 'ยังไม่มีสมาชิกในทีมนี้ เลือกพนักงานด้านบนเพื่อเพิ่มเข้าทีมได้เลย'
                       : 'No members in this team yet.'}
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                  <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
                     {teamMembers.map((m) => (
                       <div
                         key={m.userId}
                         className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                       >
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-slate-900 dark:text-white">
+                          <div className="text-sm font-bold text-zinc-950 dark:text-white">
                             {m.displayName}
                           </div>
-                          <div className="text-xs text-slate-500">{m.email}</div>
+                          <div className="text-xs text-zinc-500">{m.email}</div>
                         </div>
                         <div className="flex items-center gap-2.5">
-                          <span className="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <span className="rounded-full border border-zinc-200 bg-zinc-100 px-3 py-0.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                             {m.roleName}
                           </span>
                           <button
                             type="button"
                             disabled={busy}
                             onClick={() => void handleRemoveMember(m.userId)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                           >
                             <UserMinus className="h-3.5 w-3.5" />
                             {isTh ? 'นำออก' : 'Remove'}
@@ -643,8 +643,8 @@ export function AdminTeamsPage() {
               </div>
             </>
           ) : (
-            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
-              <Building2 className="h-8 w-8 text-slate-300" />
+            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
+              <Building2 className="h-8 w-8 text-zinc-300" />
               {isTh
                 ? 'เลือกทีมทางด้านซ้ายเพื่อแก้ไขข้อมูล ลบทีม หรือจัดการสมาชิก'
                 : 'Select a team on the left to edit details, delete it, or manage members.'}

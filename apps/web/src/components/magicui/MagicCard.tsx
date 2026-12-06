@@ -13,7 +13,7 @@ interface MagicCardProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function MagicCard({
   children,
-  gradientColor = 'rgba(14, 165, 233, 0.085)',
+  gradientColor = 'rgba(24, 24, 27, 0.055)',
   gradientSize = 240,
   className = '',
   onPointerMove,

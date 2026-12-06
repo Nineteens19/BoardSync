@@ -130,8 +130,8 @@ interface Props {
 }
 
 const TYPE_BADGE: Record<string, string> = {
-  EPIC: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-  FEATURE: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+  EPIC: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
+  FEATURE: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
   STORY: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   TASK: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
   BUG: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
@@ -333,7 +333,7 @@ export function WorkItemDetailDrawer({
   }
 
   const badgeStyle =
-    TYPE_BADGE[item.type] ?? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300';
+    TYPE_BADGE[item.type] ?? 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200';
 
   return (
     <div
@@ -343,20 +343,20 @@ export function WorkItemDetailDrawer({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px] sm:p-6"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px] sm:p-6"
     >
-      <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className={`shrink-0 rounded-md px-2.5 py-0.5 text-xs font-bold ${badgeStyle}`}>
               {item.type}
               {item.bugLevel ? ` (${item.bugLevel})` : ''}
             </span>
-            <span className="shrink-0 rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <span className="shrink-0 rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
               v{item.version}
             </span>
-            <span className="truncate text-sm font-semibold text-slate-500 dark:text-slate-400">
+            <span className="truncate text-sm font-semibold text-zinc-500 dark:text-zinc-400">
               {item.title}
             </span>
           </div>
@@ -379,7 +379,7 @@ export function WorkItemDetailDrawer({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   {t('app.cancel')}
                 </button>
@@ -388,7 +388,7 @@ export function WorkItemDetailDrawer({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                className="rounded-lg p-2 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                 title={t('app.delete')}
               >
                 <Trash2 className="h-4 w-4" />
@@ -399,7 +399,7 @@ export function WorkItemDetailDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -407,14 +407,14 @@ export function WorkItemDetailDrawer({
         </div>
 
         {/* Tabs */}
-        <div className="flex shrink-0 border-b border-slate-200 bg-slate-50/70 px-6 text-xs font-semibold dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="flex shrink-0 border-b border-zinc-200 bg-zinc-50/70 px-6 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900/60">
           <button
             type="button"
             onClick={() => setActiveTab('details')}
             className={`border-b-2 px-3.5 py-3 transition ${
               activeTab === 'details'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'border-zinc-900 text-zinc-950 dark:border-zinc-100 dark:text-white'
+                : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
             {t('workItem.detailsTab')}
@@ -424,8 +424,8 @@ export function WorkItemDetailDrawer({
             onClick={() => setActiveTab('discussion')}
             className={`flex items-center gap-1.5 border-b-2 px-3.5 py-3 transition ${
               activeTab === 'discussion'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'border-zinc-900 text-zinc-950 dark:border-zinc-100 dark:text-white'
+                : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
             <MessageSquare className="h-3.5 w-3.5" />
@@ -437,8 +437,8 @@ export function WorkItemDetailDrawer({
             onClick={() => setActiveTab('history')}
             className={`flex items-center gap-1.5 border-b-2 px-3.5 py-3 transition ${
               activeTab === 'history'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'border-zinc-900 text-zinc-950 dark:border-zinc-100 dark:text-white'
+                : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
             <History className="h-3.5 w-3.5" />
@@ -477,7 +477,7 @@ export function WorkItemDetailDrawer({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   {t('workItem.title')}
                 </label>
                 <input
@@ -485,19 +485,19 @@ export function WorkItemDetailDrawer({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 transition focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm font-medium text-zinc-950 transition focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                     {t('workItem.state')}
                   </label>
                   <select
                     value={state}
                     onChange={(e) => setState(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   >
                     <option value="NEW">{isTh ? 'NEW — รอเริ่มทำ' : 'NEW'}</option>
                     <option value="ACTIVE">{isTh ? 'ACTIVE — กำลังดำเนินการ' : 'ACTIVE'}</option>
@@ -507,13 +507,13 @@ export function WorkItemDetailDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                     {t('workItem.assignee')}
                   </label>
                   <select
                     value={assigneeId}
                     onChange={(e) => setAssigneeId(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   >
                     <option value="">— Unassigned —</option>
                     {members.map((m) => (
@@ -527,14 +527,14 @@ export function WorkItemDetailDrawer({
 
               {(item.type === 'STORY' || item.type === 'TASK' || item.type === 'BUG') && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                     Sprint (Iteration ของโปรเจกต์นี้)
                   </label>
                   <select
                     data-testid="wi-sprint-select"
                     value={iterationId}
                     onChange={(e) => setIterationId(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   >
                     <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
                     {projectSprints.map((s) => (
@@ -545,7 +545,7 @@ export function WorkItemDetailDrawer({
                   </select>
                   {(item.type === 'STORY' ||
                     (item.type === 'BUG' && item.bugLevel === 'STORY_LEVEL')) && (
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-zinc-400">
                       หากเปลี่ยน Sprint ของ Story นี้ Task ย่อยทั้งหมดใต้ Story จะย้ายตามอัตโนมัติ
                     </p>
                   )}
@@ -554,13 +554,13 @@ export function WorkItemDetailDrawer({
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                     {t('workItem.priority')}
                   </label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(Number(e.target.value))}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   >
                     <option value={1}>P1 — Critical</option>
                     <option value={2}>P2 — High</option>
@@ -570,7 +570,7 @@ export function WorkItemDetailDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                     Story Points
                   </label>
                   <input
@@ -579,7 +579,7 @@ export function WorkItemDetailDrawer({
                     min="0"
                     value={storyPoints}
                     onChange={(e) => setStoryPoints(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   />
                 </div>
               </div>
@@ -588,7 +588,7 @@ export function WorkItemDetailDrawer({
               <div className="space-y-1.5">
                 <div className="grid grid-cols-3 gap-3.5">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {t('workItem.originalEstimate')}
                     </label>
                     <input
@@ -597,11 +597,11 @@ export function WorkItemDetailDrawer({
                       min="0"
                       value={originalEstimate}
                       onChange={(e) => setOriginalEstimate(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-950"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {t('workItem.completedWork')}
                     </label>
                     <input
@@ -611,11 +611,11 @@ export function WorkItemDetailDrawer({
                       min="0"
                       value={completedWork}
                       onChange={(e) => setCompletedWork(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-950"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {t('workItem.remainingWork')}
                     </label>
                     <input
@@ -625,11 +625,11 @@ export function WorkItemDetailDrawer({
                       min="0"
                       value={remainingWork}
                       onChange={(e) => setRemainingWork(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-950"
                     />
                   </div>
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-400">
                   {isTh
                     ? 'อัปเดตชั่วโมง "ทำไปแล้ว" และลด "คงเหลือ" ทุกวันเพื่อให้กราฟ Burndown และ Capacity แม่นยำ (เมื่อปิดงาน CLOSED ระบบจะปรับคงเหลือเป็น 0 อัตโนมัติ)'
                     : 'Update Completed & Remaining hours daily for accurate Sprint Burndown and Team Capacity.'}
@@ -640,29 +640,29 @@ export function WorkItemDetailDrawer({
               <div className="space-y-1.5">
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {t('workItem.plannedStart')}
                     </label>
                     <input
                       type="date"
                       value={plannedStartDate}
                       onChange={(e) => setPlannedStartDate(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {t('workItem.dueDate')}
                     </label>
                     <input
                       type="date"
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                     />
                   </div>
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-400">
                   {isTh
                     ? 'ใช้คำนวณแจ้งเตือนวันที่มีงานชนกันข้ามโปรเจกต์ในหน้า "งานของฉัน (My Work)"'
                     : 'Used to detect cross-project workload collisions in My Work Overlap Timeline.'}
@@ -670,14 +670,14 @@ export function WorkItemDetailDrawer({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   {t('projects.description')}
                 </label>
                 <textarea
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm transition focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm transition focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 />
               </div>
             </form>
@@ -692,14 +692,14 @@ export function WorkItemDetailDrawer({
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder={t('workItem.commentPlaceholder')}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 />
                 <div className="flex justify-end">
                   <button
                     data-testid="wi-comment-submit"
                     type="submit"
                     disabled={postingComment || !newComment.trim()}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                   >
                     {postingComment ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -713,22 +713,22 @@ export function WorkItemDetailDrawer({
 
               <div className="space-y-2.5">
                 {comments.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-slate-400">
+                  <p className="py-6 text-center text-xs text-zinc-400">
                     {t('workItem.noComments')}
                   </p>
                 ) : (
                   comments.map((c) => (
                     <div
                       key={c.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
+                      className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 text-xs dark:border-zinc-800 dark:bg-zinc-800/50"
                     >
-                      <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500">
-                        <span className="font-bold text-slate-800 dark:text-slate-100">
+                      <div className="mb-1.5 flex items-center justify-between text-xs text-zinc-500">
+                        <span className="font-bold text-zinc-900 dark:text-zinc-100">
                           {c.authorName}
                         </span>
                         <span>{new Date(c.createdAt).toLocaleString()}</span>
                       </div>
-                      <p className="whitespace-pre-wrap text-slate-700 dark:text-slate-300">
+                      <p className="whitespace-pre-wrap text-zinc-700 dark:text-zinc-300">
                         {c.bodySanitized}
                       </p>
                     </div>
@@ -741,7 +741,7 @@ export function WorkItemDetailDrawer({
           {activeTab === 'history' && (
             <div className="space-y-2.5">
               {history.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-400">{t('workItem.noHistory')}</p>
+                <p className="py-6 text-center text-xs text-zinc-400">{t('workItem.noHistory')}</p>
               ) : (
                 history.map((h) => {
                   const fieldMeta = HISTORY_FIELD_LABELS[h.fieldName];
@@ -757,14 +757,14 @@ export function WorkItemDetailDrawer({
                   return (
                     <div
                       key={h.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/30"
+                      className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-3.5 text-xs dark:border-zinc-800 dark:bg-zinc-800/30"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-slate-900 dark:text-slate-100">
+                          <span className="font-bold text-zinc-950 dark:text-zinc-100">
                             {h.actorName}
                           </span>
-                          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <span className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                             {isInitialCreation && h.fieldName === 'state'
                               ? isTh
                                 ? 'สร้างรายการงาน'
@@ -772,7 +772,7 @@ export function WorkItemDetailDrawer({
                               : fieldLabel}
                           </span>
                         </div>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-zinc-400">
                           {new Date(h.createdAt).toLocaleString()}
                         </span>
                       </div>
@@ -784,11 +784,11 @@ export function WorkItemDetailDrawer({
                           </span>
                         ) : (
                           <>
-                            <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-500 line-through decoration-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                            <span className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-medium text-zinc-500 line-through decoration-zinc-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
                               {oldText}
                             </span>
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                            <span className="rounded-md border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 font-semibold text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200">
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                            <span className="rounded-md border border-zinc-300 bg-zinc-900 px-2.5 py-1 font-semibold text-white dark:border-zinc-700 dark:bg-zinc-100 dark:text-zinc-950">
                               {newText}
                             </span>
                           </>
@@ -804,8 +804,8 @@ export function WorkItemDetailDrawer({
 
         {/* Sticky Footer Bar (when in Details tab) */}
         {activeTab === 'details' && (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
-            <div className="text-xs text-slate-400">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/80 px-6 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/80">
+            <div className="text-xs text-zinc-400">
               {justSaved ? (
                 <span className="animate-save-flash inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
                   <Check className="h-4 w-4" />
@@ -820,7 +820,7 @@ export function WorkItemDetailDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
               >
                 {t('app.cancel')}
               </button>
@@ -829,10 +829,10 @@ export function WorkItemDetailDrawer({
                 type="submit"
                 form="wi-detail-form"
                 disabled={saving}
-                className={`inline-flex h-10 min-w-[120px] items-center justify-center gap-1.5 rounded-lg px-5 text-xs font-semibold text-white shadow-2xs transition disabled:opacity-60 ${
+                className={`inline-flex h-10 min-w-[120px] items-center justify-center gap-1.5 rounded-xl px-5 text-xs font-semibold shadow-2xs transition disabled:opacity-60 ${
                   justSaved
-                    ? 'animate-save-flash bg-emerald-600 hover:bg-emerald-700'
-                    : 'bg-indigo-600 hover:bg-indigo-700'
+                    ? 'animate-save-flash bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
                 }`}
               >
                 {saving ? (

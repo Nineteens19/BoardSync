@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
+import { BlurFade } from '../../components/magicui/index.js';
 import type { BoardMemberDTO, WorkItemViewDTO } from '../../stores/board.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
 import { WorkItemDetailDrawer } from './WorkItemDetailDrawer.js';
@@ -36,7 +37,7 @@ const CATEGORY_META: Record<
     labelEn: 'Unlinked Story/Bug',
   },
   ITERATION_MISMATCH: {
-    color: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+    color: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
     labelTh: 'Sprint ไม่ตรงกับ Story แม่',
     labelEn: 'Sprint Mismatch',
   },
@@ -87,39 +88,39 @@ export function OrphanCheckPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             {activeProject && (
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                 {activeProject.projectKey}
               </span>
             )}
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
               {t('hygiene.title')}
             </h1>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{t('hygiene.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{t('hygiene.subtitle')}</p>
         </div>
         <button
           data-testid="orphan-refresh-button"
           type="button"
           onClick={() => void refresh()}
-          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold shadow-2xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           {t('hygiene.refresh')}
         </button>
-      </div>
+      </BlurFade>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card overflow-hidden rounded-2xl">
         {issues.length === 0 && !loading ? (
           <div className="flex flex-col items-center gap-2 p-10 text-center">
             <CheckCircle2 className="h-8 w-8 text-emerald-500" />
             <div className="text-sm font-semibold">{t('hygiene.allClean')}</div>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {issues.map((issue, idx) => {
               const cat = CATEGORY_META[issue.category];
               return (
@@ -127,7 +128,7 @@ export function OrphanCheckPage() {
                   key={`${issue.workItemId}-${issue.category}-${idx}`}
                   data-testid="orphan-issue-row"
                   onClick={() => void openIssue(issue.workItemId)}
-                  className="flex cursor-pointer items-center justify-between gap-4 p-4 text-xs transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                  className="flex cursor-pointer items-center justify-between gap-4 p-4 text-xs transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
                 >
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
@@ -136,14 +137,14 @@ export function OrphanCheckPage() {
                         <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold ${cat.color}`}>
                           {isTh ? cat.labelTh : cat.labelEn}
                         </span>
-                        <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="truncate font-semibold text-zinc-950 dark:text-zinc-100">
                           [{issue.type}] {issue.title}
                         </span>
                       </div>
-                      <p className="mt-1 text-slate-500">{issue.detail}</p>
+                      <p className="mt-1 text-zinc-500">{issue.detail}</p>
                     </div>
                   </div>
-                  <span className="shrink-0 font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+                  <span className="shrink-0 font-semibold text-zinc-900 hover:underline dark:text-zinc-100">
                     {t('hygiene.inspect')}
                   </span>
                 </div>

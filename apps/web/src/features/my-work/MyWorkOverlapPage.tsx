@@ -131,9 +131,9 @@ export function MyWorkOverlapPage() {
           </div>
         </MagicCard>
 
-        <MagicCard className="p-4" gradientColor="rgba(14, 165, 233, 0.1)">
+        <MagicCard className="p-4" gradientColor="rgba(24, 24, 27, 0.06)">
           <div className="text-xs font-medium text-zinc-500">{t('myWork.dailyCap')}</div>
-          <div className="mt-1.5 text-2xl font-bold tracking-tight text-sky-600 dark:text-sky-400">
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
             <NumberTicker value={dailyCap} decimalPlaces={1} suffix=" ชม./วัน" />
           </div>
           <div className="mt-1 text-[11px] text-zinc-400">วันทำงาน จันทร์–ศุกร์</div>
@@ -173,7 +173,7 @@ export function MyWorkOverlapPage() {
       <div className="surface-card rounded-2xl p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
-            <CalendarRange className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <CalendarRange className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
             {t('myWork.timelineTitle')}
             {timeline && (
               <span className="font-mono text-xs font-normal text-zinc-400">
@@ -184,7 +184,7 @@ export function MyWorkOverlapPage() {
 
           <div className="flex items-center gap-3.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-sky-600" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-zinc-900 dark:bg-zinc-200" />
               ปกติ
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -228,7 +228,7 @@ export function MyWorkOverlapPage() {
                         ? '#e11d48'
                         : entry.hasMultiProjectOverlap
                           ? '#d97706'
-                          : '#0284c7'
+                          : '#18181b'
                     }
                   />
                 ))}
@@ -250,7 +250,7 @@ export function MyWorkOverlapPage() {
                     ? 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200'
                     : day.hasMultiProjectOverlap
                       ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
-                      : 'border-slate-200 bg-slate-50/70 text-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300'
+                      : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-300'
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
@@ -260,7 +260,7 @@ export function MyWorkOverlapPage() {
                         ? 'bg-rose-600 text-white'
                         : day.hasMultiProjectOverlap
                           ? 'bg-amber-500 text-white'
-                          : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                          : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200'
                     }`}
                   >
                     {day.isOverloaded ? `OVERLOAD ${day.date}` : day.date}
@@ -269,7 +269,7 @@ export function MyWorkOverlapPage() {
                     {day.allocations.map((a, idx) => (
                       <span
                         key={`${day.date}-${a.taskId}-${idx}`}
-                        className="rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-medium shadow-2xs dark:bg-slate-900"
+                        className="rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-medium shadow-2xs dark:bg-zinc-900"
                       >
                         <strong>{a.projectName}:</strong> {a.title} ({a.allocatedHours}h)
                       </span>
@@ -288,7 +288,7 @@ export function MyWorkOverlapPage() {
       {/* 2-Column Project Group Cards */}
       <BlurFade delay={160} className="space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
-          <Layers className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+          <Layers className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
           {t('myWork.groupedTitle')}
         </div>
 
@@ -321,7 +321,7 @@ export function MyWorkOverlapPage() {
                     </span>
                     <Link
                       to={`/projects/${group.projectId}/board`}
-                      className="inline-flex items-center gap-1 font-semibold text-sky-600 hover:underline dark:text-sky-400"
+                      className="inline-flex items-center gap-1 font-semibold text-zinc-900 hover:underline dark:text-zinc-100"
                     >
                       เปิดบอร์ด
                       <ExternalLink className="h-3 w-3" />

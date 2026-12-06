@@ -100,12 +100,12 @@ const CATEGORY_LABELS: Record<string, { th: string; en: string; pill: string }> 
   SECURITY: {
     th: 'ความปลอดภัย / ล็อกอิน',
     en: 'Security / Auth',
-    pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+    pill: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
   },
   RBAC: {
     th: 'สิทธิ์และบทบาท',
     en: 'Roles & RBAC',
-    pill: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300',
+    pill: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
   },
   PROJECT: {
     th: 'โปรเจกต์และทีม',
@@ -357,19 +357,19 @@ export function AdminAuditLogsPage() {
       <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={isTh ? 'ค้นหาชื่อผู้ใช้ หรือเหตุการณ์...' : 'Search actor or event...'}
-              className="h-9 w-56 rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none sm:w-64 dark:border-slate-700 dark:bg-slate-800"
+              className="h-9 w-56 rounded-xl border border-zinc-200 bg-zinc-50 pl-9 pr-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none sm:w-64 dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400"
             />
           </div>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="h-9 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-700 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
           >
             <option value="ALL">{isTh ? 'ทุกหมวดหมู่' : 'All Categories'}</option>
             {Object.entries(CATEGORY_LABELS).map(([key, meta]) => (
@@ -382,7 +382,7 @@ export function AdminAuditLogsPage() {
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="h-9 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-700 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
           >
             <option value="ALL">{isTh ? 'ทุกระดับความสำคัญ' : 'All Severities'}</option>
             <option value="ALERT">{isTh ? 'สำคัญ / เฝ้าระวัง (ALERT)' : 'ALERT'}</option>
@@ -392,7 +392,7 @@ export function AdminAuditLogsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <span className="rounded-full bg-zinc-100 px-2.5 py-1 font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
             {isTh ? `แสดง ${filteredLogs.length} รายการ` : `${filteredLogs.length} events`}
           </span>
           {alertCount > 0 && (
@@ -421,14 +421,14 @@ export function AdminAuditLogsPage() {
       <BlurFade delay={120}>
       <div className="surface-card overflow-hidden rounded-2xl">
         {filteredLogs.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 p-10 text-center text-xs text-slate-400">
-            <ScrollText className="h-7 w-7 text-slate-300" />
+          <div className="flex flex-col items-center gap-2 p-10 text-center text-xs text-zinc-400">
+            <ScrollText className="h-7 w-7 text-zinc-300" />
             {isTh ? 'ไม่พบบันทึกเหตุการณ์ที่ตรงกับเงื่อนไข' : 'No matching audit logs found.'}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-950">
+              <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950">
                 <tr>
                   <th className="whitespace-nowrap px-4 py-3">
                     {isTh ? 'วัน-เวลา' : 'Time'}
@@ -448,7 +448,7 @@ export function AdminAuditLogsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {filteredLogs.map((log) => {
                   const actionMeta = ACTION_LABELS[log.action];
                   const catMeta = CATEGORY_LABELS[log.eventCategory];
@@ -463,40 +463,40 @@ export function AdminAuditLogsPage() {
                     <tr
                       key={log.id}
                       onClick={() => setSelectedLog(log)}
-                      className="cursor-pointer transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                      className="cursor-pointer transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
                     >
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">
                         {new Date(log.createdAt).toLocaleString()}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
-                        <div className="font-semibold text-slate-900 dark:text-white">
+                        <div className="font-semibold text-zinc-950 dark:text-white">
                           {log.actorName ?? 'ระบบ (System)'}
                         </div>
                         {log.actorEmail && (
-                          <div className="text-[11px] text-slate-400">{log.actorEmail}</div>
+                          <div className="text-[11px] text-zinc-400">{log.actorEmail}</div>
                         )}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {renderSeverityBadge(log.severity)}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">
+                        <div className="font-semibold text-zinc-950 dark:text-zinc-100">
                           {readableAction}
                         </div>
                         <span
                           className={`mt-1 inline-flex rounded px-1.5 py-0.5 text-[11px] font-medium ${
                             catMeta?.pill ??
-                            'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                            'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
                           }`}
                         >
                           {catMeta ? (isTh ? catMeta.th : catMeta.en) : log.eventCategory}
                         </span>
                       </td>
-                      <td className="max-w-[280px] truncate px-4 py-3 text-slate-600 dark:text-slate-300">
+                      <td className="max-w-[280px] truncate px-4 py-3 text-zinc-600 dark:text-zinc-300">
                         {detailSummary}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <span className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                        <span className="inline-flex items-center gap-1 font-semibold text-zinc-900 dark:text-zinc-100">
                           <Eye className="h-3.5 w-3.5" />
                           {isTh ? 'รายละเอียด' : 'Details'}
                         </span>
@@ -519,21 +519,21 @@ export function AdminAuditLogsPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedLog(null);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
-          <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+          <div className="animate-modal-pop flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
-                <Info className="h-5 w-5 text-indigo-600" />
+                <Info className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-bold text-zinc-950 dark:text-white">
                     {ACTION_LABELS[selectedLog.action]
                       ? isTh
                         ? ACTION_LABELS[selectedLog.action]!.th
                         : ACTION_LABELS[selectedLog.action]!.en
                       : selectedLog.action}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     {new Date(selectedLog.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -541,36 +541,36 @@ export function AdminAuditLogsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedLog(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5 text-xs">
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-800/40">
                 <div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-zinc-400">
                     {isTh ? 'ผู้ดำเนินการ' : 'Actor'}
                   </div>
-                  <div className="mt-0.5 font-bold text-slate-900 dark:text-white">
+                  <div className="mt-0.5 font-bold text-zinc-950 dark:text-white">
                     {selectedLog.actorName ?? 'ระบบ (System)'}
                   </div>
                   {selectedLog.actorEmail && (
-                    <div className="text-[11px] text-slate-500">{selectedLog.actorEmail}</div>
+                    <div className="text-[11px] text-zinc-500">{selectedLog.actorEmail}</div>
                   )}
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-zinc-400">
                     {isTh ? 'ระดับความสำคัญ' : 'Severity'}
                   </div>
                   <div className="mt-1">{renderSeverityBadge(selectedLog.severity)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-zinc-400">
                     {isTh ? 'ประเภทข้อมูลที่เกี่ยวข้อง' : 'Resource'}
                   </div>
-                  <div className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="mt-0.5 font-semibold text-zinc-800 dark:text-zinc-200">
                     {RESOURCE_LABELS[selectedLog.resourceType]
                       ? isTh
                         ? RESOURCE_LABELS[selectedLog.resourceType]!.th
@@ -579,18 +579,18 @@ export function AdminAuditLogsPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">IP Address</div>
-                  <div className="mt-0.5 font-mono text-slate-700 dark:text-slate-200">
+                  <div className="text-[11px] text-zinc-400">IP Address</div>
+                  <div className="mt-0.5 font-mono text-zinc-700 dark:text-zinc-200">
                     {selectedLog.ipAddress || '—'}
                   </div>
                 </div>
               </div>
 
               <div>
-                <div className="mb-1 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <div className="mb-1 text-xs font-bold text-zinc-700 dark:text-zinc-200">
                   {isTh ? 'สรุปรายละเอียด' : 'Summary'}
                 </div>
-                <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-2.5 font-medium text-indigo-950 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 font-medium text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-100">
                   {buildReadableDetail(selectedLog, isTh)}
                 </div>
               </div>
@@ -599,20 +599,20 @@ export function AdminAuditLogsPage() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {selectedLog.beforeState && (
                     <div>
-                      <div className="mb-1 text-[11px] font-semibold text-slate-500">
+                      <div className="mb-1 text-[11px] font-semibold text-zinc-500">
                         {isTh ? 'ข้อมูลก่อนเปลี่ยนแปลง' : 'Before'}
                       </div>
-                      <pre className="max-h-40 overflow-auto rounded-lg bg-slate-900 p-3 font-mono text-[11px] text-slate-200">
+                      <pre className="max-h-40 overflow-auto rounded-lg bg-zinc-950 p-3 font-mono text-[11px] text-zinc-200">
                         {JSON.stringify(selectedLog.beforeState, null, 2)}
                       </pre>
                     </div>
                   )}
                   {selectedLog.afterState && (
                     <div>
-                      <div className="mb-1 text-[11px] font-semibold text-slate-500">
+                      <div className="mb-1 text-[11px] font-semibold text-zinc-500">
                         {isTh ? 'ข้อมูลหลังเปลี่ยนแปลง' : 'After'}
                       </div>
-                      <pre className="max-h-40 overflow-auto rounded-lg bg-slate-900 p-3 font-mono text-[11px] text-emerald-300">
+                      <pre className="max-h-40 overflow-auto rounded-lg bg-zinc-950 p-3 font-mono text-[11px] text-emerald-300">
                         {JSON.stringify(selectedLog.afterState, null, 2)}
                       </pre>
                     </div>
@@ -620,16 +620,16 @@ export function AdminAuditLogsPage() {
                 </div>
               )}
 
-              <div className="rounded-lg border border-slate-200 px-3 py-2 font-mono text-[11px] text-slate-400 dark:border-slate-800">
+              <div className="rounded-lg border border-zinc-200 px-3 py-2 font-mono text-[11px] text-zinc-400 dark:border-zinc-800">
                 Action Code: {selectedLog.action} • Correlation ID: {selectedLog.correlationId}
               </div>
             </div>
 
-            <div className="flex justify-end border-t border-slate-200 bg-slate-50/80 px-6 py-3 dark:border-slate-800 dark:bg-slate-900/80">
+            <div className="flex justify-end border-t border-zinc-200 bg-zinc-50/80 px-6 py-3 dark:border-zinc-800 dark:bg-zinc-900/80">
               <button
                 type="button"
                 onClick={() => setSelectedLog(null)}
-                className="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="h-9 rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
               >
                 {isTh ? 'ปิดหน้าต่าง' : 'Close'}
               </button>

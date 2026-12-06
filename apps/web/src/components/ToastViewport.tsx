@@ -14,8 +14,8 @@ const VARIANT_STYLES: Record<
   info: {
     container:
       'border-zinc-200/90 bg-white/92 text-zinc-950 shadow-[0_12px_32px_-12px_rgba(24,24,27,0.2)] dark:border-zinc-800 dark:bg-zinc-900/92 dark:text-white',
-    iconWrap: 'bg-sky-500/12 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400',
-    bar: 'bg-sky-500',
+    iconWrap: 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
+    bar: 'bg-zinc-900 dark:bg-zinc-100',
   },
   warning: {
     container:
@@ -67,7 +67,7 @@ export function ToastViewport() {
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-bold leading-snug">{item.title}</div>
                 {item.description && (
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                     {item.description}
                   </p>
                 )}
@@ -77,14 +77,14 @@ export function ToastViewport() {
                 type="button"
                 onClick={() => dismiss(item.id)}
                 aria-label="Close notification"
-                className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="shrink-0 rounded-lg p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Animated countdown progress bar */}
-            <div className="h-0.5 w-full bg-slate-100 dark:bg-slate-800">
+            <div className="h-0.5 w-full bg-zinc-100 dark:bg-zinc-800">
               <div
                 className={`animate-toast-progress h-full origin-left ${style.bar}`}
                 style={{ animationDuration: `${item.durationMs}ms` }}

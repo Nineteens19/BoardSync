@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
+import { BlurFade, ShimmerButton } from '../../components/magicui/index.js';
 import { useAuthStore } from '../../stores/auth.store.js';
 import { useProjectStore } from '../../stores/project.store.js';
 import { toast } from '../../stores/toast.store.js';
@@ -217,23 +218,23 @@ export function ProjectMembersInvitePage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <div>
+      <BlurFade delay={20}>
         <div className="flex items-center gap-2">
           {activeProject && (
-            <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+            <span className="rounded-lg bg-zinc-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
               {activeProject.projectKey}
             </span>
           )}
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
             {t('projects.membersTitle')}
           </h1>
         </div>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs text-zinc-500">
           {isTh
             ? 'จัดการรายชื่อสมาชิก บทบาท และส่งคำเชิญพนักงานเข้ามาร่วมงานในโปรเจกต์นี้'
             : 'Manage project members, assigned roles, and pending invitations.'}
         </p>
-      </div>
+      </BlurFade>
 
       {canInvite && (
         <div className="space-y-4">
@@ -251,14 +252,14 @@ export function ProjectMembersInvitePage() {
           {/* Card 1: Add Entire Team at once */}
           <form
             onSubmit={(e) => void handleAddTeam(e)}
-            className="space-y-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-2xs dark:border-indigo-900/60 dark:bg-indigo-950/20"
+            className="surface-card space-y-4 rounded-2xl p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <Building2 className="h-4 w-4 text-indigo-600" />
+              <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-white">
+                <Building2 className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
                 {isTh ? 'เพิ่มสมาชิกยกทีมเข้าโปรเจกต์ (Add Entire Team)' : 'Add Entire Team'}
               </div>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-zinc-500">
                 {isTh
                   ? 'ดึงพนักงานทุกคนในทีมที่เลือกเข้าโปรเจกต์ทันทีในคลิกเดียว'
                   : 'Add all active members of a team to this project in one click.'}
@@ -267,7 +268,7 @@ export function ProjectMembersInvitePage() {
 
             <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-12">
               <div className="md:col-span-5">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                   {isTh ? 'เลือกทีม' : 'Select Team'}
                 </label>
                 <select
@@ -275,7 +276,7 @@ export function ProjectMembersInvitePage() {
                   required
                   value={selectedTeamId}
                   onChange={(e) => setSelectedTeamId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs focus:border-indigo-400 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   {teams.length === 0 ? (
                     <option value="">{isTh ? '— ยังไม่มีทีมในระบบ —' : '— No teams —'}</option>
@@ -290,13 +291,13 @@ export function ProjectMembersInvitePage() {
               </div>
 
               <div className="md:col-span-4">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                   {isTh ? 'บทบาทในโปรเจกต์นี้' : 'Project Role'}
                 </label>
                 <select
                   value={teamOverrideRoleId}
                   onChange={(e) => setTeamOverrideRoleId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs focus:border-indigo-400 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   <option value="">
                     {isTh
@@ -312,11 +313,11 @@ export function ProjectMembersInvitePage() {
               </div>
 
               <div className="md:col-span-3">
-                <button
+                <ShimmerButton
                   data-testid="invite-team-submit-button"
                   type="submit"
                   disabled={addingTeam || !selectedTeamId}
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                  className="h-10 w-full px-4 text-xs"
                 >
                   <Users className="h-4 w-4" />
                   {addingTeam
@@ -326,7 +327,7 @@ export function ProjectMembersInvitePage() {
                     : isTh
                       ? 'เพิ่มยกทีมเข้าโปรเจกต์'
                       : 'Add Whole Team'}
-                </button>
+                </ShimmerButton>
               </div>
             </div>
           </form>
@@ -334,14 +335,14 @@ export function ProjectMembersInvitePage() {
           {/* Card 2: Invite Individual Member (for cross-team / ad-hoc collaborators) */}
           <form
             onSubmit={handleInvite}
-            className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+            className="surface-card space-y-4 rounded-2xl p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <UsersRound className="h-4 w-4 text-indigo-600" />
+              <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-white">
+                <UsersRound className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
                 {t('projects.inviteTitle')}
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-zinc-400">
                 {isTh
                   ? 'สำหรับเชิญพนักงานนอกทีมหรือผู้ช่วยเฉพาะกิจเป็นรายคน'
                   : 'For inviting individual cross-team collaborators'}
@@ -351,31 +352,31 @@ export function ProjectMembersInvitePage() {
             {/* Evenly aligned 12-column grid with matching labels and h-10 controls */}
             <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-12">
               <div className="md:col-span-3">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   {isTh ? 'ค้นหาพนักงาน' : 'Filter Directory'}
                 </label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                   <input
                     data-testid="invite-user-search-input"
                     type="text"
                     placeholder={t('projects.searchUser')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-9 pr-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                   />
                 </div>
               </div>
 
               <div className="md:col-span-4">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   {isTh ? 'เลือกผู้ใช้งานที่จะเชิญ' : 'Select User'}
                 </label>
                 <select
                   required
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   <option value="">
                     {isTh ? '— เลือกรายชื่อพนักงาน —' : '— Select User —'}
@@ -389,7 +390,7 @@ export function ProjectMembersInvitePage() {
               </div>
 
               <div className="md:col-span-3">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   {t('projects.selectRole')}
                 </label>
                 <select
@@ -397,7 +398,7 @@ export function ProjectMembersInvitePage() {
                   required
                   value={selectedRoleId}
                   onChange={(e) => setSelectedRoleId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -412,7 +413,7 @@ export function ProjectMembersInvitePage() {
                   data-testid="invite-send-button"
                   type="submit"
                   disabled={!selectedUserId || !selectedRoleId}
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-indigo-600 bg-white px-4 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-50 disabled:opacity-50 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/40"
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-900 bg-white px-4 text-xs font-semibold text-zinc-900 shadow-2xs transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-300 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {t('projects.sendInvite')}
@@ -424,36 +425,36 @@ export function ProjectMembersInvitePage() {
       )}
 
       {/* Members Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-800">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+      <div className="surface-card overflow-hidden rounded-2xl">
+        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3 dark:border-zinc-800">
+          <div className="flex items-center gap-2 text-xs font-bold text-zinc-800 dark:text-zinc-100">
             <UserCheck className="h-4 w-4 text-emerald-600" />
             {isTh ? `สมาชิกปัจจุบัน (${members.length} คน)` : `Active Members (${members.length})`}
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
+            <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950">
               <tr>
                 <th className="px-5 py-3">{isTh ? 'สมาชิก' : 'Member'}</th>
                 <th className="px-5 py-3">{isTh ? 'บทบาท (Role)' : 'Role'}</th>
                 <th className="px-5 py-3">{isTh ? 'ขอบเขตการมองเห็น' : 'Visibility Scope'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {members.map((m) => (
-                <tr key={m.userId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                <tr key={m.userId} className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30">
                   <td className="px-5 py-3">
-                    <div className="font-semibold text-slate-900 dark:text-white">
+                    <div className="font-semibold text-zinc-950 dark:text-white">
                       {m.displayName}
                     </div>
-                    <div className="text-[11px] text-slate-500">{m.email}</div>
+                    <div className="text-[11px] text-zinc-500">{m.email}</div>
                   </td>
-                  <td className="px-5 py-3 font-medium text-slate-700 dark:text-slate-200">
+                  <td className="px-5 py-3 font-medium text-zinc-700 dark:text-zinc-200">
                     {m.roleName}
                   </td>
                   <td className="px-5 py-3">
-                    <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                    <span className="inline-flex rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                       {formatVisibilityLabel(m.visibilityScope, isTh)}
                     </span>
                   </td>
@@ -466,32 +467,32 @@ export function ProjectMembersInvitePage() {
 
       {/* Pending Invitations */}
       {canInvite && invitations.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-3 text-xs font-bold text-slate-800 dark:text-slate-100">
+        <div className="surface-card rounded-2xl p-5">
+          <h2 className="mb-3 text-xs font-bold text-zinc-800 dark:text-zinc-100">
             {t('projects.pendingInvites')}
           </h2>
           <div className="space-y-2">
             {invitations.map((inv) => (
               <div
                 key={inv.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-800"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs dark:border-zinc-800"
               >
                 <div className="min-w-0">
-                  <span className="font-semibold text-slate-900 dark:text-white">
+                  <span className="font-semibold text-zinc-950 dark:text-white">
                     {inv.inviteeName}
                   </span>{' '}
-                  <span className="text-slate-500">({inv.inviteeEmail})</span> —{' '}
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="text-zinc-500">({inv.inviteeEmail})</span> —{' '}
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                     {inv.roleName}
                   </span>{' '}
-                  • <span className="font-mono text-[11px] text-slate-500">{inv.status}</span>
+                  • <span className="font-mono text-[11px] text-zinc-500">{inv.status}</span>
                 </div>
                 {inv.status === 'PENDING' && (
                   <button
                     data-testid="invite-revoke-button"
                     type="button"
                     onClick={() => void handleRevoke(inv.id)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     {t('projects.revoke')}

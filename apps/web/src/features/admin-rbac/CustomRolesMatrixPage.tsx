@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiRequest } from '../../lib/api-client.js';
+import { BlurFade, ShimmerButton } from '../../components/magicui/index.js';
 import { toast } from '../../stores/toast.store.js';
 
 interface RoleRow {
@@ -70,7 +71,7 @@ const VISIBILITY_INFO: Record<
       'เหมาะสำหรับสมาชิกทั่วไปหรือ Outsource ที่ต้องการโฟกัสเฉพาะการ์ดงานของตัวเองโดยไม่เห็นงานของคนอื่นในทีม',
     descEn:
       'Best for individual contributors or external contractors who should only view their own assigned items.',
-    pillClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+    pillClass: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
   },
   TEAM_ONLY: {
     badgeTh: 'ทั้งทีม / โปรเจกต์ที่สังกัด',
@@ -81,7 +82,7 @@ const VISIBILITY_INFO: Record<
       'เหมาะสำหรับ Developer, QA, Scrum Master หรือ Project Manager ที่ต้องเห็นบอร์ด Kanban และภาระงานร่วมกันทั้งทีม',
     descEn:
       'Best for developers, QA, Scrum Masters, and project leads collaborating across a project board.',
-    pillClass: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+    pillClass: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
   },
   ALL_TEAMS: {
     badgeTh: 'ภาพรวมข้ามทุกทีมในองค์กร',
@@ -103,8 +104,8 @@ const PERMISSION_GROUPS: PermissionGroupDef[] = [
     subtitleTh: 'ควบคุมการเข้าถึง การเปิดโปรเจกต์ใหม่ และการเชิญคนเข้าทีม',
     titleEn: '1. Projects & Members',
     subtitleEn: 'Control project access, creation, settings, and team membership',
-    icon: <FolderKanban className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />,
-    accentClass: 'bg-indigo-50 dark:bg-indigo-950/50',
+    icon: <FolderKanban className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />,
+    accentClass: 'bg-zinc-100 dark:bg-zinc-800',
     items: [
       {
         key: 'project.read',
@@ -292,8 +293,8 @@ const PERMISSION_GROUPS: PermissionGroupDef[] = [
     subtitleTh: 'ดูกราฟวัดความเร็วทีมและภาพรวมระดับผู้บริหาร',
     titleEn: '4. Analytics & Executive Reporting',
     subtitleEn: 'View sprint progress charts and cross-project rollups',
-    icon: <BarChart3 className="h-4 w-4 text-violet-600 dark:text-violet-400" />,
-    accentClass: 'bg-violet-50 dark:bg-violet-950/50',
+    icon: <BarChart3 className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />,
+    accentClass: 'bg-zinc-100 dark:bg-zinc-800',
     items: [
       {
         key: 'analytics.view_team',
@@ -531,12 +532,12 @@ export function CustomRolesMatrixPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
       {/* Page Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <BlurFade delay={20} className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
             {t('rbac.title')}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-zinc-500">
             {isTh
               ? 'กำหนดบทบาท ขอบเขตการมองเห็น และสิทธิ์การทำงานของแต่ละตำแหน่งด้วยคำอธิบายที่เข้าใจง่าย'
               : 'Configure role visibility scopes and granular capabilities with plain-language descriptions.'}
@@ -544,33 +545,33 @@ export function CustomRolesMatrixPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
             <input
               type="checkbox"
               checked={showTechKeys}
               onChange={(e) => setShowTechKeys(e.target.checked)}
-              className="rounded border-slate-300 text-indigo-600"
+              className="rounded border-zinc-300 text-zinc-900"
             />
             {isTh ? 'แสดงรหัสสิทธิ์ (Code)' : 'Show technical keys'}
           </label>
 
-          <button
+          <ShimmerButton
             data-testid="role-create-button"
             type="button"
             onClick={startCreate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+            className="px-4 py-2 text-xs"
           >
             <Plus className="h-4 w-4" />
             {t('rbac.createRole')}
-          </button>
+          </ShimmerButton>
         </div>
-      </div>
+      </BlurFade>
 
       {/* Main 2-Column Responsive Workspace */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Left Column: Role Directory (4 cols) */}
         <div className="space-y-2.5 lg:col-span-4">
-          <div className="flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <span>{isTh ? `บทบาททั้งหมด (${roles.length})` : `All Roles (${roles.length})`}</span>
             <span>{isTh ? 'คลิกเพื่อแก้ไข' : 'Click to edit'}</span>
           </div>
@@ -584,47 +585,47 @@ export function CustomRolesMatrixPage() {
                   key={r.id}
                   type="button"
                   onClick={() => startEdit(r)}
-                  className={`w-full rounded-xl border p-4 text-left transition ${isSelected
-                    ? 'border-indigo-500 bg-indigo-50/60 shadow-2xs ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                  className={`w-full rounded-2xl border p-4 text-left transition ${isSelected
+                    ? 'border-zinc-900 bg-white shadow-sm ring-1 ring-zinc-900/10 dark:border-zinc-200 dark:bg-zinc-900 dark:ring-white/10'
+                    : 'border-zinc-200/90 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700'
                     }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                        <span className="truncate text-sm font-bold text-zinc-950 dark:text-white">
                           {r.name}
                         </span>
                       </div>
                       {r.description && (
-                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                           {r.description}
                         </p>
                       )}
                     </div>
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${r.isSystem
-                        ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                        : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                        ? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                        : 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                         }`}
                     >
                       {r.isSystem ? t('rbac.systemBadge') : t('rbac.customBadge')}
                     </span>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] dark:border-slate-800">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-2.5 text-[11px] dark:border-zinc-800">
                     <span
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium ${vis.pillClass}`}
                     >
                       <Eye className="h-3 w-3 shrink-0" />
                       {isTh ? vis.badgeTh : vis.badgeEn}
                     </span>
-                    <div className="flex items-center gap-2.5 text-slate-500">
+                    <div className="flex items-center gap-2.5 text-zinc-500">
                       <span className="inline-flex items-center gap-1">
                         <Users className="h-3 w-3" />
                         {r.assignedMemberCount}
                       </span>
-                      <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                         {r.permissions.length}/{PERMISSION_KEYS.length}
                       </span>
                     </div>
@@ -640,20 +641,20 @@ export function CustomRolesMatrixPage() {
           {isCreating || selectedRole ? (
             <form
               onSubmit={(e) => void handleSave(e)}
-              className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+              className="surface-card space-y-6 rounded-2xl p-6"
             >
               {/* Editor Top Summary Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/90 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50/90 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-800/50">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    <span className="text-sm font-bold text-zinc-950 dark:text-white">
                       {isCreating
                         ? isTh
                           ? 'สร้าง Custom Role ใหม่'
                           : 'New Custom Role'
                         : selectedRole?.name}
                     </span>
-                    <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 shadow-2xs dark:bg-slate-900 dark:text-slate-300">
+                    <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-600 shadow-2xs dark:bg-zinc-900 dark:text-zinc-300">
                       {scopeType === 'GLOBAL'
                         ? isTh
                           ? 'ระดับองค์กร (Global)'
@@ -663,7 +664,7 @@ export function CustomRolesMatrixPage() {
                           : 'Project Scope'}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-zinc-500">
                     {isTh
                       ? `เปิดใช้งานแล้ว ${selectedCount} จากทั้งหมด ${PERMISSION_KEYS.length} สิทธิ์`
                       : `${selectedCount} of ${PERMISSION_KEYS.length} permissions enabled`}
@@ -695,7 +696,7 @@ export function CustomRolesMatrixPage() {
               {/* Role Identity & Scope Fields */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     {t('rbac.roleName')}
                   </label>
                   <input
@@ -706,12 +707,12 @@ export function CustomRolesMatrixPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={isTh ? 'เช่น QA Lead, Frontend Dev, Product Owner' : 'e.g. QA Lead'}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-400 focus:bg-white focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     {t('rbac.visibilityScope')}
                   </label>
                   <select
@@ -720,7 +721,7 @@ export function CustomRolesMatrixPage() {
                     onChange={(e) =>
                       setVisibilityScope(e.target.value as Exclude<VisibilityScope, 'NONE'>)
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                   >
                     <option value="OWN_ONLY">{t('rbac.vis_OWN_ONLY')}</option>
                     <option value="TEAM_ONLY">{t('rbac.vis_TEAM_ONLY')}</option>
@@ -729,7 +730,7 @@ export function CustomRolesMatrixPage() {
                 </div>
 
                 <div className={isCreating ? '' : 'md:col-span-2'}>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     {isTh ? 'คำอธิบายหน้าที่ของบทบาทนี้' : 'Role Description'}
                   </label>
                   <input
@@ -741,19 +742,19 @@ export function CustomRolesMatrixPage() {
                         ? 'เช่น ดูแลการทดสอบ แจ้ง Bug และติดตามงานร่วมกับทีมพัฒนา'
                         : 'e.g. Manages QA testing, bug triage, and team collaboration'
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                   />
                 </div>
 
                 {isCreating && (
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                       {t('rbac.scopeType')}
                     </label>
                     <select
                       value={scopeType}
                       onChange={(e) => setScopeType(e.target.value as 'GLOBAL' | 'PROJECT')}
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                     >
                       <option value="PROJECT">
                         {isTh
@@ -771,20 +772,20 @@ export function CustomRolesMatrixPage() {
               </div>
 
               {/* Live Visibility Explanation Box */}
-              <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 text-xs dark:border-indigo-900/60 dark:bg-indigo-950/30">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              <div className="flex items-start gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 text-xs dark:border-zinc-800 dark:bg-zinc-800/50">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-zinc-900 dark:text-zinc-100" />
                 <div>
-                  <div className="font-bold text-indigo-950 dark:text-indigo-200">
+                  <div className="font-bold text-zinc-950 dark:text-white">
                     {isTh ? `ขอบเขตการมองเห็น: ${activeVis.titleTh}` : activeVis.titleEn}
                   </div>
-                  <p className="mt-0.5 leading-relaxed text-indigo-800/80 dark:text-indigo-300/80">
+                  <p className="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">
                     {isTh ? activeVis.descTh : activeVis.descEn}
                   </p>
                 </div>
               </div>
 
               {/* Grouped Visual Permission Cards */}
-              <div className="space-y-5 border-t border-slate-200 pt-5 dark:border-slate-800">
+              <div className="space-y-5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
                 {PERMISSION_GROUPS.map((group) => {
                   const groupKeys = group.items.map((i) => i.key);
                   const checkedInGroup = groupKeys.filter((k) => selectedPerms.has(k)).length;
@@ -793,32 +794,32 @@ export function CustomRolesMatrixPage() {
                   return (
                     <div
                       key={group.id}
-                      className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800"
+                      className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800"
                     >
                       {/* Group Header */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/80 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-800/40">
                         <div className="flex items-center gap-2.5">
                           <div className={`rounded-lg p-1.5 ${group.accentClass}`}>
                             {group.icon}
                           </div>
                           <div>
-                            <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                            <h3 className="text-xs font-bold text-zinc-950 dark:text-white">
                               {isTh ? group.titleTh : group.titleEn}
                             </h3>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-[11px] text-zinc-500">
                               {isTh ? group.subtitleTh : group.subtitleEn}
                             </p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2.5">
-                          <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 shadow-2xs dark:bg-slate-900 dark:text-slate-300">
+                          <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600 shadow-2xs dark:bg-zinc-900 dark:text-zinc-300">
                             {checkedInGroup}/{groupKeys.length}
                           </span>
                           <button
                             type="button"
                             onClick={() => toggleGroupAll(groupKeys)}
-                            className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+                            className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-800 transition hover:border-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                           >
                             {allChecked
                               ? isTh
@@ -841,8 +842,8 @@ export function CustomRolesMatrixPage() {
                               className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${isChecked
                                 ? perm.highRisk
                                   ? 'border-rose-300 bg-rose-50/50 dark:border-rose-800 dark:bg-rose-950/30'
-                                  : 'border-indigo-300 bg-indigo-50/40 dark:border-indigo-800 dark:bg-indigo-950/30'
-                                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                                  : 'border-zinc-900 bg-zinc-50/80 dark:border-zinc-300 dark:bg-zinc-800/60'
+                                : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700'
                                 }`}
                             >
                               <input
@@ -850,11 +851,11 @@ export function CustomRolesMatrixPage() {
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => togglePerm(perm.key)}
-                                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900"
                               />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                  <span className="text-sm font-bold text-zinc-950 dark:text-zinc-100">
                                     {isTh ? perm.titleTh : perm.titleEn}
                                   </span>
                                   {perm.highRisk && (
@@ -863,11 +864,11 @@ export function CustomRolesMatrixPage() {
                                     </span>
                                   )}
                                 </div>
-                                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                                <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                                   {isTh ? perm.descTh : perm.descEn}
                                 </p>
                                 {showTechKeys && (
-                                  <div className="mt-1 font-mono text-[11px] text-slate-400">
+                                  <div className="mt-1 font-mono text-[11px] text-zinc-400">
                                     {perm.key}
                                   </div>
                                 )}
@@ -881,38 +882,38 @@ export function CustomRolesMatrixPage() {
                 })}
               </div>
 
-              {/* Sticky-feel Footer Action Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+              {/* Footer Action Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
                 {selectedRole && !selectedRole.isSystem ? (
                   <button
                     type="button"
                     onClick={() => void handleDelete(selectedRole.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-3.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     {t('app.delete')}
                   </button>
                 ) : (
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-zinc-400">
                     {isTh
                       ? 'การเปลี่ยนสิทธิ์จะมีผลทันทีกับผู้ใช้งานบทบาทนี้'
                       : 'Permission updates apply immediately to assigned members.'}
                   </div>
                 )}
 
-                <button
+                <ShimmerButton
                   data-testid="role-save-button"
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                  className="px-5 py-2 text-xs"
                 >
                   {saving ? '...' : t('app.save')}
-                </button>
+                </ShimmerButton>
               </div>
             </form>
           ) : (
-            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
-              <Shield className="h-8 w-8 text-slate-300" />
+            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-white p-6 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
+              <Shield className="h-8 w-8 text-zinc-300" />
               <div>
                 {isTh
                   ? 'เลือกบทบาททางด้านซ้ายเพื่อดูหรือปรับสิทธิ์ หรือกดสร้าง Custom Role ใหม่'

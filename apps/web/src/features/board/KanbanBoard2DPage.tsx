@@ -78,21 +78,21 @@ const TYPE_STYLE: Record<string, { stripe: string; chip: string }> = {
     chip: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   },
   FEATURE: {
-    stripe: 'bg-indigo-500',
-    chip: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+    stripe: 'bg-zinc-500',
+    chip: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
   },
   EPIC: {
-    stripe: 'bg-violet-500',
-    chip: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+    stripe: 'bg-zinc-900 dark:bg-zinc-100',
+    chip: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
   },
 };
 
 function DropIndicatorLine() {
   return (
     <div className="pointer-events-none flex items-center py-0.5">
-      <div className="h-2 w-2 rounded-full bg-sky-500" />
-      <div className="h-[2.5px] flex-1 rounded-full bg-sky-500" />
-      <div className="h-2 w-2 rounded-full bg-sky-500" />
+      <div className="h-2 w-2 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+      <div className="h-[2.5px] flex-1 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+      <div className="h-2 w-2 rounded-full bg-zinc-900 dark:bg-zinc-100" />
     </div>
   );
 }
@@ -179,7 +179,7 @@ function BoardCard({
         onClick={() => onSelect(item)}
         className={`group flex cursor-pointer overflow-hidden rounded-xl border bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-400/80 hover:shadow-[0_6px_18px_-10px_rgba(24,24,27,0.18)] dark:bg-zinc-900 ${
           dragging
-            ? 'scale-[0.98] border-sky-500 opacity-50'
+            ? 'scale-[0.98] border-zinc-900 opacity-50 dark:border-zinc-100'
             : 'border-zinc-200/90 dark:border-zinc-800 dark:hover:border-zinc-600'
         }`}
       >
@@ -193,38 +193,38 @@ function BoardCard({
               <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${style.chip}`}>
                 {item.type}
               </span>
-              <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                 P{item.priority}
               </span>
             </div>
-            <span className="shrink-0 font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+            <span className="shrink-0 font-mono text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
               {item.remainingWork}h
             </span>
           </div>
 
           {sprintName && (
             <div className="flex">
-              <span className="max-w-full truncate rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <span className="max-w-full truncate rounded border border-zinc-200/80 bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 {sprintName}
               </span>
             </div>
           )}
 
           {/* 2-line Title */}
-          <div className="line-clamp-2 text-[13px] leading-snug font-medium text-slate-900 dark:text-slate-100">
+          <div className="line-clamp-2 text-[13px] leading-snug font-medium text-zinc-950 dark:text-zinc-100">
             {item.title}
           </div>
 
           {/* Footer: Avatar + Assignee + Due Date */}
-          <div className="flex items-center justify-between pt-0.5 text-[11px] text-slate-500">
+          <div className="flex items-center justify-between pt-0.5 text-[11px] text-zinc-500">
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[10px] font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                 {initial}
               </span>
               <span className="truncate">{assigneeName}</span>
             </div>
             {item.dueDate && (
-              <span className="ml-2 shrink-0 font-mono text-[10px] text-slate-400">
+              <span className="ml-2 shrink-0 font-mono text-[10px] text-zinc-400">
                 {item.dueDate}
               </span>
             )}
@@ -290,10 +290,10 @@ function BoardCell({
       data-testid="board-cell"
       data-column-id={columnId}
       data-swimlane-key={swimlaneKey}
-      className={`flex min-h-[124px] flex-col gap-2.5 rounded-[10px] border p-2.5 transition ${
+      className={`flex min-h-[124px] flex-col gap-2.5 rounded-xl border p-2.5 transition ${
         isOver
-          ? 'border-indigo-400 bg-indigo-50/60 dark:border-indigo-500 dark:bg-indigo-950/30'
-          : 'border-slate-200/80 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-900/40'
+          ? 'border-zinc-900 bg-zinc-200/70 dark:border-zinc-300 dark:bg-zinc-800/70'
+          : 'border-zinc-200/80 bg-zinc-100/70 dark:border-zinc-800 dark:bg-zinc-900/40'
       }`}
     >
       {cards.map((card) => (
@@ -315,7 +315,7 @@ function BoardCell({
         <button
           type="button"
           onClick={onQuickAddClick}
-          className="mt-auto flex items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-2 text-xs font-medium text-slate-500 transition hover:border-indigo-400 hover:bg-white hover:text-indigo-600 dark:border-slate-700 dark:hover:bg-slate-900"
+          className="mt-auto flex items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 py-2 text-xs font-medium text-zinc-500 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950 dark:border-zinc-700 dark:hover:border-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
         >
           <Plus className="h-3.5 w-3.5" />
           เพิ่มการ์ดในคอลัมน์นี้
@@ -718,19 +718,19 @@ export function KanbanBoard2DPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('board.searchPlaceholder')}
-              className="h-9 w-52 rounded-xl border border-zinc-200 bg-zinc-50/80 pl-8 pr-3 text-xs transition focus:border-zinc-900 focus:bg-white focus:outline-none sm:w-60 dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400"
+              className="h-9 w-52 rounded-xl border border-zinc-200 bg-zinc-50/80 pl-9 pr-3 text-xs transition focus:border-zinc-900 focus:bg-white focus:ring-2 focus:ring-zinc-900/10 focus:outline-none sm:w-60 dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-zinc-400 dark:focus:ring-white/10"
             />
           </div>
 
-          <div className="relative flex items-center">
-            <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+          <div className="relative flex items-center rounded-xl border border-zinc-200 bg-white shadow-2xs transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-400 dark:focus-within:ring-white/10">
+            <Calendar className="pointer-events-none ml-3 h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
             <select
               data-testid="board-sprint-filter-select"
               value={selectedSprintId}
               onChange={(e) =>
                 setSprintFilter({ projectId: projectId ?? '', sprintId: e.target.value })
               }
-              className="h-9 max-w-[210px] rounded-xl border border-zinc-200 bg-white pl-8 pr-3 text-xs font-semibold text-zinc-800 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+              className="h-9 max-w-[220px] cursor-pointer appearance-none bg-transparent pl-2 pr-8 text-xs font-semibold text-zinc-800 focus:outline-none dark:text-zinc-200"
             >
               <option value="">ทุก Sprint (ทั้งโปรเจกต์)</option>
               {sprints.map((s) => (
@@ -739,19 +739,23 @@ export function KanbanBoard2DPage() {
                 </option>
               ))}
             </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-zinc-400" />
           </div>
 
-          <select
-            data-testid="board-swimlane-mode-select"
-            value={swimlaneMode}
-            onChange={(e) => setSwimlaneMode(e.target.value as SwimlaneMode)}
-            className="h-9 rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
-          >
-            <option value="CUSTOM">{t('board.laneCustom')}</option>
-            <option value="ASSIGNEE">{t('board.laneAssignee')}</option>
-            <option value="PARENT_STORY">{t('board.laneParent')}</option>
-            <option value="PRIORITY">{t('board.lanePriority')}</option>
-          </select>
+          <div className="relative flex items-center rounded-xl border border-zinc-200 bg-zinc-50/80 transition focus-within:border-zinc-900 focus-within:bg-white focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-zinc-400 dark:focus-within:ring-white/10">
+            <select
+              data-testid="board-swimlane-mode-select"
+              value={swimlaneMode}
+              onChange={(e) => setSwimlaneMode(e.target.value as SwimlaneMode)}
+              className="h-9 cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-xs font-medium text-zinc-700 focus:outline-none dark:text-zinc-200"
+            >
+              <option value="CUSTOM">{t('board.laneCustom')}</option>
+              <option value="ASSIGNEE">{t('board.laneAssignee')}</option>
+              <option value="PARENT_STORY">{t('board.laneParent')}</option>
+              <option value="PRIORITY">{t('board.lanePriority')}</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-zinc-400" />
+          </div>
 
           <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
             <input
@@ -843,7 +847,7 @@ export function KanbanBoard2DPage() {
               ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
               : toast.type === 'warning'
                 ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'
-                : 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                : 'border-zinc-200 bg-zinc-100 text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
           }`}
         >
           <span>{toast.message}</span>
@@ -855,7 +859,7 @@ export function KanbanBoard2DPage() {
 
       {/* 2D Grid: Columns × Collapsible Swimlanes (unified scroll canvas so headers & cells never drift) */}
       {loading && columns.length === 0 ? (
-        <div className="p-8 text-center text-sm text-slate-500">{t('app.loading')}</div>
+        <div className="p-8 text-center text-sm text-zinc-500">{t('app.loading')}</div>
       ) : (
         <div className="overflow-x-auto pb-4">
           <div className="w-max min-w-full">
@@ -872,22 +876,22 @@ export function KanbanBoard2DPage() {
                   <div
                     key={col.id}
                     data-testid="board-column-header"
-                    className={`flex items-center justify-between rounded-[10px] border px-3.5 py-2.5 ${
+                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${
                       wipExceeded
                         ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
-                        : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                        : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-[13px] font-bold text-slate-900 dark:text-slate-100">
+                      <div className="truncate text-[13px] font-bold text-zinc-950 dark:text-zinc-100">
                         {col.name}
                       </div>
-                      <div className="text-[10px] font-medium text-slate-400">
+                      <div className="text-[10px] font-medium text-zinc-400">
                         {col.mappedState}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                         {colCount}
                         {col.wipLimit > 0 ? ` / ${col.wipLimit}` : ''}
                       </span>
@@ -920,12 +924,12 @@ export function KanbanBoard2DPage() {
                       onClick={() =>
                         setCollapsedLanes((prev) => ({ ...prev, [lane.key]: !prev[lane.key] }))
                       }
-                      className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 dark:text-slate-300"
+                      className="flex items-center gap-2 text-xs font-semibold text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
                     >
                       {isCollapsed ? (
-                        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                        <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
                       ) : (
-                        <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                        <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
                       )}
                       <span
                         className={
@@ -936,7 +940,7 @@ export function KanbanBoard2DPage() {
                       >
                         {lane.label}
                       </span>
-                      <span className="text-[11px] font-normal text-slate-400">
+                      <span className="text-[11px] font-normal text-zinc-400">
                         ({laneCount} การ์ด)
                       </span>
                     </button>
@@ -1011,13 +1015,13 @@ export function KanbanBoard2DPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setQuickCreateColId(null);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
           <form
             onSubmit={(e) => void handleQuickCreateSubmit(e)}
-            className="animate-modal-pop w-full max-w-md space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-md space-y-3.5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <h2 className="text-sm font-bold">สร้างการ์ดใหม่บนบอร์ด</h2>
+            <h2 className="text-sm font-bold text-zinc-950 dark:text-white">สร้างการ์ดใหม่บนบอร์ด</h2>
             {quickError && (
               <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                 {quickError}
@@ -1029,10 +1033,10 @@ export function KanbanBoard2DPage() {
                   key={tp}
                   type="button"
                   onClick={() => setQuickType(tp)}
-                  className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+                  className={`rounded-xl border py-1.5 text-xs font-bold transition ${
                     quickType === tp
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                      : 'border-slate-200 text-slate-500 dark:border-slate-700'
+                      ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
                   }`}
                 >
                   {tp}
@@ -1049,7 +1053,7 @@ export function KanbanBoard2DPage() {
 
             {quickType !== 'STORY' && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   Story แม่ {quickType === 'TASK' ? '(บังคับ — กฎ Must-Link)' : '(ไม่บังคับ)'}
                 </label>
                 <select
@@ -1063,7 +1067,7 @@ export function KanbanBoard2DPage() {
                     }
                   }}
                   required={quickType === 'TASK'}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   <option value="">
                     {availableStories.length === 0
@@ -1080,13 +1084,13 @@ export function KanbanBoard2DPage() {
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                 Sprint ของโปรเจกต์นี้ (ไม่บังคับ)
               </label>
               <select
                 value={quickIterationId}
                 onChange={(e) => setQuickIterationId(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               >
                 <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
                 {sprints.map((s) => (
@@ -1098,7 +1102,7 @@ export function KanbanBoard2DPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                 {t('workItem.title')}
               </label>
               <input
@@ -1107,13 +1111,13 @@ export function KanbanBoard2DPage() {
                 required
                 autoFocus
                 placeholder="เช่น เชื่อมต่อ API ชำระเงิน..."
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
 
             {quickType !== 'STORY' && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   {t('workItem.originalEstimate')}
                 </label>
                 <input
@@ -1122,7 +1126,7 @@ export function KanbanBoard2DPage() {
                   min="0"
                   value={quickEstimate}
                   onChange={(e) => setQuickEstimate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                 />
               </div>
             )}
@@ -1131,16 +1135,13 @@ export function KanbanBoard2DPage() {
               <button
                 type="button"
                 onClick={() => setQuickCreateColId(null)}
-                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs font-medium dark:border-slate-700"
+                className="rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200"
               >
                 {t('app.cancel')}
               </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
+              <ShimmerButton type="submit" className="px-4 py-1.5 text-xs">
                 {t('app.create')}
-              </button>
+              </ShimmerButton>
             </div>
           </form>
         </div>
@@ -1152,12 +1153,12 @@ export function KanbanBoard2DPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowConfigModal(false);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
-          <div className="animate-modal-pop w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-4 text-sm font-bold">{t('board.configure')}</h2>
+          <div className="animate-modal-pop w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-sm font-bold text-zinc-950 dark:text-white">{t('board.configure')}</h2>
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-slate-500">Columns & Soft WIP Limit</div>
+              <div className="text-xs font-semibold text-zinc-500">Columns &amp; Soft WIP Limit</div>
               {draftColumns.map((col, idx) => (
                 <div key={col.id} className="grid grid-cols-12 items-center gap-2">
                   <input
@@ -1167,7 +1168,7 @@ export function KanbanBoard2DPage() {
                       next[idx] = { ...col, name: e.target.value };
                       setDraftColumns(next);
                     }}
-                    className="col-span-5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="col-span-5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                   />
                   <select
                     value={col.mappedState}
@@ -1179,7 +1180,7 @@ export function KanbanBoard2DPage() {
                       };
                       setDraftColumns(next);
                     }}
-                    className="col-span-4 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="col-span-4 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                   >
                     <option value="NEW">NEW</option>
                     <option value="ACTIVE">ACTIVE</option>
@@ -1196,12 +1197,12 @@ export function KanbanBoard2DPage() {
                       setDraftColumns(next);
                     }}
                     placeholder="WIP"
-                    className="col-span-3 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="col-span-3 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                   />
                 </div>
               ))}
 
-              <div className="pt-2 text-xs font-semibold text-slate-500">Custom Swimlanes</div>
+              <div className="pt-2 text-xs font-semibold text-zinc-500">Custom Swimlanes</div>
               {draftLanes.map((lane, idx) => (
                 <input
                   key={lane.id}
@@ -1211,14 +1212,14 @@ export function KanbanBoard2DPage() {
                     next[idx] = { ...lane, name: e.target.value };
                     setDraftLanes(next);
                   }}
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                 />
               ))}
               <input
                 value={newLaneName}
                 onChange={(e) => setNewLaneName(e.target.value)}
                 placeholder="+ เพิ่ม Swimlane ใหม่ (เช่น ด่วน / Expedite)..."
-                className="w-full rounded-lg border border-dashed border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-dashed border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
 
@@ -1226,17 +1227,17 @@ export function KanbanBoard2DPage() {
               <button
                 type="button"
                 onClick={() => setShowConfigModal(false)}
-                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs dark:border-slate-700"
+                className="rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs dark:border-zinc-700"
               >
                 {t('app.cancel')}
               </button>
-              <button
+              <ShimmerButton
                 type="button"
                 onClick={() => void saveBoardConfig()}
-                className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="px-4 py-1.5 text-xs"
               >
                 {t('app.save')}
-              </button>
+              </ShimmerButton>
             </div>
           </div>
         </div>

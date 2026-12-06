@@ -125,7 +125,7 @@ export function MfaChallengePage() {
         />
         <BlurFade delay={60} className="relative z-10 w-full max-w-[460px]">
           <div className="relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white/95 p-7 shadow-[0_2px_6px_rgba(24,24,27,0.04),0_20px_48px_-24px_rgba(24,24,27,0.18)] backdrop-blur-xl sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/95">
-            <BorderBeam size={160} duration={13} colorFrom="#10b981" colorTo="#71717a" radius={16} />
+            <BorderBeam size={160} duration={13} colorFrom="#71717a" colorTo="#18181b" radius={16} />
 
             {/* 2-Step Progress Pill */}
             <div className="mb-6 flex items-center gap-2 text-[11px] font-semibold">

@@ -21,8 +21,8 @@ interface TreeNode {
 }
 
 const TYPE_CHIP_STYLES: Record<string, string> = {
-  EPIC: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-  FEATURE: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+  EPIC: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950',
+  FEATURE: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
   STORY: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   TASK: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
   BUG: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
@@ -229,10 +229,10 @@ export function BacklogTreePage() {
         <div
           data-testid="backlog-tree-row"
           style={{ paddingLeft: `${depth * 24 + 16}px` }}
-          className={`flex items-center justify-between border-b border-slate-100 py-2.5 pr-4 text-xs transition dark:border-slate-800/80 ${
+          className={`flex items-center justify-between border-b border-zinc-100 py-2.5 pr-4 text-xs transition dark:border-zinc-800/80 ${
             isSelected
-              ? 'bg-indigo-50/80 dark:bg-indigo-950/40'
-              : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+              ? 'bg-zinc-100 dark:bg-zinc-800/80'
+              : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
           }`}
         >
           <div
@@ -241,7 +241,7 @@ export function BacklogTreePage() {
           >
             <span
               className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                TYPE_CHIP_STYLES[item.type] ?? 'bg-slate-100 text-slate-700'
+                TYPE_CHIP_STYLES[item.type] ?? 'bg-zinc-100 text-zinc-700'
               }`}
             >
               {item.type}
@@ -250,20 +250,20 @@ export function BacklogTreePage() {
             <span
               className={`truncate ${
                 depth <= 1 ? 'font-bold' : 'font-medium'
-              } ${isSelected ? 'text-indigo-800 dark:text-indigo-200' : 'text-slate-900 dark:text-slate-100'}`}
+              } text-zinc-950 dark:text-zinc-100`}
             >
               {item.title}
             </span>
-            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
               {item.state}
             </span>
             {item.iterationId && sprintById.has(item.iterationId) ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                 <Calendar className="h-2.5 w-2.5" />
                 {sprintById.get(item.iterationId)!.name}
               </span>
             ) : item.type === 'STORY' ? (
-              <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-400 dark:bg-slate-800">
+              <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-400 dark:bg-zinc-800">
                 Backlog
               </span>
             ) : null}
@@ -271,12 +271,12 @@ export function BacklogTreePage() {
 
           <div className="flex shrink-0 items-center gap-3">
             {item.type === 'STORY' && (
-              <span className="font-mono text-[11px] font-semibold text-slate-500">
+              <span className="font-mono text-[11px] font-semibold text-zinc-500">
                 {item.storyPoints} pts
               </span>
             )}
             {(item.type === 'TASK' || item.type === 'BUG') && (
-              <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+              <span className="font-mono text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
                 {item.remainingWork}h
               </span>
             )}
@@ -288,7 +288,7 @@ export function BacklogTreePage() {
                   setInlineSplitStoryId(isInlineOpen ? null : item.id);
                   setInlineTaskTitle('');
                 }}
-                className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-800 shadow-2xs transition hover:border-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <GitBranchPlus className="h-3 w-3" />
                 {t('backlog.splitTask')}
@@ -299,12 +299,12 @@ export function BacklogTreePage() {
 
         {node.children.map((child) => renderNode(child, depth + 1))}
 
-        {/* Inline Quick Split Task row matching Figma Screen 04 */}
+        {/* Inline Quick Split Task row */}
         {isInlineOpen && (
           <form
             onSubmit={(e) => void handleInlineSplitSubmit(e, item.id)}
             style={{ paddingLeft: `${(depth + 1) * 24 + 16}px` }}
-            className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 py-2 pr-4 dark:border-slate-800 dark:bg-slate-800/50"
+            className="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50 py-2 pr-4 dark:border-zinc-800 dark:bg-zinc-800/50"
           >
             <input
               value={inlineTaskTitle}
@@ -312,7 +312,7 @@ export function BacklogTreePage() {
               placeholder="+ พิมพ์ชื่อ Task ย่อยใต้ Story นี้เพื่อประเมินเวลาทันที..."
               required
               autoFocus
-              className="min-w-[240px] flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-400 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+              className="min-w-[240px] flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
             />
             <div className="flex items-center gap-1.5">
               <input
@@ -321,19 +321,19 @@ export function BacklogTreePage() {
                 min="0"
                 value={inlineTaskEst}
                 onChange={(e) => setInlineTaskEst(e.target.value)}
-                className="w-16 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-right font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+                className="w-16 rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-right font-mono text-xs dark:border-zinc-700 dark:bg-zinc-950"
               />
-              <span className="text-[11px] text-slate-500">ชม.</span>
+              <span className="text-[11px] text-zinc-500">ชม.</span>
               <button
                 type="submit"
-                className="rounded-md bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-700"
+                className="rounded-lg bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
               >
                 เพิ่ม
               </button>
               <button
                 type="button"
                 onClick={() => setInlineSplitStoryId(null)}
-                className="rounded-md px-2 py-1.5 text-[11px] text-slate-500 hover:text-slate-700"
+                className="rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 hover:text-zinc-800"
               >
                 ปิด
               </button>
@@ -381,7 +381,7 @@ export function BacklogTreePage() {
             onClick={() => setShowTypeGuide((v) => !v)}
             className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
           >
-            <HelpCircle className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <HelpCircle className="h-4 w-4 text-zinc-700 dark:text-zinc-300" />
             {isTh ? 'คู่มือประเภทงาน' : 'Type Guide'}
           </button>
 
@@ -406,10 +406,10 @@ export function BacklogTreePage() {
       </BlurFade>
 
       {showTypeGuide && (
-        <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-2xs dark:border-indigo-900/60 dark:bg-slate-900">
+        <div className="surface-card rounded-2xl p-5">
           <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-              <Info className="h-4 w-4 text-indigo-600" />
+            <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-white">
+              <Info className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
               {isTh
                 ? 'วิธีเลือกใช้ประเภทงาน (EPIC → FEATURE → STORY → TASK / BUG)'
                 : 'How to use Work Item Types (4-Level Hierarchy)'}
@@ -417,7 +417,7 @@ export function BacklogTreePage() {
             <button
               type="button"
               onClick={() => setShowTypeGuide(false)}
-              className="text-xs font-semibold text-slate-400 hover:text-slate-600"
+              className="text-xs font-semibold text-zinc-400 hover:text-zinc-700"
             >
               {isTh ? 'ซ่อนคู่มือ' : 'Hide'}
             </button>
@@ -454,16 +454,16 @@ export function BacklogTreePage() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card overflow-x-auto rounded-2xl">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-500">{t('app.loading')}</div>
+          <div className="p-8 text-center text-xs text-zinc-500">{t('app.loading')}</div>
         ) : tree.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-10 text-center">
-            <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
+            <div className="text-sm font-bold text-zinc-700 dark:text-zinc-200">
               {t('backlog.empty')}
             </div>
-            <p className="text-xs text-slate-400">
-              กดปุ่ม "+ {t('backlog.createItem')}" เพื่อสร้าง Epic, Feature หรือ Story แรกของคุณ
+            <p className="text-xs text-zinc-400">
+              กดปุ่ม &quot;+ {t('backlog.createItem')}&quot; เพื่อสร้าง Epic, Feature หรือ Story แรกของคุณ
             </p>
           </div>
         ) : (
@@ -476,19 +476,19 @@ export function BacklogTreePage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowCreate(false);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
           <form
             onSubmit={(e) => void handleCreate(e)}
-            className="animate-modal-pop max-h-[90vh] w-full max-w-lg space-y-3.5 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop max-h-[90vh] w-full max-w-lg space-y-3.5 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold text-zinc-950 dark:text-white">
               {t('backlog.createItem')}
             </h2>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className={createType === 'BUG' ? '' : 'sm:col-span-2'}>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                   {isTh ? 'ประเภทงาน (Work Item Type)' : 'Type'}
                 </label>
                 <select
@@ -497,7 +497,7 @@ export function BacklogTreePage() {
                     setCreateType(e.target.value as WorkItemViewDTO['type']);
                     setParentId('');
                   }}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   <option value="EPIC">
                     {isTh ? WORK_ITEM_GUIDES.EPIC.optionLabelTh : WORK_ITEM_GUIDES.EPIC.optionLabelEn}
@@ -523,13 +523,13 @@ export function BacklogTreePage() {
 
               {createType === 'BUG' && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     {isTh ? 'โหมดการติดตาม Bug' : 'Bug Mode'}
                   </label>
                   <select
                     value={bugLevel}
                     onChange={(e) => setBugLevel(e.target.value as 'TASK_LEVEL' | 'STORY_LEVEL')}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   >
                     <option value="TASK_LEVEL">TASK_LEVEL (ชั่วโมง / การ์ดบอร์ด)</option>
                     <option value="STORY_LEVEL">STORY_LEVEL (Story Points / แตก Task)</option>
@@ -551,7 +551,7 @@ export function BacklogTreePage() {
                     {isTh ? guide.howToUseTh : guide.howToUseEn}
                   </p>
                   {createType === 'BUG' && (
-                    <p className="mt-1.5 rounded-lg bg-white/70 px-2.5 py-1.5 text-xs font-medium dark:bg-slate-900/60">
+                    <p className="mt-1.5 rounded-lg bg-white/75 px-2.5 py-1.5 text-xs font-medium dark:bg-zinc-900/70">
                       <strong>{bugLevel}:</strong>{' '}
                       {isTh ? BUG_LEVEL_GUIDES[bugLevel].descTh : BUG_LEVEL_GUIDES[bugLevel].descEn}
                     </p>
@@ -582,7 +582,7 @@ export function BacklogTreePage() {
                     }
                   }}
                   required={createType === 'TASK'}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   <option value="">— None —</option>
                   {(createType === 'FEATURE'
@@ -607,7 +607,7 @@ export function BacklogTreePage() {
                 <select
                   value={createIterationId}
                   onChange={(e) => setCreateIterationId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                 >
                   <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
                   {sprints.map((s) => (
@@ -626,7 +626,7 @@ export function BacklogTreePage() {
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 autoFocus
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
 
@@ -641,7 +641,7 @@ export function BacklogTreePage() {
                   min="0"
                   value={originalEstimate}
                   onChange={(e) => setOriginalEstimate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                 />
               </div>
             )}
@@ -655,7 +655,7 @@ export function BacklogTreePage() {
                   min="0"
                   value={storyPoints}
                   onChange={(e) => setStoryPoints(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                 />
               </div>
             )}
@@ -664,16 +664,13 @@ export function BacklogTreePage() {
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs dark:border-slate-700"
+                className="rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs dark:border-zinc-700"
               >
                 {t('app.cancel')}
               </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
+              <ShimmerButton type="submit" className="px-4 py-1.5 text-xs">
                 {t('app.create')}
-              </button>
+              </ShimmerButton>
             </div>
           </form>
         </div>

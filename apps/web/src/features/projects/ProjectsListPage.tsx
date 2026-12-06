@@ -139,7 +139,7 @@ export function ProjectsListPage() {
       {showCreate && (
         <form
           onSubmit={handleCreate}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          className="surface-card space-y-4 rounded-2xl p-5"
         >
           {error && (
             <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
@@ -148,12 +148,14 @@ export function ProjectsListPage() {
           )}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium">{t('projects.team')}</label>
+              <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                {t('projects.team')}
+              </label>
               <select
                 value={teamId}
                 onChange={(e) => setTeamId(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               >
                 {teams.map((tm) => (
                   <option key={tm.id} value={tm.id}>
@@ -164,7 +166,9 @@ export function ProjectsListPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">{t('projects.key')}</label>
+              <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                {t('projects.key')}
+              </label>
               <input
                 data-testid="project-create-key-input"
                 type="text"
@@ -172,31 +176,33 @@ export function ProjectsListPage() {
                 value={projectKey}
                 onChange={(e) => setProjectKey(e.target.value.toUpperCase())}
                 placeholder="WEB"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">{t('projects.bugMode')}</label>
+              <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                {t('projects.bugMode')}
+              </label>
               <select
                 value={defaultBugMode}
                 onChange={(e) => setDefaultBugMode(e.target.value as 'TASK_LEVEL' | 'STORY_LEVEL')}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
               >
                 <option value="TASK_LEVEL">TASK_LEVEL (บั๊กทั่วไป — ชั่วโมง/บอร์ด)</option>
                 <option value="STORY_LEVEL">STORY_LEVEL (บั๊กใหญ่ — Story Points/แตก Task)</option>
               </select>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-zinc-500">
                 {BUG_LEVEL_GUIDES[defaultBugMode].descTh}
               </p>
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2.5 text-xs font-medium text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-medium text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-200">
             <input
               type="checkbox"
               checked={syncTeamMembers}
               onChange={(e) => setSyncTeamMembers(e.target.checked)}
-              className="h-4 w-4 rounded border-indigo-300 text-indigo-600"
+              className="h-4 w-4 rounded border-zinc-300 text-zinc-900"
             />
             <span>
               ดึงสมาชิกทั้งหมดในทีมเจ้าของเข้าโปรเจกต์นี้ทันที
@@ -207,24 +213,28 @@ export function ProjectsListPage() {
           </label>
 
           <div>
-            <label className="mb-1 block text-xs font-medium">{t('projects.name')}</label>
+            <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              {t('projects.name')}
+            </label>
             <input
               data-testid="project-create-name-input"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium">{t('projects.description')}</label>
+            <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              {t('projects.description')}
+            </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
             />
           </div>
 
@@ -232,7 +242,7 @@ export function ProjectsListPage() {
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-700"
+              className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200"
             >
               {t('app.cancel')}
             </button>
@@ -342,26 +352,26 @@ export function ProjectsListPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget && !deleting) setDeleteTarget(null);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
-          <div className="animate-modal-pop w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="animate-modal-pop w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
             <div className="p-6">
               <div className="flex items-start gap-3.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-400">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-bold text-zinc-950 dark:text-white">
                     ยืนยันการลบโปรเจกต์
                   </h2>
-                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                  <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-300">
                     คุณต้องการลบโปรเจกต์{' '}
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="font-bold text-zinc-950 dark:text-white">
                       [{deleteTarget.projectKey}] {deleteTarget.name}
                     </span>{' '}
                     ใช่หรือไม่?
                   </p>
-                  <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+                  <p className="mt-2 rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400">
                     โปรเจกต์และคำเชิญที่ค้างอยู่จะถูกยกเลิกออกจากพื้นที่ทำงาน และคุณสามารถนำรหัส{' '}
                     <span className="font-mono font-semibold">{deleteTarget.projectKey}</span>{' '}
                     กลับมาสร้างใหม่ได้ทันทีหากสร้างผิด
@@ -370,12 +380,12 @@ export function ProjectsListPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+            <div className="flex items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/80 px-6 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/80">
               <button
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
               >
                 {t('app.cancel')}
               </button>

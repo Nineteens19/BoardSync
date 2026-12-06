@@ -100,14 +100,14 @@ function DraggableSprintTask({
     <div
       ref={ref}
       data-testid="sprint-task-draggable"
-      className={`flex cursor-grab items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs transition ${
+      className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs transition ${
         dragging
-          ? 'border-indigo-500 bg-indigo-50 shadow-sm dark:bg-indigo-950/40'
-          : 'border-slate-200 bg-white hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900'
+          ? 'border-zinc-900 bg-zinc-100 shadow-sm dark:border-zinc-100 dark:bg-zinc-800'
+          : 'border-zinc-200 bg-white hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600'
       }`}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <GripVertical className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
         <span
           className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
             item.type === 'BUG'
@@ -117,13 +117,13 @@ function DraggableSprintTask({
         >
           {item.type}
         </span>
-        <span className="truncate font-medium text-slate-900 dark:text-slate-100">
+        <span className="truncate font-medium text-zinc-950 dark:text-zinc-100">
           {item.title}
         </span>
       </div>
       <div className="flex shrink-0 items-center gap-2.5">
-        <span className="text-[11px] text-slate-500">{assigneeName}</span>
-        <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+        <span className="text-[11px] text-zinc-500">{assigneeName}</span>
+        <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
           {item.remainingWork}h
         </span>
       </div>
@@ -170,17 +170,17 @@ function MemberCapacityBarDropTarget({
     <div
       ref={ref}
       data-testid="capacity-member-bar"
-      className={`rounded-xl border p-4 transition ${
+      className={`rounded-2xl border p-4 transition ${
         isOver
-          ? 'border-2 border-dashed border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
+          ? 'border-2 border-dashed border-zinc-900 bg-zinc-100 dark:border-zinc-200 dark:bg-zinc-800'
           : metric.isOverCapacity
-            ? 'border-rose-300 bg-white dark:border-rose-900 dark:bg-slate-900'
-            : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+            ? 'border-rose-300 bg-white dark:border-rose-900 dark:bg-zinc-900'
+            : 'border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-900'
       }`}
     >
       <div className="mb-2 flex flex-wrap items-start justify-between gap-2 text-xs">
         <div>
-          <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+          <div className="flex flex-wrap items-center gap-1.5 font-bold text-zinc-950 dark:text-white">
             <span>{displayName}</span>
             {metric.isOverCapacity && (
               <span
@@ -202,32 +202,32 @@ function MemberCapacityBarDropTarget({
               </span>
             )}
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">{activity}</div>
+          <div className="mt-0.5 text-[11px] text-zinc-500">{activity}</div>
         </div>
         <span
           className={`font-mono text-xs font-bold ${
-            metric.isOverCapacity ? 'text-rose-600' : 'text-slate-700 dark:text-slate-200'
+            metric.isOverCapacity ? 'text-rose-600' : 'text-zinc-800 dark:text-zinc-200'
           }`}
         >
           {metric.assignedWorkloadHours}h / {metric.netCapacityHours}h
         </span>
       </div>
 
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
         <div
           className={`h-full rounded-full transition-all ${
             metric.isOverCapacity
               ? 'bg-rose-600'
               : metric.utilizationPercent >= 85
                 ? 'bg-amber-500'
-                : 'bg-indigo-600'
+                : 'bg-zinc-900 dark:bg-zinc-100'
           }`}
           style={{ width: `${widthPct}%` }}
         />
       </div>
 
       {isOver && (
-        <div className="mt-2 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+        <div className="mt-2 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
           ปล่อยการ์ดที่นี่เพื่อโอนงานให้ {displayName} ทันที
         </div>
       )}
@@ -682,7 +682,7 @@ export function SprintCapacityPage() {
         <BlurFade delay={60}>
         <div className="surface-card relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3">
           {capacity?.iteration.status === 'ACTIVE' && (
-            <BorderBeam size={140} duration={12} colorFrom="#0ea5e9" colorTo="#10b981" radius={16} />
+            <BorderBeam size={140} duration={12} colorFrom="#10b981" colorTo="#52525b" radius={16} />
           )}
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <span className="text-xs font-semibold text-zinc-500">Sprint ที่กำลังวางแผน:</span>
@@ -729,41 +729,41 @@ export function SprintCapacityPage() {
       )}
 
       {message && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-medium text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300">
+        <div className="rounded-xl border border-zinc-200 bg-zinc-100 px-4 py-2.5 text-xs font-medium text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
           {message}
         </div>
       )}
 
       {/* Guided Empty State scoped to THIS project */}
       {!loading && sprints.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
-          <div className="text-sm font-bold">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
+          <div className="text-sm font-bold text-zinc-950 dark:text-white">
             โปรเจกต์ {activeProject ? `"${activeProject.name}"` : 'นี้'} ยังไม่มี Sprint
           </div>
-          <p className="max-w-md text-xs text-slate-500">
+          <p className="max-w-md text-xs text-zinc-500">
             เมื่อสร้าง Sprint ใหม่ ระบบจะเชื่อมสมาชิกทั้ง {projectMembers.length} คนของโปรเจกต์นี้พร้อมตั้งค่า Capacity เริ่มต้นให้ทันที
           </p>
-          <button
+          <ShimmerButton
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="px-4 py-2 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             สร้าง Sprint แรกของโปรเจกต์นี้
-          </button>
+          </ShimmerButton>
         </div>
       )}
 
-      {/* Split-Pane Layout matching Figma Screen 03 */}
+      {/* Split-Pane Layout */}
       {capacity && (
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Left Pane (7 cols): Pull from Backlog + Atomic Stories + Draggable Tasks */}
           <div className="space-y-4 lg:col-span-7">
             {/* Pull Unassigned Backlog Stories into THIS Sprint */}
             {backlogStories.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 text-xs dark:border-indigo-900 dark:bg-indigo-950/30">
-                <div className="flex min-w-0 flex-1 items-center gap-2 font-semibold text-indigo-900 dark:text-indigo-200">
-                  <ArrowDownToLine className="h-4 w-4 shrink-0 text-indigo-600" />
+              <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
+                <div className="flex min-w-0 flex-1 items-center gap-2 font-semibold text-zinc-900 dark:text-zinc-100">
+                  <ArrowDownToLine className="h-4 w-4 shrink-0 text-zinc-700 dark:text-zinc-300" />
                   <span className="truncate">
                     ดึง Story จาก Backlog เข้า {capacity.iteration.name} (พร้อม Task ลูก)
                   </span>
@@ -776,7 +776,7 @@ export function SprintCapacityPage() {
                       e.target.value = '';
                     }
                   }}
-                  className="h-9 w-full max-w-full rounded-lg border border-indigo-300 bg-white px-2.5 text-xs font-semibold text-indigo-800 sm:w-64 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-200"
+                  className="h-9 w-full max-w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-semibold text-zinc-800 focus:border-zinc-900 focus:bg-white focus:outline-none sm:w-64 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                 >
                   <option value="">+ เลือก Story ที่จะดึงเข้า Sprint...</option>
                   {backlogStories.map((st) => (
@@ -788,12 +788,12 @@ export function SprintCapacityPage() {
               </div>
             )}
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="mb-3 text-[13px] font-bold text-slate-900 dark:text-white">
+            <div className="surface-card rounded-2xl p-4">
+              <h2 className="mb-3 text-[13px] font-bold text-zinc-950 dark:text-white">
                 {t('sprints.atomicStoryMove')}
               </h2>
               {capacity.sprintItems.filter((i) => i.type === 'STORY').length === 0 ? (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-400">
                   ยังไม่มี Story ใน Sprint นี้ — ดึงจาก Backlog ด้านบนหรือกำหนด Sprint ที่หน้า Backlog 4 ระดับ
                 </p>
               ) : (
@@ -803,16 +803,16 @@ export function SprintCapacityPage() {
                     .map((story) => (
                       <div
                         key={story.id}
-                        className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-800/40"
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-2">
                           <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                             STORY
                           </span>
-                          <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
                             {story.title}
                           </span>
-                          <span className="shrink-0 text-[11px] text-slate-400">
+                          <span className="shrink-0 text-[11px] text-zinc-400">
                             {story.storyPoints} pts
                           </span>
                         </div>
@@ -820,7 +820,7 @@ export function SprintCapacityPage() {
                           data-testid="story-move-sprint-select"
                           value={selectedSprintId}
                           onChange={(e) => void handleAtomicMoveStory(story.id, e.target.value)}
-                          className="h-8 max-w-[160px] shrink-0 rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-medium dark:border-slate-700 dark:bg-slate-900"
+                          className="h-8 max-w-[160px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-medium focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
                         >
                           <option value="">ย้ายกลับ Backlog</option>
                           {sprints.map((s) => (
@@ -835,16 +835,16 @@ export function SprintCapacityPage() {
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="text-[13px] font-bold text-slate-900 dark:text-white">
+            <div className="surface-card rounded-2xl p-4">
+              <h2 className="text-[13px] font-bold text-zinc-950 dark:text-white">
                 รายการ Tasks — ลากไปวางบนแถบ Capacity ทางขวาเพื่อโอนงานทันที
               </h2>
-              <p className="mb-3 mt-0.5 text-[11px] text-slate-500">
+              <p className="mb-3 mt-0.5 text-[11px] text-zinc-500">
                 {t('sprints.dragTasksHint')}
               </p>
               {capacity.sprintItems.filter((i) => i.type === 'TASK' || i.type === 'BUG').length ===
               0 ? (
-                <p className="text-xs text-slate-400">ยังไม่มี Task / Bug ใน Sprint นี้</p>
+                <p className="text-xs text-zinc-400">ยังไม่มี Task / Bug ใน Sprint นี้</p>
               ) : (
                 <div className="space-y-2">
                   {capacity.sprintItems
@@ -865,11 +865,11 @@ export function SprintCapacityPage() {
             </div>
           </div>
 
-          {/* Right Sticky Pane (5 cols): Dark Slate Team Hero Card + Member Drop Target Bars */}
+          {/* Right Sticky Pane (5 cols): Obsidian Team Hero Card + Member Drop Target Bars */}
           <div className="space-y-3.5 lg:sticky lg:top-0 lg:col-span-5">
-            <div className="rounded-xl bg-slate-900 p-4 text-white shadow-sm">
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-white shadow-sm">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-slate-300">{t('sprints.teamSummary')}</span>
+                <span className="font-medium text-zinc-300">{t('sprints.teamSummary')}</span>
                 <span
                   className={`font-mono text-sm font-bold ${
                     capacity.summary.isTeamOverCapacity ? 'text-rose-400' : 'text-emerald-400'
@@ -882,7 +882,7 @@ export function SprintCapacityPage() {
                 {capacity.summary.totalTeamWorkloadHours} ชม. /{' '}
                 {capacity.summary.totalTeamCapacityHours} ชม.
               </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-700">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
                 <div
                   className={`h-full rounded-full transition-all ${
                     capacity.summary.isTeamOverCapacity ? 'bg-rose-500' : 'bg-emerald-500'
@@ -895,22 +895,22 @@ export function SprintCapacityPage() {
             </div>
 
             {capacity.summary.members.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-xs dark:border-slate-700 dark:bg-slate-900">
-                <p className="font-semibold text-slate-700 dark:text-slate-200">
+              <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-5 text-center text-xs dark:border-zinc-700 dark:bg-zinc-900">
+                <p className="font-semibold text-zinc-700 dark:text-zinc-200">
                   ยังไม่ได้กำหนด Capacity ของสมาชิกใน Sprint นี้
                 </p>
-                <p className="mt-1 text-slate-500">
+                <p className="mt-1 text-zinc-500">
                   พบสมาชิกในโปรเจกต์นี้ {projectMembers.length} คน
                 </p>
                 {projectMembers.length > 0 && (
-                  <button
+                  <ShimmerButton
                     type="button"
                     onClick={() => void handleSeedAllProjectMembersCapacity()}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                    className="mt-3 px-3.5 py-2 text-xs"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     ดึงสมาชิกทั้ง {projectMembers.length} คน (ตั้งเริ่มต้น 8 ชม./วัน)
-                  </button>
+                  </ShimmerButton>
                 )}
               </div>
             ) : (
@@ -935,13 +935,13 @@ export function SprintCapacityPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowCreate(false);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
           <form
             onSubmit={(e) => void handleCreateSprint(e)}
-            className="animate-modal-pop w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-md space-y-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <h2 className="text-sm font-bold">
+            <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
               {t('sprints.createSprint')} {activeProject ? `(${activeProject.projectKey})` : ''}
             </h2>
             <input
@@ -950,7 +950,7 @@ export function SprintCapacityPage() {
               placeholder="Sprint 1 — Core Setup"
               required
               autoFocus
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -958,30 +958,27 @@ export function SprintCapacityPage() {
                 value={newStart}
                 onChange={(e) => setNewStart(e.target.value)}
                 required
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
               />
               <input
                 type="date"
                 value={newEnd}
                 onChange={(e) => setNewEnd(e.target.value)}
                 required
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs dark:border-slate-700"
+                className="rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs dark:border-zinc-700"
               >
                 {t('app.cancel')}
               </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
+              <ShimmerButton type="submit" className="px-4 py-1.5 text-xs">
                 {t('app.create')}
-              </button>
+              </ShimmerButton>
             </div>
           </form>
         </div>
@@ -997,22 +994,22 @@ export function SprintCapacityPage() {
               setShowEditSprint(false);
             }
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
           <form
             onSubmit={(e) => void handleUpdateSprint(e)}
-            className="animate-modal-pop w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+            <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
                   <Calendar className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
                     แก้ไขการตั้งค่า Sprint
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     ปรับเพิ่ม/ลดวัน เปลี่ยนชื่อ หรืออัปเดตสถานะได้ทันที (ระบบคำนวณ Capacity ใหม่อัตโนมัติ)
                   </p>
                 </div>
@@ -1020,7 +1017,7 @@ export function SprintCapacityPage() {
               <button
                 type="button"
                 onClick={() => setShowEditSprint(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1029,7 +1026,7 @@ export function SprintCapacityPage() {
             <div className="space-y-4 px-6 py-5">
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
                 <div className="sm:col-span-7">
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     ชื่อ Sprint
                   </label>
                   <input
@@ -1037,11 +1034,11 @@ export function SprintCapacityPage() {
                     value={editSprintName}
                     onChange={(e) => setEditSprintName(e.target.value)}
                     required
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                   />
                 </div>
                 <div className="sm:col-span-5">
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     สถานะ Sprint
                   </label>
                   <select
@@ -1050,7 +1047,7 @@ export function SprintCapacityPage() {
                     onChange={(e) =>
                       setEditSprintStatus(e.target.value as 'PLANNED' | 'ACTIVE' | 'COMPLETED')
                     }
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950"
                   >
                     <option value="PLANNED">PLANNED — วางแผนไว้</option>
                     <option value="ACTIVE">ACTIVE — กำลังดำเนินการ</option>
@@ -1061,7 +1058,7 @@ export function SprintCapacityPage() {
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     วันเริ่มต้น (Start Date)
                   </label>
                   <input
@@ -1070,11 +1067,11 @@ export function SprintCapacityPage() {
                     value={editSprintStart}
                     onChange={(e) => setEditSprintStart(e.target.value)}
                     required
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                     วันสิ้นสุด (End Date)
                   </label>
                   <input
@@ -1083,21 +1080,21 @@ export function SprintCapacityPage() {
                     value={editSprintEnd}
                     onChange={(e) => setEditSprintEnd(e.target.value)}
                     required
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                   />
                 </div>
               </div>
 
               {/* Quick Flex Day Adjustments */}
-              <div className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+              <div className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/50">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-indigo-950 dark:text-indigo-200">
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                     ปรับเพิ่ม / ลดวันสิ้นสุดแบบเร็ว:
                   </span>
                   {(() => {
                     const stats = computeSprintDayStats(editSprintStart, editSprintEnd);
                     return (
-                      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-indigo-700 shadow-2xs dark:bg-slate-900 dark:text-indigo-300">
+                      <span className="rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-zinc-900 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                         รวม {stats.total} วัน (วันทำงาน {stats.working} วัน)
                       </span>
                     );
@@ -1115,7 +1112,7 @@ export function SprintCapacityPage() {
                       key={btn.delta}
                       type="button"
                       onClick={() => shiftEditEndDate(btn.delta)}
-                      className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950"
+                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 transition hover:border-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       {btn.label}
                     </button>
@@ -1124,7 +1121,7 @@ export function SprintCapacityPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/80 px-6 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/80">
               {confirmDeleteSprint ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
@@ -1143,7 +1140,7 @@ export function SprintCapacityPage() {
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteSprint(false)}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                   >
                     {t('app.cancel')}
                   </button>
@@ -1153,7 +1150,7 @@ export function SprintCapacityPage() {
                   data-testid="sprint-delete-button"
                   type="button"
                   onClick={() => setConfirmDeleteSprint(true)}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-rose-200 px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-200 px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   ลบ Sprint นี้
@@ -1165,19 +1162,19 @@ export function SprintCapacityPage() {
                   type="button"
                   disabled={savingSprintEdit}
                   onClick={() => setShowEditSprint(false)}
-                  className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                 >
                   {t('app.cancel')}
                 </button>
-                <button
+                <ShimmerButton
                   data-testid="sprint-edit-save-button"
                   type="submit"
                   disabled={savingSprintEdit}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                  className="h-10 px-5 text-xs"
                 >
                   {savingSprintEdit && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   บันทึกการแก้ไข
-                </button>
+                </ShimmerButton>
               </div>
             </div>
           </form>
@@ -1190,20 +1187,20 @@ export function SprintCapacityPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowCapModal(false);
           }}
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-[2px]"
         >
           <form
             onSubmit={(e) => void handleSaveCapacities(e)}
-            className="animate-modal-pop w-full max-w-lg space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="animate-modal-pop w-full max-w-lg space-y-3.5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <h2 className="text-sm font-bold">
+            <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
               ตั้งค่ากำลังการผลิตสมาชิก ({capacity?.iteration.name})
             </h2>
             <div className="max-h-72 space-y-2.5 overflow-y-auto">
               {capDrafts.map((row, idx) => (
                 <div
                   key={row.userId}
-                  className="grid grid-cols-12 items-center gap-2 rounded-lg border border-slate-200 p-2.5 text-xs dark:border-slate-800"
+                  className="grid grid-cols-12 items-center gap-2 rounded-xl border border-zinc-200 p-2.5 text-xs dark:border-zinc-800"
                 >
                   <span className="col-span-5 truncate font-semibold">{row.displayName}</span>
                   <input
@@ -1213,7 +1210,7 @@ export function SprintCapacityPage() {
                       next[idx] = { ...row, activity: e.target.value };
                       setCapDrafts(next);
                     }}
-                    className="col-span-4 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="col-span-4 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                   />
                   <div className="col-span-3 flex items-center gap-1">
                     <input
@@ -1227,9 +1224,9 @@ export function SprintCapacityPage() {
                         next[idx] = { ...row, dailyHours: e.target.value };
                         setCapDrafts(next);
                       }}
-                      className="w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-right font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                      className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-right font-mono text-xs dark:border-zinc-700 dark:bg-zinc-950"
                     />
-                    <span className="text-[10px] text-slate-400">h/d</span>
+                    <span className="text-[10px] text-zinc-400">h/d</span>
                   </div>
                 </div>
               ))}
@@ -1238,16 +1235,13 @@ export function SprintCapacityPage() {
               <button
                 type="button"
                 onClick={() => setShowCapModal(false)}
-                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs dark:border-slate-700"
+                className="rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs dark:border-zinc-700"
               >
                 {t('app.cancel')}
               </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
+              <ShimmerButton type="submit" className="px-4 py-1.5 text-xs">
                 {t('app.save')}
-              </button>
+              </ShimmerButton>
             </div>
           </form>
         </div>
