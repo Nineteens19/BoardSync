@@ -1,0 +1,275 @@
+import {
+  createProjectSchema,
+  inviteMemberSchema,
+  localeSchema,
+  uuidSchema,
+} from '@boardsync/shared';
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { AuditService } from '../audit/audit.service.js';
+import type { AuthService } from '../auth/auth.service.js';
+import { createAuthGuard, createPermissionGuard } from '../rbac/rbac.guard.js';
+import type { ProjectsService } from './projects.service.js';
+
+const createUserBodySchema = z.object({
+  email: z.string().trim().email().max(255),
+  password: z.string().min(8).max(128),
+  displayName: z.string().trim().min(2).max(120),
+  locale: localeSchema.optional(),
+  defaultDailyHours: z.number().min(0.5).max(24).optional(),
+  globalRoleId: uuidSchema.optional(),
+});
+
+const updateUserStatusSchema = z.object({
+  isActive: z.boolean(),
+});
+
+const createTeamSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(2000).default(''),
+});
+
+const assignTeamMemberSchema = z.object({
+  userId: uuidSchema,
+  roleId: uuidSchema,
+});
+
+const respondInvitationSchema = z.object({
+  decision: z.enum(['ACCEPTED', 'DECLINED']),
+});
+
+export async function registerProjectRoutes(
+  app: FastifyInstance,
+  authService: AuthService,
+  projectsService: ProjectsService,
+  auditService: AuditService,
+): Promise<void> {
+  const requireAuth = createAuthGuard(authService);
+  const requireManageUsers = createPermissionGuard(auditService, 'admin.manage_users');
+  const requireManageTeams = createPermissionGuard(auditService, 'admin.manage_teams');
+  const requireInviteInProject = createPermissionGuard(
+    auditService,
+    'project.invite_member',
+    (req) => (req.params as { projectId?: string }).projectId,
+  );
+
+  // Admin Users
+  app.get(
+    '/api/v1/admin/users',
+    { preHandler: [requireAuth, requireManageUsers] },
+    async (_request, reply) => {
+      const list = await projectsService.listUsers();
+      return reply.status(200).send({ users: list });
+    },
+  );
+
+  app.post(
+    '/api/v1/admin/users',
+    { preHandler: [requireAuth, requireManageUsers] },
+    async (request, reply) => {
+      const body = createUserBodySchema.parse(request.body);
+      const userInput: {
+        email: string;
+        password: string;
+        displayName: string;
+        locale?: 'th' | 'en';
+        defaultDailyHours?: number;
+        globalRoleId?: string;
+      } = {
+        email: body.email,
+        password: body.password,
+        displayName: body.displayName,
+      };
+      if (body.locale !== undefined) userInput.locale = body.locale;
+      if (body.defaultDailyHours !== undefined) userInput.defaultDailyHours = body.defaultDailyHours;
+      if (body.globalRoleId !== undefined) userInput.globalRoleId = body.globalRoleId;
+      const created = await projectsService.createUser(
+        request.auth!.userId,
+        userInput,
+        request.id,
+        request.ip,
+      );
+      return reply.status(201).send({ user: created });
+    },
+  );
+
+  app.patch(
+    '/api/v1/admin/users/:userId/status',
+    { preHandler: [requireAuth, requireManageUsers] },
+    async (request, reply) => {
+      const { userId } = z.object({ userId: uuidSchema }).parse(request.params);
+      const body = updateUserStatusSchema.parse(request.body);
+      await projectsService.updateUserStatus(
+        request.auth!.userId,
+        userId,
+        body.isActive,
+        request.id,
+        request.ip,
+      );
+      return reply.status(200).send({ status: 'UPDATED' });
+    },
+  );
+
+  // Active User Directory for Invite Autocomplete
+  app.get('/api/v1/users/directory', { preHandler: [requireAuth] }, async (request, reply) => {
+    const query = z.object({ q: z.string().max(100).default('') }).parse(request.query);
+    const list = await projectsService.searchUserDirectory(query.q);
+    return reply.status(200).send({ users: list });
+  });
+
+  // Teams
+  app.get('/api/v1/teams', { preHandler: [requireAuth] }, async (request, reply) => {
+    const list = await projectsService.listTeams(request.auth!.userId, request.auth!.policy);
+    return reply.status(200).send({ teams: list });
+  });
+
+  app.post(
+    '/api/v1/teams',
+    { preHandler: [requireAuth, requireManageTeams] },
+    async (request, reply) => {
+      const body = createTeamSchema.parse(request.body);
+      const created = await projectsService.createTeam(
+        request.auth!.userId,
+        body,
+        request.id,
+        request.ip,
+      );
+      return reply.status(201).send({ team: created });
+    },
+  );
+
+  app.post(
+    '/api/v1/teams/:teamId/members',
+    { preHandler: [requireAuth, requireManageTeams] },
+    async (request, reply) => {
+      const { teamId } = z.object({ teamId: uuidSchema }).parse(request.params);
+      const body = assignTeamMemberSchema.parse(request.body);
+      await projectsService.addTeamMember(
+        request.auth!.userId,
+        teamId,
+        body.userId,
+        body.roleId,
+        request.id,
+        request.ip,
+      );
+      return reply.status(200).send({ status: 'ASSIGNED' });
+    },
+  );
+
+  // Projects
+  app.get('/api/v1/projects', { preHandler: [requireAuth] }, async (request, reply) => {
+    const list = await projectsService.listAccessibleProjects(
+      request.auth!.userId,
+      request.auth!.policy,
+    );
+    return reply.status(200).send({ projects: list });
+  });
+
+  app.post('/api/v1/projects', { preHandler: [requireAuth] }, async (request, reply) => {
+    const body = createProjectSchema.parse(request.body);
+    const projectInput: {
+      teamId: string;
+      projectKey: string;
+      name: string;
+      description: string;
+      defaultBugMode: 'TASK_LEVEL' | 'STORY_LEVEL';
+      targetStartDate?: string | null;
+      targetEndDate?: string | null;
+    } = {
+      teamId: body.teamId,
+      projectKey: body.projectKey,
+      name: body.name,
+      description: body.description,
+      defaultBugMode: body.defaultBugMode,
+    };
+    if (body.targetStartDate !== undefined) projectInput.targetStartDate = body.targetStartDate;
+    if (body.targetEndDate !== undefined) projectInput.targetEndDate = body.targetEndDate;
+    const created = await projectsService.createProject(
+      request.auth!.userId,
+      request.auth!.policy,
+      projectInput,
+      request.id,
+      request.ip,
+    );
+    return reply.status(201).send({ project: created });
+  });
+
+  app.get(
+    '/api/v1/projects/:projectId/members',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
+      const members = await projectsService.listProjectMembers(request.auth!.policy, projectId);
+      return reply.status(200).send({ members });
+    },
+  );
+
+  // Invitations
+  app.get(
+    '/api/v1/projects/:projectId/invitations',
+    { preHandler: [requireAuth, requireInviteInProject] },
+    async (request, reply) => {
+      const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
+      const invitations = await projectsService.listProjectInvitations(projectId);
+      return reply.status(200).send({ invitations });
+    },
+  );
+
+  app.post(
+    '/api/v1/projects/:projectId/invitations',
+    { preHandler: [requireAuth, requireInviteInProject] },
+    async (request, reply) => {
+      const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
+      const body = inviteMemberSchema.parse(request.body);
+      const invitation = await projectsService.inviteMemberToProject(
+        request.auth!.userId,
+        request.auth!.policy,
+        projectId,
+        body,
+        request.id,
+        request.ip,
+      );
+      return reply.status(201).send({ invitation });
+    },
+  );
+
+  app.delete(
+    '/api/v1/projects/:projectId/invitations/:invitationId',
+    { preHandler: [requireAuth, requireInviteInProject] },
+    async (request, reply) => {
+      const { projectId, invitationId } = z
+        .object({ projectId: uuidSchema, invitationId: uuidSchema })
+        .parse(request.params);
+      await projectsService.revokeInvitation(
+        request.auth!.userId,
+        projectId,
+        invitationId,
+        request.id,
+        request.ip,
+      );
+      return reply.status(204).send();
+    },
+  );
+
+  app.get('/api/v1/invitations/me', { preHandler: [requireAuth] }, async (request, reply) => {
+    const invitations = await projectsService.listMyPendingInvitations(request.auth!.userId);
+    return reply.status(200).send({ invitations });
+  });
+
+  app.post(
+    '/api/v1/invitations/:invitationId/respond',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const { invitationId } = z.object({ invitationId: uuidSchema }).parse(request.params);
+      const body = respondInvitationSchema.parse(request.body);
+      const result = await projectsService.respondToInvitation(
+        request.auth!.userId,
+        invitationId,
+        body.decision,
+        request.id,
+        request.ip,
+      );
+      return reply.status(200).send(result);
+    },
+  );
+}

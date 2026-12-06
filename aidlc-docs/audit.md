@@ -416,3 +416,177 @@
 **Context**: Git Remote Setup & Push to GitHub
 
 ---
+
+## Session Resumed — Unit 2 Functional Design Plan Created
+**Timestamp**: 2026-12-06T07:06:01Z
+**User Input**: "/aidlc "
+**AI Response**: "Read `aidlc-docs/aidlc-state.md` confirming Unit 1 (`v0.1.0`) is complete and pushed. Resumed CONSTRUCTION PHASE at Unit 2 (`unit-2-identity-projects-rbac`) Functional Design (`US-01`..`US-07`, `US-23`). Created `aidlc-docs/construction/plans/unit-2-identity-projects-rbac-functional-design-plan.md` with 6 steps (including `frontend-components.md`) and 3 targeted design questions."
+**Context**: CONSTRUCTION PHASE - Unit 2 (`unit-2-identity-projects-rbac`) - Functional Design Planning
+
+---
+
+## Unit 2 Functional Design — Answers Received
+**Timestamp**: 2026-12-06T07:07:27Z
+**User Input**: "done"
+**AI Response**: "Reading and validating answers in `aidlc-docs/construction/plans/unit-2-identity-projects-rbac-functional-design-plan.md`."
+**Context**: CONSTRUCTION PHASE - Unit 2 (`unit-2-identity-projects-rbac`) - Functional Design Step 5
+
+---
+
+## Unit 2 Functional Design Complete — Approval Requested
+**Timestamp**: 2026-12-06T07:09:00Z
+**User Input**: "N/A (Unit 2 Functional Design Steps 5-7)"
+**AI Response**: "Validated all 3 answers (Q1=A CLI bootstrap admin script, Q2=A Directory autocomplete + In-App notification bell, Q3=A Modern Enterprise Clean Light + Dark toggle). Generated all 4 Unit 2 Functional Design artifacts (`domain-entities.md`, `business-logic-model.md` with 4 new PBT-01 properties, `business-rules.md`, and `frontend-components.md` with data-testid catalog) in Thai. Marked all 6 plan steps `[x]`. Zero blocking findings. Since NFR Requirements, NFR Design, and Shared Infrastructure are already established in Unit 1 for the entire monorepo, recommending proceeding directly to Unit 2 Code Generation. Presenting standardized 2-option completion message."
+**Context**: CONSTRUCTION PHASE - Unit 2 (`unit-2-identity-projects-rbac`) - Functional Design Approval Gate
+
+---
+
+## Unit 2 Functional Design Approved & Code Generation Plan Created
+**Timestamp**: 2026-12-06T07:09:24Z
+**User Input**: "Continue to Next Stage "
+**AI Response**: "User explicitly approved Unit 2 Functional Design. Created 7-step code generation plan at `aidlc-docs/construction/plans/unit-2-identity-projects-rbac-code-generation-plan.md` covering Auth/MFA/Bootstrap Admin, Custom RBAC Middleware & Matrix, Multi-Team & Project/Invite APIs, PBT + Security tests, and React 19 + Tailwind + i18n Frontend (`apps/web`). Requesting explicit user approval before generating code."
+**Context**: CONSTRUCTION PHASE - Unit 2 (`unit-2-identity-projects-rbac`) - Code Generation Part 1 Approval Gate
+
+---
+
+## Unit 2 Code Generation Plan Approved
+**Timestamp**: 2026-12-06T07:10:17Z
+**User Input**: "Approve"
+**AI Response**: "User explicitly approved `unit-2-identity-projects-rbac-code-generation-plan.md`. Proceeding to Part 2: Code Generation for Unit 2 (`unit-2-identity-projects-rbac`)."
+**Context**: CONSTRUCTION PHASE - Unit 2 (`unit-2-identity-projects-rbac`) - Code Generation Part 1 Approved -> Part 2 Generation
+
+---
+
+## Unit 2 Code Generation Complete — Approval Requested
+**Timestamp**: 2026-12-06T07:19:00Z
+**User Input**: "N/A (Unit 2 Code Generation Part 2: Steps 10-14)"
+**AI Response**: "Completed all 7 steps and marked all 8 stories (`US-01`..`US-07`, `US-23`) as `[x]` in `unit-2-identity-projects-rbac-code-generation-plan.md`. Generated full Backend Auth/MFA/RBAC/Teams/Projects/Invitations modules, CLI `db:bootstrap-admin`, and React 19 + Vite + Tailwind 4 + i18n (TH/EN) + Light/Dark Frontend (`apps/web`). Verified `corepack pnpm typecheck`, `corepack pnpm build` (all 3 packages), `corepack pnpm test` (11/11 files, 43/43 tests passed), and `FC_NUM_RUNS=250 corepack pnpm test:pbt` (5/5 files, 20/20 PBT tests passed). Created `unit-2-summary.md`. Zero blocking findings. Presenting standardized 2-option completion message."
+**Context**: CONSTRUCTION PHASE - Unit 2 (`unit-2-identity-projects-rbac`) - Code Generation Approval Gate
+
+---
+
+## Unit 2 Approved & Unit 3 Functional Design Plan Created
+**Timestamp**: 2026-12-06T10:10:28Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 2 (`unit-2-identity-projects-rbac`). Transitioning to Unit 3 (`unit-3-workitems-kanban-realtime`) Functional Design (`US-08`..`US-11`, `US-16`..`US-22`). Created `aidlc-docs/construction/plans/unit-3-workitems-kanban-realtime-functional-design-plan.md` with 2 concise questions."
+**Context**: CONSTRUCTION PHASE - Unit 2 Approved -> Unit 3 Functional Design Planning
+
+---
+
+## Unit 3 Functional Design — Answers Received
+**Timestamp**: 2026-12-06T10:12:02Z
+**User Input**: "done"
+**AI Response**: "Reading and validating answers in `aidlc-docs/construction/plans/unit-3-workitems-kanban-realtime-functional-design-plan.md`."
+**Context**: CONSTRUCTION PHASE - Unit 3 (`unit-3-workitems-kanban-realtime`) - Functional Design Step 5
+
+---
+
+## Unit 3 Functional Design Complete — Approval Requested
+**Timestamp**: 2026-12-06T10:13:30Z
+**User Input**: "N/A (Unit 3 Functional Design Steps 5-7)"
+**AI Response**: "Validated both answers (Q1=A auto-sync state & zero remaining_work on CLOSED column, Q2=A default Task/Task-Bug on 2D Board with Story toggle). Generated all 4 Unit 3 Functional Design artifacts (`domain-entities.md`, `business-logic-model.md` with 3 new PBT-01 properties, `business-rules.md`, and `frontend-components.md` with Pragmatic DnD 2-level Drop Targets & Replay Queue client). Marked all 6 plan steps `[x]`. Zero blocking findings. Presenting standardized 2-option completion message."
+**Context**: CONSTRUCTION PHASE - Unit 3 (`unit-3-workitems-kanban-realtime`) - Functional Design Approval Gate
+
+---
+
+## Unit 3 Functional Design Approved & Code Generation Plan Created
+**Timestamp**: 2026-12-06T10:13:46Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 3 Functional Design. Created 7-step code generation plan at `aidlc-docs/construction/plans/unit-3-workitems-kanban-realtime-code-generation-plan.md` covering Drop Calculator, Hierarchy/Orphan/Discussion/History APIs, O(1) LexoRank Board Move + Optimistic Locking, PgNotifyEventBus + Permission-filtered WebSocket, Dedicated Worker Rebalancer, PBT + Security tests, and Pragmatic DnD 2D Kanban + Backlog Tree UI. Requesting explicit user approval before generating code."
+**Context**: CONSTRUCTION PHASE - Unit 3 (`unit-3-workitems-kanban-realtime`) - Code Generation Part 1 Approval Gate
+
+---
+
+## Unit 3 Code Generation Plan Approved
+**Timestamp**: 2026-12-06T10:15:38Z
+**User Input**: "Approve"
+**AI Response**: "User explicitly approved `unit-3-workitems-kanban-realtime-code-generation-plan.md`. Proceeding to Part 2: Code Generation for Unit 3 (`unit-3-workitems-kanban-realtime`)."
+**Context**: CONSTRUCTION PHASE - Unit 3 (`unit-3-workitems-kanban-realtime`) - Code Generation Part 1 Approved -> Part 2 Generation
+
+---
+
+## Unit 3 Code Generation Complete — Approval Requested
+**Timestamp**: 2026-12-06T10:27:00Z
+**User Input**: "N/A (Unit 3 Code Generation Part 2: Steps 1-7)"
+**AI Response**: "Completed all 7 steps and marked all 11 stories (`US-08`..`US-11`, `US-16`..`US-22`) as `[x]` in `unit-3-workitems-kanban-realtime-code-generation-plan.md`. Generated shared filter-safe `calculateDropPlacement`, Backend `work-items` (4-level hierarchy, Must-Link, Cycle Detection, 4-Category Orphan Check, XSS-sanitized Comments, Field History), `board-lexorank` (O(1) Move, Auto-sync state & remaining=0 on CLOSED, Optimistic Locking 409, Bounded 3-Retry Rank Collision + Rebalance, Soft WIP Warning), `realtime` (`PgNotifyEventBus`, `InMemoryEventBus`, Permission-Filtered `RealtimeGateway` WSS), Dedicated Worker (`worker.ts` with PG Advisory Locks 1001/1002), and React 19 Frontend (`KanbanBoard2DPage` with `@atlaskit/pragmatic-drag-and-drop` 4.0.0 + hitbox 3.0.0, `BacklogTreePage`, `WorkItemDetailDrawer`, `OrphanCheckPage`, `RealtimeSyncClient` 4-step Replay Queue). Verified `corepack pnpm typecheck` (0 errors), `corepack pnpm build` (all 3 packages), `corepack pnpm test` (14/14 files, 55/55 tests passed), and `FC_NUM_RUNS=250 corepack pnpm test:pbt` (7/7 files, 26/26 PBT tests passed). Created `unit-3-summary.md`. Zero blocking findings. Presenting standardized 2-option completion message."
+**Context**: CONSTRUCTION PHASE - Unit 3 (`unit-3-workitems-kanban-realtime`) - Code Generation Approval Gate
+
+---
+
+## Unit 3 Approved & Unit 4 Functional Design Plan Created
+**Timestamp**: 2026-12-06T12:46:14Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 3 (`unit-3-workitems-kanban-realtime`). Transitioning to Unit 4 (`unit-4-sprint-capacity-overlap-ops`) Functional Design (`US-12`..`US-15`, `US-24`, `US-25` + Production Ops Packaging). Created `aidlc-docs/construction/plans/unit-4-sprint-capacity-overlap-ops-functional-design-plan.md` with 2 focused questions."
+**Context**: CONSTRUCTION PHASE - Unit 3 Approved -> Unit 4 Functional Design Planning
+
+---
+
+## Unit 4 Functional Design — Answers Received
+**Timestamp**: 2026-12-06T12:48:41Z
+**User Input**: "done"
+**AI Response**: "Reading and validating answers in `aidlc-docs/construction/plans/unit-4-sprint-capacity-overlap-ops-functional-design-plan.md`."
+**Context**: CONSTRUCTION PHASE - Unit 4 (`unit-4-sprint-capacity-overlap-ops`) - Functional Design Step 5
+
+---
+
+## Unit 4 Functional Design Complete — Approval Requested
+**Timestamp**: 2026-12-06T12:49:30Z
+**User Input**: "N/A (Unit 4 Functional Design Steps 5-7)"
+**AI Response**: "Validated both answers (Q1=A 14-day default overlap timeline with 7/14/30 toggle, Q2=A real-time live projection + ideal trendline on Burndown/Burnup). Generated all 4 Unit 4 Functional Design artifacts (`domain-entities.md`, `business-logic-model.md` with 2 new PBT-01 properties `PROP-PRIV-01` & `PROP-BURN-01`, `business-rules.md`, and `frontend-components.md` with Recharts & Drag-to-Reassign UI) in Thai. Marked all 6 plan steps `[x]`. Zero blocking findings. Presenting standardized 2-option completion message."
+**Context**: CONSTRUCTION PHASE - Unit 4 (`unit-4-sprint-capacity-overlap-ops`) - Functional Design Approval Gate
+
+---
+
+## Unit 4 Functional Design Approved & Code Generation Plan Created
+**Timestamp**: 2026-12-06T12:51:19Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 4 Functional Design. Created 7-step code generation plan at `aidlc-docs/construction/plans/unit-4-sprint-capacity-overlap-ops-code-generation-plan.md` covering Privacy Masker & Ideal Burndown Engine, Sprint/Capacity/My Work/Overlap/Analytics APIs, Daily Burndown Snapshot Worker (Lock 1003), PBT & Security tests, Recharts + Drag-to-Reassign Frontend UI, and Production Ops Packaging (Docker Compose 4 Containers, Caddy TLS, AES-256 Backup/Restore, Optional Monitoring & GitHub Actions CI/CD). Requesting explicit user approval before generating code."
+**Context**: CONSTRUCTION PHASE - Unit 4 (`unit-4-sprint-capacity-overlap-ops`) - Code Generation Part 1 Approval Gate
+
+---
+
+## Unit 4 Code Generation Plan Approved
+**Timestamp**: 2026-12-06T12:52:10Z
+**User Input**: "Approve"
+**AI Response**: "User explicitly approved `unit-4-sprint-capacity-overlap-ops-code-generation-plan.md`. Proceeding to Part 2: Code Generation for Unit 4 (`unit-4-sprint-capacity-overlap-ops`)."
+**Context**: CONSTRUCTION PHASE - Unit 4 (`unit-4-sprint-capacity-overlap-ops`) - Code Generation Part 1 Approved -> Part 2 Generation
+
+---
+
+## Unit 4 Code Generation Complete — Approval Requested
+**Timestamp**: 2026-12-06T13:00:15Z
+**User Input**: "N/A (Unit 4 Code Generation Part 2: Steps 1-7)"
+**AI Response**: "Completed all 7 steps and marked all 6 stories (`US-12`..`US-15`, `US-24`, `US-25`) as `[x]` in `unit-4-sprint-capacity-overlap-ops-code-generation-plan.md`. Generated Privacy Masker & Ideal Burndown Rules, Sprints/Capacity/Copy/Atomic Move/My Work/Overlap/Analytics APIs, Daily Burndown Snapshot Worker (Lock 1003), PBT (`PROP-PRIV-01`, `PROP-BURN-01`) + API/Security tests, React 19 + Recharts 3.11.3 Frontend (`MyWorkOverlapPage`, `SprintCapacityPage` with Drag-to-Reassign, `AnalyticsDashboardPage`), and full Production Operations Packaging (`apps/api/Dockerfile`, `apps/web/Dockerfile`, `docker-compose.yml` 4 Core Containers + `--profile monitoring`, `docker-compose.dev.yml`, `infra/proxy/Caddyfile`, `infra/certs/generate-pg-certs.sh`, `infra/backup/{backup,restore}-postgres.sh`, `infra/monitoring/*`, `.github/workflows/ci.yml`, `ops-runbook.md`). Verified `corepack pnpm typecheck` (0 errors), `corepack pnpm build` (all 3 packages), `corepack pnpm test` (16/16 files, 62/62 tests passed), `FC_NUM_RUNS=250 corepack pnpm test:pbt` (8/8 files, 28/28 PBT tests passed), and `bash -n` on all infra scripts. Created `unit-4-summary.md`. Zero blocking findings. Presenting standardized 2-option completion message."
+**Context**: CONSTRUCTION PHASE - Unit 4 (`unit-4-sprint-capacity-overlap-ops`) - Code Generation Approval Gate
+
+---
+
+## Unit 4 Approved — Entering Build and Test Stage
+**Timestamp**: 2026-12-06T13:00:39Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 4 (`unit-4-sprint-capacity-overlap-ops`). Transitioning to the final Construction stage: Build and Test."
+**Context**: CONSTRUCTION PHASE - Unit 4 Approved -> Build and Test
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-12-06T13:05:00Z
+**Build Status**: Success (0 typecheck errors, all 3 packages built cleanly)
+**Test Status**: Pass (16/16 test files, 62/62 tests passed; 8/8 PBT files, 28/28 properties passed at FC_NUM_RUNS=250; `pnpm audit --audit-level=high` reported 0 known vulnerabilities after upgrading pinned packages; `bash -n` passed on all infra scripts)
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- security-test-instructions.md
+- build-and-test-summary.md
+
+---
+
+## AI-DLC Workflow Completed — Construction Phase Approved
+**Timestamp**: 2026-12-06T13:05:09Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved Build and Test. All Inception and Construction stages across all 4 Domain-Driven Units (`25/25 User Stories`) are 100% complete and verified (`62/62 tests`, `28/28 PBT @ 250 runs`, `0 known vulnerabilities`). Operations phase is a placeholder (with full Production Docker Compose, Caddy TLS, AES-256 Backup/Restore, Optional Monitoring, CI/CD, and IR/COE Runbook already packaged in Unit 4). AI-DLC workflow is complete."
+**Context**: AI-DLC Lifecycle Complete
+
+---

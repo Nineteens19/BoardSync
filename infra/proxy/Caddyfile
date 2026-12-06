@@ -1,0 +1,36 @@
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Security Headers (SECURITY-04)
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	# Structured JSON access logs for Loki/Promtail
+	log {
+		output stdout
+		format json
+	}
+
+	@api path /api/* /ws/* /healthz /readyz
+	reverse_proxy @api api:3000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+
+	# Deny external access to Prometheus /metrics
+	@metrics path /metrics
+	respond @metrics 403
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

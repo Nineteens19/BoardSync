@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Preferred Language**: Thai (ภาษาไทย สำหรับการวิเคราะห์ เอกสาร และการพูดคุยทั้งหมด โดยคงคำศัพท์เทคนิคมาตรฐานภาษาอังกฤษ)
 - **Start Date**: 2026-12-06T05:52:32Z
-- **Current Stage**: CONSTRUCTION - Unit 1 Complete (`v0.1.0`) — Ready for Unit 2 (`unit-2-identity-projects-rbac`)
+- **Current Stage**: COMPLETE — All AI-DLC Inception & Construction Stages Approved (Ready for Operations)
 
 ## Workspace State
 - **Existing Code**: No
@@ -44,17 +44,18 @@
 
 ### 🟢 CONSTRUCTION PHASE
 - [x] Unit 1 (`unit-1-shared-foundation`): Functional Design [x] -> NFR Req [x] -> NFR Design [x] -> Infra Design [x] -> Code Gen [x] (`v0.1.0`)
-- [ ] Unit 2 (`unit-2-identity-projects-rbac`): Ready to start Functional Design
-- [ ] Unit 3 (`unit-3-workitems-kanban-realtime`): Pending
-- [ ] Unit 4 (`unit-4-sprint-capacity-overlap-ops`): Pending
-- [ ] Build and Test - EXECUTE
+- [x] Unit 2 (`unit-2-identity-projects-rbac`): Functional Design [x] -> Code Gen [x]
+- [x] Unit 3 (`unit-3-workitems-kanban-realtime`): Functional Design [x] -> Code Gen [x]
+- [x] Unit 4 (`unit-4-sprint-capacity-overlap-ops`): Functional Design [x] -> Code Gen [x]
+- [x] Build and Test - COMPLETE (62/62 tests, 28/28 PBT @ 250 runs, 0 audit vulnerabilities)
 
 ### 🟡 OPERATIONS PHASE
-- [ ] Operations - PLACEHOLDER
+- [x] Operations - PLACEHOLDER (Production Ops Packaging, Docker Compose, Caddy TLS, AES-256 Backup/Restore, Optional Monitoring, CI/CD & IR/COE Runbook delivered in Unit 4)
 
 ## Current Status
-- **Lifecycle Phase**: CONSTRUCTION
-- **Active Unit**: `unit-2-identity-projects-rbac` (2 of 4 — Next)
-- **Last Completed**: Unit 1 (`unit-1-shared-foundation`) committed & tagged `v0.1.0`
-- **Next Stage**: Unit 2 (`unit-2-identity-projects-rbac`) Functional Design
-- **Status**: Checkpoint saved in Git (`v0.1.0`); ready to resume Unit 2 on user's next session
+- **Lifecycle Phase**: COMPLETE (INCEPTION + CONSTRUCTION 100% Approved; Operations Placeholder)
+- **Active Unit**: All 4 Units Complete (`25/25 User Stories`)
+- **Last Completed**: Build and Test Approved (`62/62 tests`, `28/28 PBT @ 250 runs`, `0 vulnerabilities`)
+- **Current Stage**: AI-DLC Workflow Complete — Ready for Production Release / Git Tagging
+- **Next Stage**: Optional Git commit, tag (`v1.0.0`), push to GitHub, or local Docker deployment
+- **Status**: Complete

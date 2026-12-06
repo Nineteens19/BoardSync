@@ -1,0 +1,149 @@
+{
+  "app": {
+    "title": "BoardSync",
+    "subtitle": "ระบบวางแผน Sprint และบอร์ด Kanban 2 มิติ",
+    "loading": "กำลังโหลดข้อมูล...",
+    "save": "บันทึก",
+    "cancel": "ยกเลิก",
+    "create": "สร้างใหม่",
+    "delete": "ลบ",
+    "logout": "ออกจากระบบ"
+  },
+  "nav": {
+    "myWork": "งานของฉัน (My Work)",
+    "projects": "โปรเจกต์ทั้งหมด",
+    "board": "บอร์ด Kanban 2 มิติ",
+    "backlog": "Backlog 4 ระดับ",
+    "sprints": "Sprint & Capacity",
+    "analytics": "กราฟ & Portfolio Rollup",
+    "hygiene": "ตรวจ Orphan & Hygiene",
+    "members": "สมาชิก & คำเชิญ",
+    "adminUsers": "จัดการผู้ใช้",
+    "adminTeams": "จัดการทีม",
+    "adminRoles": "Custom Role Matrix",
+    "adminAudit": "Audit Logs",
+    "security": "ความปลอดภัย & โปรไฟล์"
+  },
+  "viewMode": {
+    "MY_WORK": "มุมมอง: งานของฉัน",
+    "TEAM": "มุมมอง: ภาพรวมทีม",
+    "ALL_TEAMS": "มุมมอง: ภาพรวมข้ามทุกทีม"
+  },
+  "auth": {
+    "loginTitle": "เข้าสู่ระบบ BoardSync",
+    "loginDesc": "จัดการแผนงาน Sprint, บอร์ด 2 มิติ และภาระงานตามสิทธิ์ของคุณ",
+    "email": "อีเมล",
+    "password": "รหัสผ่าน",
+    "signIn": "เข้าสู่ระบบ",
+    "mfaEnrollTitle": "ตั้งค่า TOTP MFA (บังคับสำหรับผู้ดูแลระบบ)",
+    "mfaVerifyTitle": "ยืนยันตัวตนสองชั้น (TOTP MFA)",
+    "mfaCodeLabel": "รหัส 6 หลักจาก Authenticator App หรือ Recovery Code",
+    "mfaConfirmBtn": "ยืนยันและเปิดใช้งาน MFA",
+    "mfaVerifyBtn": "ยืนยันรหัส",
+    "recoveryCodesNotice": "กรุณาบันทึกรหัสกู้คืน (Recovery Codes) ด้านล่างไว้ในที่ปลอดภัย จะแสดงเพียงครั้งเดียว:"
+  },
+  "projects": {
+    "title": "โปรเจกต์ที่คุณมีสิทธิ์เข้าถึง",
+    "createBtn": "เปิด Project ใหม่",
+    "key": "รหัสโปรเจกต์ (Key)",
+    "name": "ชื่อโปรเจกต์",
+    "team": "ทีมเจ้าของ",
+    "description": "รายละเอียด",
+    "bugMode": "ระดับเริ่มต้นของ Bug",
+    "membersTitle": "สมาชิกและคำเชิญเข้าโปรเจกต์",
+    "inviteTitle": "เชิญสมาชิกเข้า Project",
+    "searchUser": "ค้นหาชื่อหรืออีเมลพนักงาน...",
+    "selectRole": "เลือกบทบาท (Role) ในโปรเจกต์",
+    "sendInvite": "ส่งคำเชิญ",
+    "pendingInvites": "คำเชิญที่รอตอบรับ",
+    "revoke": "ยกเลิกคำเชิญ",
+    "myInvitations": "คำเชิญเข้าโปรเจกต์ของคุณ",
+    "accept": "ตอบรับ",
+    "decline": "ปฏิเสธ",
+    "noInvitations": "ไม่มีคำเชิญที่รอการตอบรับ"
+  },
+  "rbac": {
+    "title": "จัดการ Custom Roles & Permission Matrix",
+    "createRole": "สร้าง Custom Role ใหม่",
+    "roleName": "ชื่อ Role",
+    "scopeType": "ขอบเขตบทบาท",
+    "visibilityScope": "ขอบเขตการมองเห็น (Visibility Scope)",
+    "vis_OWN_ONLY": "OWN_ONLY — เฉพาะงานของตนเอง",
+    "vis_TEAM_ONLY": "TEAM_ONLY — งานทั้งทีม/โปรเจกต์ที่สังกัด",
+    "vis_ALL_TEAMS": "ALL_TEAMS — ภาพรวมข้ามทุกทีม",
+    "systemBadge": "System Role",
+    "customBadge": "Custom Role"
+  },
+  "board": {
+    "searchPlaceholder": "ค้นหาการ์ด (Filter-Safe)...",
+    "laneCustom": "Swimlane: กำหนดเอง (Custom)",
+    "laneAssignee": "จัดกลุ่มตาม: ผู้รับผิดชอบ",
+    "laneParent": "จัดกลุ่มตาม: Story แม่",
+    "lanePriority": "จัดกลุ่มตาม: Priority",
+    "showStories": "แสดง Story บนบอร์ดด้วย",
+    "statusLive": "Live",
+    "statusSyncing": "กำลังซิงค์...",
+    "statusReconnecting": "กำลังเชื่อมต่อใหม่...",
+    "configure": "ตั้งค่า Columns & Swimlanes"
+  },
+  "backlog": {
+    "title": "โครงสร้าง Backlog 4 ระดับ",
+    "subtitle": "EPIC → FEATURE → STORY → TASK / BUG พร้อมกฎ Must-Link และแตก Task ย่อย",
+    "createItem": "สร้าง Work Item",
+    "splitTask": "แตก Task ย่อย",
+    "empty": "ยังไม่มี Work Item ในโปรเจกต์นี้"
+  },
+  "workItem": {
+    "detailsTab": "รายละเอียด",
+    "discussionTab": "สนทนา (Discussion)",
+    "historyTab": "ประวัติการแก้ไข (History)",
+    "title": "หัวข้องาน",
+    "state": "สถานะ",
+    "assignee": "ผู้รับผิดชอบ",
+    "priority": "ความสำคัญ",
+    "originalEstimate": "ประเมินตั้งต้น (ชม.)",
+    "completedWork": "ทำไปแล้ว (ชม.)",
+    "remainingWork": "คงเหลือ (ชม.)",
+    "plannedStart": "วันที่เริ่มวางแผน",
+    "dueDate": "วันครบกำหนด",
+    "commentPlaceholder": "พิมพ์ความคิดเห็นหรืออัปเดตงาน...",
+    "postComment": "ส่งความคิดเห็น",
+    "noComments": "ยังไม่มีความคิดเห็น",
+    "noHistory": "ยังไม่มีประวัติการเปลี่ยนแปลง"
+  },
+  "hygiene": {
+    "title": "ตรวจ Orphan & Hygiene Check (4 หมวด)",
+    "subtitle": "ตรวจหางานที่ขาด Parent, Sprint ไม่ตรงกับ Story แม่ หรือ Task ที่เหลือ 0 ชม. แต่ยังไม่ปิด",
+    "refresh": "ตรวจเช็กใหม่",
+    "allClean": "ยอดเยี่ยม! ไม่พบรายการผิดปกติในโปรเจกต์นี้",
+    "inspect": "เปิดแก้ไข"
+  },
+  "myWork": {
+    "title": "งานของฉัน (My Work) & ไทม์ไลน์ซ้อนทับข้ามโปรเจกต์",
+    "subtitle": "รวมงานที่ได้รับมอบหมายแยกตามโปรเจกต์ พร้อมแจ้งเตือนวันที่มีภาระงานเกินขีดจำกัดต่อวัน",
+    "days": "วัน",
+    "totalRemaining": "ชั่วโมงงานคงเหลือรวม",
+    "dailyCap": "ขีดจำกัดส่วนตัวต่อวัน",
+    "overlapDays": "วันที่มีงานชนข้ามโปรเจกต์",
+    "overloadedDays": "วันที่ภาระงานเกิน Cap",
+    "timelineTitle": "Cross-Project Work Overlap Timeline",
+    "groupedTitle": "รายการงานของฉันจัดกลุ่มตามโปรเจกต์",
+    "empty": "ยังไม่มีงานค้างที่มอบหมายให้คุณ"
+  },
+  "sprints": {
+    "title": "Sprint Planning & Capacity Balancing",
+    "subtitle": "คำนวณกำลังการผลิตรายบุคคล/ทีม, คัดลอก Capacity, ลากโอนงานบน Capacity Bar และย้าย Story พร้อม Task ลูก",
+    "createSprint": "สร้าง Sprint ใหม่",
+    "copyCapacity": "คัดลอก Capacity จาก Sprint ก่อน",
+    "teamSummary": "กำลังการผลิตรวมของทีม (Team Capacity vs Load)",
+    "dragTasksHint": "ลาก Task ไปวางบนแถบ Capacity Bar ของเพื่อนร่วมทีมเพื่อโอนงานทันที (Drag-to-Reassign)",
+    "atomicStoryMove": "ย้าย Story พร้อม Task ลูกทั้งหมดข้าม Sprint แบบ Atomic"
+  },
+  "analytics": {
+    "title": "Sprint Analytics & Portfolio Rollup",
+    "subtitle": "ติดตามกราฟ Burndown/Burnup, Team Velocity และความคืบหน้าระดับ Portfolio",
+    "burndownTitle": "Sprint Burndown & Burnup (Ideal + Live Projection)",
+    "velocityTitle": "Team Velocity (Committed vs Completed Story Points)",
+    "portfolioTitle": "Portfolio Rollup (EPIC → FEATURE → STORY)"
+  }
+}

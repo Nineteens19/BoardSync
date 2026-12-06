@@ -9,5 +9,6 @@ backups/
 infra/certs/*.key
 infra/certs/*.crt
 infra/certs/*.pem
+infra/certs/*.srl
 *.log
 .DS_Store

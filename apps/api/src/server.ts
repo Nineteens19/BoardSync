@@ -5,7 +5,8 @@ import { createDbPool } from './db/pool.js';
 async function main(): Promise<void> {
   const env = loadEnv();
   const { pool, db } = createDbPool(env);
-  const { app } = await buildApp({ env, pool, db });
+  const { app, eventBus } = await buildApp({ env, pool, db });
+  await eventBus.start();
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, 'Graceful shutdown initiated');

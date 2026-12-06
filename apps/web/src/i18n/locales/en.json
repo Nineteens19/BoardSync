@@ -1,0 +1,149 @@
+{
+  "app": {
+    "title": "BoardSync",
+    "subtitle": "Sprint Planning & 2D Kanban Platform",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "delete": "Delete",
+    "logout": "Sign Out"
+  },
+  "nav": {
+    "myWork": "My Work",
+    "projects": "Projects",
+    "board": "2D Kanban Board",
+    "backlog": "4-Level Backlog",
+    "sprints": "Sprint & Capacity",
+    "analytics": "Analytics & Rollup",
+    "hygiene": "Orphan & Hygiene",
+    "members": "Members & Invites",
+    "adminUsers": "Users",
+    "adminTeams": "Teams",
+    "adminRoles": "Custom Role Matrix",
+    "adminAudit": "Audit Logs",
+    "security": "Security & Profile"
+  },
+  "viewMode": {
+    "MY_WORK": "View: My Work",
+    "TEAM": "View: Team Overview",
+    "ALL_TEAMS": "View: Cross-Team Overview"
+  },
+  "auth": {
+    "loginTitle": "Sign in to BoardSync",
+    "loginDesc": "Plan sprints, track 2D Kanban boards, and manage cross-project workloads.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign In",
+    "mfaEnrollTitle": "Set Up TOTP MFA (Required for Admin)",
+    "mfaVerifyTitle": "Two-Factor Verification (TOTP MFA)",
+    "mfaCodeLabel": "6-digit Authenticator Code or Recovery Code",
+    "mfaConfirmBtn": "Confirm & Enable MFA",
+    "mfaVerifyBtn": "Verify Code",
+    "recoveryCodesNotice": "Save these recovery codes securely. They are shown only once:"
+  },
+  "projects": {
+    "title": "Accessible Projects",
+    "createBtn": "New Project",
+    "key": "Project Key",
+    "name": "Project Name",
+    "team": "Owner Team",
+    "description": "Description",
+    "bugMode": "Default Bug Level",
+    "membersTitle": "Project Members & Invitations",
+    "inviteTitle": "Invite Team Member",
+    "searchUser": "Search active users by name or email...",
+    "selectRole": "Project Role",
+    "sendInvite": "Send Invite",
+    "pendingInvites": "Pending Invitations",
+    "revoke": "Revoke",
+    "myInvitations": "Your Project Invitations",
+    "accept": "Accept",
+    "decline": "Decline",
+    "noInvitations": "No pending invitations"
+  },
+  "rbac": {
+    "title": "Custom Roles & Permission Matrix",
+    "createRole": "Create Custom Role",
+    "roleName": "Role Name",
+    "scopeType": "Role Scope",
+    "visibilityScope": "Visibility Scope",
+    "vis_OWN_ONLY": "OWN_ONLY — Assigned Work Only",
+    "vis_TEAM_ONLY": "TEAM_ONLY — Member Team / Project Board",
+    "vis_ALL_TEAMS": "ALL_TEAMS — Cross-Team Overview",
+    "systemBadge": "System Role",
+    "customBadge": "Custom Role"
+  },
+  "board": {
+    "searchPlaceholder": "Filter-safe card search...",
+    "laneCustom": "Swimlane: Custom",
+    "laneAssignee": "Group by: Assignee",
+    "laneParent": "Group by: Parent Story",
+    "lanePriority": "Group by: Priority",
+    "showStories": "Also show Stories",
+    "statusLive": "Live",
+    "statusSyncing": "Syncing...",
+    "statusReconnecting": "Reconnecting...",
+    "configure": "Configure Columns & Swimlanes"
+  },
+  "backlog": {
+    "title": "4-Level Work Item Backlog",
+    "subtitle": "EPIC → FEATURE → STORY → TASK / BUG with Must-Link rules and task breakdown",
+    "createItem": "New Work Item",
+    "splitTask": "Split Task",
+    "empty": "No work items in this project yet."
+  },
+  "workItem": {
+    "detailsTab": "Details",
+    "discussionTab": "Discussion",
+    "historyTab": "History",
+    "title": "Title",
+    "state": "State",
+    "assignee": "Assignee",
+    "priority": "Priority",
+    "originalEstimate": "Original Est. (h)",
+    "completedWork": "Completed (h)",
+    "remainingWork": "Remaining (h)",
+    "plannedStart": "Planned Start",
+    "dueDate": "Due Date",
+    "commentPlaceholder": "Add a comment or status update...",
+    "postComment": "Post Comment",
+    "noComments": "No comments yet.",
+    "noHistory": "No field history recorded yet."
+  },
+  "hygiene": {
+    "title": "Orphan & Hygiene Check (4 Categories)",
+    "subtitle": "Detects missing parents, unlinked stories/bugs, sprint mismatches, and zero-remaining open tasks",
+    "refresh": "Re-scan",
+    "allClean": "All clean! No hygiene issues detected.",
+    "inspect": "Inspect"
+  },
+  "myWork": {
+    "title": "My Work & Cross-Project Overlap Timeline",
+    "subtitle": "All assigned work grouped by project with daily overload & multi-project collision alerts",
+    "days": "days",
+    "totalRemaining": "Total Remaining Work",
+    "dailyCap": "Personal Daily Cap",
+    "overlapDays": "Multi-Project Overlap Days",
+    "overloadedDays": "Overloaded Days (> Cap)",
+    "timelineTitle": "Cross-Project Work Overlap Timeline",
+    "groupedTitle": "Assigned Work Grouped by Project",
+    "empty": "You have no open assigned work items."
+  },
+  "sprints": {
+    "title": "Sprint Planning & Capacity Balancing",
+    "subtitle": "Compute net capacity vs workload, copy previous capacity, drag-to-reassign, and atomically move stories",
+    "createSprint": "New Sprint",
+    "copyCapacity": "Copy Previous Capacity",
+    "teamSummary": "Team Capacity Summary (Load vs Net Capacity)",
+    "dragTasksHint": "Drag any task onto a member capacity bar to reassign immediately",
+    "atomicStoryMove": "Atomic Story + Child Tasks Sprint Move"
+  },
+  "analytics": {
+    "title": "Sprint Analytics & Portfolio Rollup",
+    "subtitle": "Track Sprint Burndown/Burnup, Team Velocity, and cross-project Portfolio Rollup",
+    "burndownTitle": "Sprint Burndown & Burnup (Ideal + Live Projection)",
+    "velocityTitle": "Team Velocity (Committed vs Completed Story Points)",
+    "portfolioTitle": "Portfolio Rollup (EPIC → FEATURE → STORY)"
+  }
+}

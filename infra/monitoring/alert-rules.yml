@@ -1,0 +1,30 @@
+groups:
+  - name: boardsync_slo_alerts
+    rules:
+      - alert: BoardSyncHigh5xxRate
+        expr: |
+          sum(rate(boardsync_http_requests_total{status_code=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(boardsync_http_requests_total[5m])), 1) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "BoardSync API 5xx error rate > 2% for 5 minutes"
+
+      - alert: BoardSyncHighLatencyP95
+        expr: |
+          histogram_quantile(0.95, sum(rate(boardsync_http_request_duration_seconds_bucket[5m])) by (le)) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BoardSync API p95 latency > 1s"
+
+      - alert: BoardSyncApiDown
+        expr: up{job="boardsync_api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "BoardSync API target is unreachable"

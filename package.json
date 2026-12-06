@@ -12,10 +12,11 @@
     "test": "vitest run",
     "test:unit": "vitest run --exclude '**/*.pbt.test.ts'",
     "test:pbt": "vitest run .pbt.test.",
-    "db:migrate": "corepack pnpm --filter @boardsync/api db:migrate"
+    "db:migrate": "corepack pnpm --filter @boardsync/api db:migrate",
+    "db:bootstrap-admin": "corepack pnpm --filter @boardsync/api db:bootstrap-admin"
   },
   "devDependencies": {
     "typescript": "5.8.2",
-    "vitest": "3.0.9"
+    "vitest": "4.1.12"
   }
 }
