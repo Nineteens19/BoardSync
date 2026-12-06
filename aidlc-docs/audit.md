@@ -392,3 +392,27 @@
 **Context**: CONSTRUCTION PHASE - Unit 1 Checkpoint -> Git Commit & Tag `v0.1.0`
 
 ---
+
+## Remote GitHub Repository Creation & Push (Blocked)
+**Timestamp**: 2026-12-06T07:03:01Z
+**User Input**: "creaate repo push ได้เลย"
+**AI Response**: "Checked `gh` CLI (`gh not found`), `git remote -v` (no remote configured), `~/.ssh` (no SSH key pair), and installed/marketplace plugins (no GitHub plugin). Cannot create remote repository or push without GitHub authentication/CLI or a target repository URL. Reporting block and providing exact next steps to the user."
+**Context**: Git Remote Creation & Push Blocked
+
+---
+
+## Remote Tooling Check (Blocked)
+**Timestamp**: 2026-12-06T07:03:58Z
+**User Input**: "อนุญาติให้สร้าง"
+**AI Response**: "Checked `brew` and `gh` in PATH, `/opt/homebrew/bin`, and `/usr/local/bin` — neither `brew` nor `gh` is installed on the machine. Without an authenticated GitHub CLI or browser/API token, creating a remote GitHub repository cannot proceed automatically. Asking user to either create the empty repo on GitHub and provide its URL, or install & authenticate `gh`."
+**Context**: Git Remote Creation Blocked (Missing Homebrew & gh CLI)
+
+---
+
+## Remote Repository Provided & Push
+**Timestamp**: 2026-12-06T07:05:33Z
+**User Input**: "https://github.com/Nineteens19/BoardSync.git"
+**AI Response**: "Added remote `origin` (`https://github.com/Nineteens19/BoardSync.git`), recorded audit entry, and executing `git push -u origin main --tags`."
+**Context**: Git Remote Setup & Push to GitHub
+
+---
