@@ -61,6 +61,7 @@ export const createProjectSchema = z
     name: z.string().trim().min(2).max(150),
     description: z.string().trim().max(5000).default(''),
     defaultBugMode: z.enum(['TASK_LEVEL', 'STORY_LEVEL']).default('TASK_LEVEL'),
+    syncTeamMembers: z.boolean().optional().default(true),
     targetStartDate: isoDateSchema.nullable().optional(),
     targetEndDate: isoDateSchema.nullable().optional(),
   })

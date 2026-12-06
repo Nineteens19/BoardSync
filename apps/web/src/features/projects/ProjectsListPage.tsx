@@ -11,6 +11,7 @@ import { toast } from '../../stores/toast.store.js';
 interface TeamOption {
   id: string;
   name: string;
+  memberCount?: number;
 }
 
 export function ProjectsListPage() {
@@ -25,7 +26,10 @@ export function ProjectsListPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [defaultBugMode, setDefaultBugMode] = useState<'TASK_LEVEL' | 'STORY_LEVEL'>('TASK_LEVEL');
+  const [syncTeamMembers, setSyncTeamMembers] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const selectedTeamObj = teams.find((tm) => tm.id === teamId);
 
   const canCreateProject =
     PolicyEvaluator.hasPermission(policy, 'project.create') ||
@@ -45,12 +49,28 @@ export function ProjectsListPage() {
     e.preventDefault();
     setError(null);
     try {
-      await apiRequest('/api/v1/projects', {
-        method: 'POST',
-        body: JSON.stringify({ teamId, projectKey, name, description, defaultBugMode }),
-      });
+      const res = await apiRequest<{ project?: { syncedMemberCount?: number } }>(
+        '/api/v1/projects',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            teamId,
+            projectKey,
+            name,
+            description,
+            defaultBugMode,
+            syncTeamMembers,
+          }),
+        },
+      );
       setShowCreate(false);
-      toast.success('สร้างโปรเจกต์ใหม่เรียบร้อยแล้ว', `[${projectKey}] ${name}`);
+      const syncedCount = res.project?.syncedMemberCount ?? 0;
+      toast.success(
+        'สร้างโปรเจกต์ใหม่เรียบร้อยแล้ว',
+        syncedCount > 0
+          ? `[${projectKey}] ${name} • เพิ่มสมาชิกจากทีมอัตโนมัติ ${syncedCount} คน`
+          : `[${projectKey}] ${name}`,
+      );
       setProjectKey('');
       setName('');
       setDescription('');
@@ -108,6 +128,7 @@ export function ProjectsListPage() {
                 {teams.map((tm) => (
                   <option key={tm.id} value={tm.id}>
                     {tm.name}
+                    {typeof tm.memberCount === 'number' ? ` (${tm.memberCount} คน)` : ''}
                   </option>
                 ))}
               </select>
@@ -136,6 +157,21 @@ export function ProjectsListPage() {
               </select>
             </div>
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2.5 text-xs font-medium text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200">
+            <input
+              type="checkbox"
+              checked={syncTeamMembers}
+              onChange={(e) => setSyncTeamMembers(e.target.checked)}
+              className="h-4 w-4 rounded border-indigo-300 text-indigo-600"
+            />
+            <span>
+              ดึงสมาชิกทั้งหมดในทีมเจ้าของเข้าโปรเจกต์นี้ทันที
+              {selectedTeamObj && typeof selectedTeamObj.memberCount === 'number'
+                ? ` (${selectedTeamObj.name}: ${selectedTeamObj.memberCount} คน)`
+                : ''}
+            </span>
+          </label>
 
           <div>
             <label className="mb-1 block text-xs font-medium">{t('projects.name')}</label>

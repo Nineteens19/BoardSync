@@ -43,6 +43,11 @@ const respondInvitationSchema = z.object({
   decision: z.enum(['ACCEPTED', 'DECLINED']),
 });
 
+const addProjectTeamSchema = z.object({
+  teamId: uuidSchema,
+  roleId: uuidSchema.optional(),
+});
+
 export async function registerProjectRoutes(
   app: FastifyInstance,
   authService: AuthService,
@@ -238,6 +243,7 @@ export async function registerProjectRoutes(
       name: string;
       description: string;
       defaultBugMode: 'TASK_LEVEL' | 'STORY_LEVEL';
+      syncTeamMembers?: boolean;
       targetStartDate?: string | null;
       targetEndDate?: string | null;
     } = {
@@ -246,6 +252,7 @@ export async function registerProjectRoutes(
       name: body.name,
       description: body.description,
       defaultBugMode: body.defaultBugMode,
+      syncTeamMembers: body.syncTeamMembers,
     };
     if (body.targetStartDate !== undefined) projectInput.targetStartDate = body.targetStartDate;
     if (body.targetEndDate !== undefined) projectInput.targetEndDate = body.targetEndDate;
@@ -266,6 +273,24 @@ export async function registerProjectRoutes(
       const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
       const members = await projectsService.listProjectMembers(request.auth!.policy, projectId);
       return reply.status(200).send({ members });
+    },
+  );
+
+  app.post(
+    '/api/v1/projects/:projectId/members/team',
+    { preHandler: [requireAuth, requireInviteInProject] },
+    async (request, reply) => {
+      const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
+      const body = addProjectTeamSchema.parse(request.body);
+      const result = await projectsService.addTeamMembersToProject(
+        request.auth!.userId,
+        request.auth!.policy,
+        projectId,
+        body,
+        request.id,
+        request.ip,
+      );
+      return reply.status(200).send(result);
     },
   );
 

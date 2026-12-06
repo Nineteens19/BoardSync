@@ -1,5 +1,5 @@
 import { PolicyEvaluator, type PermissionKey, type VisibilityScope } from '@boardsync/shared';
-import { Search, Send, Trash2, UserCheck, UsersRound } from 'lucide-react';
+import { Building2, Search, Send, Trash2, UserCheck, Users, UsersRound } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -40,6 +40,12 @@ interface RoleItem {
   permissions: PermissionKey[];
 }
 
+interface TeamOption {
+  id: string;
+  name: string;
+  memberCount?: number;
+}
+
 function formatVisibilityLabel(scope: string, isTh: boolean): string {
   if (scope === 'OWN_ONLY') return isTh ? 'เฉพาะงานของตนเอง' : 'Own Work Only';
   if (scope === 'TEAM_ONLY') return isTh ? 'ทั้งทีม / โปรเจกต์นี้' : 'Team / Project';
@@ -58,6 +64,11 @@ export function ProjectMembersInvitePage() {
   const [members, setMembers] = useState<ProjectMemberRow[]>([]);
   const [invitations, setInvitations] = useState<InvitationRow[]>([]);
   const [roles, setRoles] = useState<RoleItem[]>([]);
+  const [teams, setTeams] = useState<TeamOption[]>([]);
+  const [selectedTeamId, setSelectedTeamId] = useState('');
+  const [teamOverrideRoleId, setTeamOverrideRoleId] = useState('');
+  const [addingTeam, setAddingTeam] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [directory, setDirectory] = useState<DirectoryUser[]>([]);
   const [selectedUserId, setSelectedUserId] = useState('');
@@ -69,11 +80,15 @@ export function ProjectMembersInvitePage() {
 
   const loadData = useCallback(async () => {
     if (!projectId) return;
-    const [mRes, rRes] = await Promise.all([
+    const [mRes, rRes, tRes] = await Promise.all([
       apiRequest<{ members: ProjectMemberRow[] }>(`/api/v1/projects/${projectId}/members`),
       apiRequest<{ roles: RoleItem[] }>('/api/v1/roles'),
+      apiRequest<{ teams: TeamOption[] }>('/api/v1/teams').catch(() => ({ teams: [] })),
     ]);
     setMembers(mRes.members);
+    setTeams(tRes.teams);
+    if (tRes.teams[0] && !selectedTeamId) setSelectedTeamId(tRes.teams[0].id);
+
     const assignable = rRes.roles.filter(
       (r) =>
         r.scopeType === 'PROJECT' &&
@@ -88,7 +103,7 @@ export function ProjectMembersInvitePage() {
       );
       setInvitations(invRes.invitations);
     }
-  }, [projectId, policy, canInvite, selectedRoleId]);
+  }, [projectId, policy, canInvite, selectedRoleId, selectedTeamId]);
 
   useEffect(() => {
     if (projectId) setActiveProject(projectId);
@@ -103,6 +118,62 @@ export function ProjectMembersInvitePage() {
       .then((res) => setDirectory(res.users))
       .catch(() => undefined);
   }, [searchQuery, canInvite]);
+
+  const handleAddTeam = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!selectedTeamId) return;
+    setError(null);
+    setMessage(null);
+    setAddingTeam(true);
+    try {
+      const res = await apiRequest<{
+        teamName: string;
+        addedCount: number;
+        skippedCount: number;
+        totalTeamMembers: number;
+      }>(`/api/v1/projects/${projectId}/members/team`, {
+        method: 'POST',
+        body: JSON.stringify({
+          teamId: selectedTeamId,
+          ...(teamOverrideRoleId ? { roleId: teamOverrideRoleId } : {}),
+        }),
+      });
+
+      if (res.totalTeamMembers === 0) {
+        const warnMsg = isTh
+          ? `ทีม "${res.teamName}" ยังไม่มีสมาชิก — กรุณาเพิ่มสมาชิกที่หน้าจัดการทีมก่อน`
+          : `Team "${res.teamName}" has no members yet.`;
+        setError(warnMsg);
+        toast.warning(isTh ? 'ทีมนี้ยังไม่มีสมาชิก' : 'Team has no members', warnMsg);
+      } else if (res.addedCount === 0) {
+        const infoMsg = isTh
+          ? `สมาชิกทั้งหมดของทีม "${res.teamName}" (${res.skippedCount} คน) อยู่ในโปรเจกต์นี้แล้ว`
+          : `All ${res.skippedCount} members of "${res.teamName}" are already in this project.`;
+        setMessage(infoMsg);
+        toast.info(isTh ? 'สมาชิกครบแล้ว' : 'Already members', infoMsg);
+      } else {
+        const okDetail = isTh
+          ? `เพิ่มใหม่ ${res.addedCount} คน${res.skippedCount > 0 ? ` (อยู่ในโปรเจกต์แล้ว ${res.skippedCount} คน)` : ''}`
+          : `Added ${res.addedCount} member(s)${res.skippedCount > 0 ? ` (${res.skippedCount} already present)` : ''}`;
+        setMessage(
+          isTh
+            ? `เพิ่มสมาชิกจากทีม "${res.teamName}" เรียบร้อยแล้ว — ${okDetail}`
+            : `Added team "${res.teamName}" — ${okDetail}`,
+        );
+        toast.success(
+          isTh ? `เพิ่มสมาชิกยกทีม "${res.teamName}" เรียบร้อยแล้ว` : `Added team "${res.teamName}"`,
+          okDetail,
+        );
+      }
+      await loadData();
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Failed to add team members.';
+      setError(msg);
+      toast.error(isTh ? 'เพิ่มสมาชิกยกทีมไม่สำเร็จ' : 'Failed to add team', msg);
+    } finally {
+      setAddingTeam(false);
+    }
+  };
 
   const handleInvite = async (e: FormEvent) => {
     e.preventDefault();
@@ -165,98 +236,191 @@ export function ProjectMembersInvitePage() {
       </div>
 
       {canInvite && (
-        <form
-          onSubmit={handleInvite}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
-        >
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <UsersRound className="h-4 w-4 text-indigo-600" />
-            {t('projects.inviteTitle')}
-          </div>
-
+        <div className="space-y-4">
           {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               {error}
             </div>
           )}
           {message && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
               {message}
             </div>
           )}
 
-          {/* Evenly aligned 2x2 / 4-column grid with matching labels and h-10 controls */}
-          <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-12">
-            <div className="md:col-span-3">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                {isTh ? 'ค้นหาพนักงาน' : 'Filter Directory'}
-              </label>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <input
-                  data-testid="invite-user-search-input"
-                  type="text"
-                  placeholder={t('projects.searchUser')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-                />
+          {/* Card 1: Add Entire Team at once */}
+          <form
+            onSubmit={(e) => void handleAddTeam(e)}
+            className="space-y-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-2xs dark:border-indigo-900/60 dark:bg-indigo-950/20"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <Building2 className="h-4 w-4 text-indigo-600" />
+                {isTh ? 'เพิ่มสมาชิกยกทีมเข้าโปรเจกต์ (Add Entire Team)' : 'Add Entire Team'}
+              </div>
+              <span className="text-xs text-slate-500">
+                {isTh
+                  ? 'ดึงพนักงานทุกคนในทีมที่เลือกเข้าโปรเจกต์ทันทีในคลิกเดียว'
+                  : 'Add all active members of a team to this project in one click.'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {isTh ? 'เลือกทีม' : 'Select Team'}
+                </label>
+                <select
+                  data-testid="invite-team-select"
+                  required
+                  value={selectedTeamId}
+                  onChange={(e) => setSelectedTeamId(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs focus:border-indigo-400 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+                >
+                  {teams.length === 0 ? (
+                    <option value="">{isTh ? '— ยังไม่มีทีมในระบบ —' : '— No teams —'}</option>
+                  ) : (
+                    teams.map((tm) => (
+                      <option key={tm.id} value={tm.id}>
+                        {tm.name} ({tm.memberCount ?? 0} {isTh ? 'คน' : 'members'})
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              <div className="md:col-span-4">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {isTh ? 'บทบาทในโปรเจกต์นี้' : 'Project Role'}
+                </label>
+                <select
+                  value={teamOverrideRoleId}
+                  onChange={(e) => setTeamOverrideRoleId(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs focus:border-indigo-400 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+                >
+                  <option value="">
+                    {isTh
+                      ? '— ใช้บทบาทเดิมของแต่ละคนในทีม (แนะนำ) —'
+                      : '— Keep each member’s Team Role (Recommended) —'}
+                  </option>
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} ({formatVisibilityLabel(r.visibilityScope, isTh)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-3">
+                <button
+                  data-testid="invite-team-submit-button"
+                  type="submit"
+                  disabled={addingTeam || !selectedTeamId}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  <Users className="h-4 w-4" />
+                  {addingTeam
+                    ? isTh
+                      ? 'กำลังเพิ่ม...'
+                      : 'Adding...'
+                    : isTh
+                      ? 'เพิ่มยกทีมเข้าโปรเจกต์'
+                      : 'Add Whole Team'}
+                </button>
               </div>
             </div>
+          </form>
 
-            <div className="md:col-span-4">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                {isTh ? 'เลือกผู้ใช้งานที่จะเชิญ' : 'Select User'}
-              </label>
-              <select
-                required
-                value={selectedUserId}
-                onChange={(e) => setSelectedUserId(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-              >
-                <option value="">
-                  {isTh ? '— เลือกรายชื่อพนักงาน —' : '— Select User —'}
-                </option>
-                {directory.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.displayName} ({u.email})
+          {/* Card 2: Invite Individual Member (for cross-team / ad-hoc collaborators) */}
+          <form
+            onSubmit={handleInvite}
+            className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <UsersRound className="h-4 w-4 text-indigo-600" />
+                {t('projects.inviteTitle')}
+              </div>
+              <span className="text-xs text-slate-400">
+                {isTh
+                  ? 'สำหรับเชิญพนักงานนอกทีมหรือผู้ช่วยเฉพาะกิจเป็นรายคน'
+                  : 'For inviting individual cross-team collaborators'}
+              </span>
+            </div>
+
+            {/* Evenly aligned 12-column grid with matching labels and h-10 controls */}
+            <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-12">
+              <div className="md:col-span-3">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  {isTh ? 'ค้นหาพนักงาน' : 'Filter Directory'}
+                </label>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    data-testid="invite-user-search-input"
+                    type="text"
+                    placeholder={t('projects.searchUser')}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+              </div>
+
+              <div className="md:col-span-4">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  {isTh ? 'เลือกผู้ใช้งานที่จะเชิญ' : 'Select User'}
+                </label>
+                <select
+                  required
+                  value={selectedUserId}
+                  onChange={(e) => setSelectedUserId(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="">
+                    {isTh ? '— เลือกรายชื่อพนักงาน —' : '— Select User —'}
                   </option>
-                ))}
-              </select>
-            </div>
+                  {directory.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.displayName} ({u.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="md:col-span-3">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                {t('projects.selectRole')}
-              </label>
-              <select
-                data-testid="invite-role-select"
-                required
-                value={selectedRoleId}
-                onChange={(e) => setSelectedRoleId(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
-              >
-                {roles.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} ({formatVisibilityLabel(r.visibilityScope, isTh)})
-                  </option>
-                ))}
-              </select>
-            </div>
+              <div className="md:col-span-3">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  {t('projects.selectRole')}
+                </label>
+                <select
+                  data-testid="invite-role-select"
+                  required
+                  value={selectedRoleId}
+                  onChange={(e) => setSelectedRoleId(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                >
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} ({formatVisibilityLabel(r.visibilityScope, isTh)})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="md:col-span-2">
-              <button
-                data-testid="invite-send-button"
-                type="submit"
-                disabled={!selectedUserId || !selectedRoleId}
-                className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
-              >
-                <Send className="h-3.5 w-3.5" />
-                {t('projects.sendInvite')}
-              </button>
+              <div className="md:col-span-2">
+                <button
+                  data-testid="invite-send-button"
+                  type="submit"
+                  disabled={!selectedUserId || !selectedRoleId}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-indigo-600 bg-white px-4 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-50 disabled:opacity-50 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/40"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  {t('projects.sendInvite')}
+                </button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       )}
 
       {/* Members Table */}

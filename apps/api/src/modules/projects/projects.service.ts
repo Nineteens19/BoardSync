@@ -520,6 +520,7 @@ export class ProjectsService {
       name: string;
       description: string;
       defaultBugMode: 'TASK_LEVEL' | 'STORY_LEVEL';
+      syncTeamMembers?: boolean;
       targetStartDate?: string | null;
       targetEndDate?: string | null;
     },
@@ -590,6 +591,42 @@ export class ProjectsService {
         roleId: pmRole.id,
       });
 
+      // Automatically include active members of the owner Team when syncTeamMembers is enabled
+      let syncedMemberCount = 0;
+      if (input.syncTeamMembers !== false) {
+        const ownerTeamMembers = await tx
+          .select({
+            userId: teamMembers.userId,
+            roleId: teamMembers.roleId,
+          })
+          .from(teamMembers)
+          .innerJoin(users, eq(teamMembers.userId, users.id))
+          .where(
+            and(
+              eq(teamMembers.teamId, input.teamId),
+              eq(users.isActive, true),
+              isNull(users.deletedAt),
+            ),
+          );
+
+        const toInsert = ownerTeamMembers
+          .filter((m) => m.userId !== actorId)
+          .map((m) => ({
+            projectId: proj!.id,
+            userId: m.userId,
+            roleId: m.roleId,
+          }));
+
+        if (toInsert.length > 0) {
+          const inserted = await tx
+            .insert(projectMembers)
+            .values(toInsert)
+            .onConflictDoNothing({ target: [projectMembers.projectId, projectMembers.userId] })
+            .returning({ userId: projectMembers.userId });
+          syncedMemberCount = inserted.length;
+        }
+      }
+
       // Seed default 2D Kanban columns and swimlanes
       await tx.insert(boardColumns).values([
         { projectId: proj!.id, name: 'To Do', wipLimit: 0, sortOrder: 0, mappedState: 'NEW' },
@@ -603,7 +640,7 @@ export class ProjectsService {
         { projectId: proj!.id, name: 'Standard', sortOrder: 1, isDefault: true },
       ]);
 
-      return proj!;
+      return { ...proj!, syncedMemberCount };
     });
 
     await this.auditService.record({
@@ -619,6 +656,128 @@ export class ProjectsService {
     });
 
     return created;
+  }
+
+  async addTeamMembersToProject(
+    actorId: string,
+    actorPolicy: EffectivePolicy,
+    projectId: string,
+    input: { teamId: string; roleId?: string | undefined },
+    correlationId: string,
+    ipAddress: string,
+  ) {
+    const [proj] = await this.db
+      .select({ id: projects.id, name: projects.name })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+      .limit(1);
+    if (!proj) throw notFound('Project not found.');
+
+    const [team] = await this.db
+      .select({ id: teams.id, name: teams.name })
+      .from(teams)
+      .where(and(eq(teams.id, input.teamId), isNull(teams.deletedAt)))
+      .limit(1);
+    if (!team) throw notFound('Team not found.');
+
+    const activeTeamMembers = await this.db
+      .select({
+        userId: teamMembers.userId,
+        roleId: teamMembers.roleId,
+      })
+      .from(teamMembers)
+      .innerJoin(users, eq(teamMembers.userId, users.id))
+      .where(
+        and(
+          eq(teamMembers.teamId, input.teamId),
+          eq(users.isActive, true),
+          isNull(users.deletedAt),
+        ),
+      );
+
+    if (activeTeamMembers.length === 0) {
+      return {
+        teamId: team.id,
+        teamName: team.name,
+        addedCount: 0,
+        skippedCount: 0,
+        totalTeamMembers: 0,
+      };
+    }
+
+    // Validate anti-privilege-escalation for target role(s)
+    const uniqueRoleIds = new Set<string>(
+      input.roleId ? [input.roleId] : activeTeamMembers.map((m) => m.roleId),
+    );
+    for (const rId of uniqueRoleIds) {
+      const targetRole = await this.rbacService.getRoleWithPermissions(rId);
+      if (!targetRole) throw notFound('Selected role not found.');
+      if (
+        !PolicyEvaluator.canAssignRole(
+          actorPolicy,
+          targetRole.permissions,
+          targetRole.visibilityScope,
+          projectId,
+        )
+      ) {
+        throw forbidden(
+          'PRIVILEGE_ESCALATION_DENIED',
+          'Cannot assign a role with higher privileges than your own.',
+        );
+      }
+    }
+
+    const existingMembers = await this.db
+      .select({ userId: projectMembers.userId })
+      .from(projectMembers)
+      .where(eq(projectMembers.projectId, projectId));
+    const existingSet = new Set(existingMembers.map((m) => m.userId));
+
+    const toInsert = activeTeamMembers
+      .filter((m) => !existingSet.has(m.userId))
+      .map((m) => ({
+        projectId,
+        userId: m.userId,
+        roleId: input.roleId ?? m.roleId,
+      }));
+
+    let addedCount = 0;
+    if (toInsert.length > 0) {
+      const inserted = await this.db
+        .insert(projectMembers)
+        .values(toInsert)
+        .onConflictDoNothing({ target: [projectMembers.projectId, projectMembers.userId] })
+        .returning({ userId: projectMembers.userId });
+      addedCount = inserted.length;
+    }
+
+    const skippedCount = activeTeamMembers.length - addedCount;
+
+    await this.auditService.record({
+      actorId,
+      eventCategory: 'PROJECT',
+      action: 'PROJECT_TEAM_ADDED',
+      resourceType: 'project',
+      resourceId: projectId,
+      correlationId,
+      ipAddress,
+      afterState: {
+        teamId: team.id,
+        teamName: team.name,
+        overrideRoleId: input.roleId ?? null,
+        addedCount,
+        skippedCount,
+      },
+      severity: 'INFO',
+    });
+
+    return {
+      teamId: team.id,
+      teamName: team.name,
+      addedCount,
+      skippedCount,
+      totalTeamMembers: activeTeamMembers.length,
+    };
   }
 
   async listProjectMembers(actorPolicy: EffectivePolicy, projectId: string) {
