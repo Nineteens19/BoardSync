@@ -137,6 +137,12 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
+      - name: Verify Tailscale connectivity
+        if: ${{ env.HAS_TAILSCALE == 'true' }}
+        run: |
+          tailscale status
+          tailscale ping -c 3 --timeout=5s "${{ secrets.SERVER_HOST }}"
+
       - name: Pull latest images, migrate DB & restart stack on server
         uses: appleboy/ssh-action@v1.2.2
         env:
@@ -151,7 +157,6 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SERVER_PORT || 22 }}
           envs: GHCR_USERNAME,GHCR_TOKEN,DEPLOY_PATH,IMAGE_TAG,REPO_OWNER
-          script_stop: true
           script: |
             set -euo pipefail
 
