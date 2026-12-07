@@ -141,7 +141,7 @@ jobs:
         if: ${{ env.HAS_TAILSCALE == 'true' }}
         run: |
           tailscale status
-          tailscale ping -c 3 --timeout=5s "${{ secrets.SERVER_HOST }}"
+          tailscale ping --until-direct=false -c 1 --timeout=10s "${{ secrets.SERVER_HOST }}"
 
       - name: Pull latest images, migrate DB & restart stack on server
         uses: appleboy/ssh-action@v1.2.2
