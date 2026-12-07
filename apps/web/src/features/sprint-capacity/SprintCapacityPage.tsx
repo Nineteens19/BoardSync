@@ -6,6 +6,7 @@ import {
 import {
   AlertTriangle,
   ArrowDownToLine,
+  ArrowUpRight,
   Calendar,
   Copy,
   GripVertical,
@@ -20,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api-client.js';
 import {
   BlurFade,
@@ -137,6 +138,7 @@ function MemberCapacityBarDropTarget({
   activity,
   metric,
   externalBusy,
+  isTh,
 }: {
   userId: string;
   displayName: string;
@@ -147,6 +149,7 @@ function MemberCapacityBarDropTarget({
     overloadedDaysCount: number;
     externalRemainingHours: number;
   };
+  isTh: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [isOver, setIsOver] = useState(false);
@@ -194,15 +197,34 @@ function MemberCapacityBarDropTarget({
             {externalBusy?.hasExternalOverlap && (
               <span
                 data-testid="capacity-external-busy-badge"
-                title="Privacy-preserving indicator: member has overlapping commitments in other projects"
+                title={
+                  isTh
+                    ? 'ตัวชี้วัดแบบรักษาความเป็นส่วนตัว: สมาชิกมีภาระงานชนอยู่ในโปรเจกต์อื่น'
+                    : 'Privacy-preserving indicator: member has overlapping commitments in other projects'
+                }
                 className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
               >
                 <ShieldAlert className="h-3 w-3" />
-                External Busy (+{externalBusy.externalRemainingHours}h)
+                External Busy (+{externalBusy.externalRemainingHours}h
+                {externalBusy.overloadedDaysCount > 0
+                  ? isTh
+                    ? ` • ล้น ${externalBusy.overloadedDaysCount} วัน`
+                    : ` • Over ${externalBusy.overloadedDaysCount}d`
+                  : ''}
+                )
               </span>
             )}
           </div>
-          <div className="mt-0.5 text-[11px] text-zinc-500">{activity}</div>
+          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-zinc-500">
+            <span>{activity}</span>
+            <Link
+              to={`/my-work?tab=team&member=${userId}`}
+              className="inline-flex items-center gap-0.5 font-semibold text-cerulean-600 hover:underline dark:text-cerulean-400"
+            >
+              {isTh ? 'ดู Overlap รายวัน' : 'Daily Overlap'}
+              <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          </div>
         </div>
         <span
           className={`font-mono text-xs font-bold ${
@@ -228,7 +250,9 @@ function MemberCapacityBarDropTarget({
 
       {isOver && (
         <div className="mt-2 text-[11px] font-semibold text-cerulean-700 dark:text-cerulean-300">
-          ปล่อยการ์ดที่นี่เพื่อโอนงานให้ {displayName} ทันที
+          {isTh
+            ? `ปล่อยการ์ดที่นี่เพื่อโอนงานให้ ${displayName} ทันที`
+            : `Drop here to reassign immediately to ${displayName}`}
         </div>
       )}
     </div>
@@ -236,7 +260,8 @@ function MemberCapacityBarDropTarget({
 }
 
 export function SprintCapacityPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isTh = i18n.language === 'th';
   const { projectId } = useParams<{ projectId: string }>();
   const { projects, setActiveProject } = useProjectStore();
 
@@ -364,17 +389,17 @@ export function SprintCapacityPage() {
           body: JSON.stringify({ assigneeId }),
         })
           .then(() => {
-            toast.success('โอนงานให้สมาชิกเรียบร้อยแล้ว');
+            toast.success(isTh ? 'โอนงานให้สมาชิกเรียบร้อยแล้ว' : 'Task reassigned');
             if (selectedSprintId) void refreshCurrentSprint(selectedSprintId);
           })
           .catch((err) => {
             const msg = err instanceof Error ? err.message : 'Reassign failed.';
             setError(msg);
-            toast.error('โอนงานไม่สำเร็จ', msg);
+            toast.error(isTh ? 'โอนงานไม่สำเร็จ' : 'Reassign failed', msg);
           });
       },
     });
-  }, [selectedSprintId, projectId]);
+  }, [selectedSprintId, projectId, isTh]);
 
   async function handleCreateSprint(e: FormEvent) {
     e.preventDefault();
@@ -403,14 +428,16 @@ export function SprintCapacityPage() {
       }
       setShowCreate(false);
       setNewName('');
-      const okMsg = `สร้าง "${res.sprint.name}" และตั้งค่า Capacity เริ่มต้นให้สมาชิกในโปรเจกต์เรียบร้อยแล้ว`;
+      const okMsg = isTh
+        ? `สร้าง "${res.sprint.name}" และตั้งค่า Capacity เริ่มต้นให้สมาชิกในโปรเจกต์เรียบร้อยแล้ว`
+        : `Created "${res.sprint.name}" and seeded default member capacities.`;
       setMessage(okMsg);
-      toast.success('สร้าง Sprint ใหม่เรียบร้อยแล้ว', res.sprint.name);
+      toast.success(isTh ? 'สร้าง Sprint ใหม่เรียบร้อยแล้ว' : 'Sprint created', res.sprint.name);
       await loadProjectSprintContext(projectId, res.sprint.id);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to create sprint.';
       setError(msg);
-      toast.error('สร้าง Sprint ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'สร้าง Sprint ไม่สำเร็จ' : 'Failed to create sprint', msg);
     }
   }
 
@@ -431,7 +458,11 @@ export function SprintCapacityPage() {
     dt.setUTCDate(dt.getUTCDate() + deltaDays);
     const nextIso = dt.toISOString().slice(0, 10);
     if (editSprintStart && nextIso < editSprintStart) {
-      toast.warning('วันสิ้นสุดต้องไม่น้อยกว่าวันเริ่มต้น Sprint');
+      toast.warning(
+        isTh
+          ? 'วันสิ้นสุดต้องไม่น้อยกว่าวันเริ่มต้น Sprint'
+          : 'End date cannot be earlier than the sprint start date.',
+      );
       return;
     }
     setEditSprintEnd(nextIso);
@@ -456,7 +487,12 @@ export function SprintCapacityPage() {
     e.preventDefault();
     if (!projectId || !selectedSprintId) return;
     if (editSprintEnd < editSprintStart) {
-      toast.error('วันที่ไม่ถูกต้อง', 'วันสิ้นสุด Sprint ต้องมากกว่าหรือเท่ากับวันเริ่มต้น');
+      toast.error(
+        isTh ? 'วันที่ไม่ถูกต้อง' : 'Invalid Dates',
+        isTh
+          ? 'วันสิ้นสุด Sprint ต้องมากกว่าหรือเท่ากับวันเริ่มต้น'
+          : 'Sprint end date must be on or after the start date.',
+      );
       return;
     }
     setError(null);
@@ -472,14 +508,19 @@ export function SprintCapacityPage() {
         }),
       });
       setShowEditSprint(false);
-      const okMsg = `อัปเดต "${res.sprint.name}" (${res.sprint.startDate} → ${res.sprint.endDate}) และคำนวณ Capacity ใหม่เรียบร้อยแล้ว`;
+      const okMsg = isTh
+        ? `อัปเดต "${res.sprint.name}" (${res.sprint.startDate} → ${res.sprint.endDate}) และคำนวณ Capacity ใหม่เรียบร้อยแล้ว`
+        : `Updated "${res.sprint.name}" (${res.sprint.startDate} → ${res.sprint.endDate}) and recalculated capacity.`;
       setMessage(okMsg);
-      toast.success('บันทึกการแก้ไข Sprint เรียบร้อยแล้ว', `${res.sprint.startDate} → ${res.sprint.endDate}`);
+      toast.success(
+        isTh ? 'บันทึกการแก้ไข Sprint เรียบร้อยแล้ว' : 'Sprint updated',
+        `${res.sprint.startDate} → ${res.sprint.endDate}`,
+      );
       await loadProjectSprintContext(projectId, res.sprint.id);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to update sprint.';
       setError(msg);
-      toast.error('แก้ไข Sprint ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'แก้ไข Sprint ไม่สำเร็จ' : 'Failed to update sprint', msg);
     } finally {
       setSavingSprintEdit(false);
     }
@@ -499,15 +540,21 @@ export function SprintCapacityPage() {
       setConfirmDeleteSprint(false);
       const detail =
         res.movedToBacklogCount > 0
-          ? `ย้ายงาน ${res.movedToBacklogCount} รายการกลับไปที่ Backlog แล้ว`
+          ? isTh
+            ? `ย้ายงาน ${res.movedToBacklogCount} รายการกลับไปที่ Backlog แล้ว`
+            : `Moved ${res.movedToBacklogCount} item(s) back to Backlog`
           : curName;
-      setMessage(`ลบ "${curName}" เรียบร้อยแล้ว${res.movedToBacklogCount > 0 ? ` (${detail})` : ''}`);
-      toast.success('ลบ Sprint เรียบร้อยแล้ว', detail);
+      setMessage(
+        isTh
+          ? `ลบ "${curName}" เรียบร้อยแล้ว${res.movedToBacklogCount > 0 ? ` (${detail})` : ''}`
+          : `Deleted "${curName}"${res.movedToBacklogCount > 0 ? ` (${detail})` : ''}`,
+      );
+      toast.success(isTh ? 'ลบ Sprint เรียบร้อยแล้ว' : 'Sprint deleted', detail);
       await loadProjectSprintContext(projectId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to delete sprint.';
       setError(msg);
-      toast.error('ลบ Sprint ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'ลบ Sprint ไม่สำเร็จ' : 'Failed to delete sprint', msg);
     } finally {
       setDeletingSprint(false);
     }
@@ -527,14 +574,16 @@ export function SprintCapacityPage() {
           }),
         });
       }
-      const okMsg = `ตั้งค่า Capacity เริ่มต้น (8 ชม./วัน) ให้สมาชิกทั้ง ${projectMembers.length} คนในโปรเจกต์แล้ว`;
+      const okMsg = isTh
+        ? `ตั้งค่า Capacity เริ่มต้น (8 ชม./วัน) ให้สมาชิกทั้ง ${projectMembers.length} คนในโปรเจกต์แล้ว`
+        : `Seeded default capacity (8h/day) for all ${projectMembers.length} project member(s).`;
       setMessage(okMsg);
-      toast.success('ตั้งค่า Capacity เรียบร้อยแล้ว', okMsg);
+      toast.success(isTh ? 'ตั้งค่า Capacity เรียบร้อยแล้ว' : 'Capacity initialized', okMsg);
       await refreshCurrentSprint(selectedSprintId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to initialize member capacities.';
       setError(msg);
-      toast.error('ตั้งค่า Capacity ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'ตั้งค่า Capacity ไม่สำเร็จ' : 'Failed to set capacity', msg);
     }
   }
 
@@ -570,13 +619,17 @@ export function SprintCapacityPage() {
         });
       }
       setShowCapModal(false);
-      setMessage('บันทึกกำลังการผลิต (Capacity) ของสมาชิกในโปรเจกต์เรียบร้อยแล้ว');
-      toast.success('บันทึก Capacity เรียบร้อยแล้ว');
+      setMessage(
+        isTh
+          ? 'บันทึกกำลังการผลิต (Capacity) ของสมาชิกในโปรเจกต์เรียบร้อยแล้ว'
+          : 'Saved member capacity settings.',
+      );
+      toast.success(isTh ? 'บันทึก Capacity เรียบร้อยแล้ว' : 'Capacity saved');
       await refreshCurrentSprint(selectedSprintId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to save capacities.';
       setError(msg);
-      toast.error('บันทึก Capacity ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'บันทึก Capacity ไม่สำเร็จ' : 'Failed to save capacity', msg);
     }
   }
 
@@ -591,9 +644,11 @@ export function SprintCapacityPage() {
         body: JSON.stringify({ sourceSprintId: prevSprint.id }),
       },
     );
-    const okMsg = `คัดลอก Capacity ${res.copiedCount} รายการจาก ${prevSprint.name} เรียบร้อยแล้ว`;
+    const okMsg = isTh
+      ? `คัดลอก Capacity ${res.copiedCount} รายการจาก ${prevSprint.name} เรียบร้อยแล้ว`
+      : `Copied ${res.copiedCount} capacity row(s) from ${prevSprint.name}.`;
     setMessage(okMsg);
-    toast.success('คัดลอก Capacity เรียบร้อยแล้ว', okMsg);
+    toast.success(isTh ? 'คัดลอก Capacity เรียบร้อยแล้ว' : 'Capacity copied', okMsg);
     await refreshCurrentSprint(selectedSprintId);
   }
 
@@ -607,14 +662,16 @@ export function SprintCapacityPage() {
           body: JSON.stringify({ iterationId: targetIterationId || null }),
         },
       );
-      const okMsg = `ย้าย Story + Task ลูกแบบ Atomic สำเร็จ (${res.movedCount} รายการ)`;
+      const okMsg = isTh
+        ? `ย้าย Story + Task ลูกแบบ Atomic สำเร็จ (${res.movedCount} รายการ)`
+        : `Atomically moved Story + child tasks (${res.movedCount} item(s)).`;
       setMessage(okMsg);
-      toast.success('ย้าย Story ข้าม Sprint เรียบร้อยแล้ว', okMsg);
+      toast.success(isTh ? 'ย้าย Story ข้าม Sprint เรียบร้อยแล้ว' : 'Story moved', okMsg);
       if (selectedSprintId) await refreshCurrentSprint(selectedSprintId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Move story failed.';
       setError(msg);
-      toast.error('ย้าย Story ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'ย้าย Story ไม่สำเร็จ' : 'Failed to move story', msg);
     }
   }
 
@@ -650,7 +707,9 @@ export function SprintCapacityPage() {
               className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              ตั้งค่า Capacity ({projectMembers.length})
+              {isTh
+                ? `ตั้งค่า Capacity (${projectMembers.length})`
+                : `Configure Capacity (${projectMembers.length})`}
             </button>
           )}
 
@@ -685,7 +744,9 @@ export function SprintCapacityPage() {
             <BorderBeam size={140} duration={12} colorFrom="#38bdf8" colorTo="#0072ce" radius={16} />
           )}
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <span className="text-xs font-semibold text-zinc-500">Sprint ที่กำลังวางแผน:</span>
+            <span className="text-xs font-semibold text-zinc-500">
+              {isTh ? 'Sprint ที่กำลังวางแผน:' : 'Planning Sprint:'}
+            </span>
             <select
               data-testid="sprint-select"
               value={selectedSprintId}
@@ -711,12 +772,14 @@ export function SprintCapacityPage() {
                 className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-2xs transition hover:border-cerulean-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <Pencil className="h-3.5 w-3.5" />
-                แก้ไขวัน / ชื่อ Sprint
+                {isTh ? 'แก้ไขวัน / ชื่อ Sprint' : 'Edit Sprint Dates / Name'}
               </button>
             )}
           </div>
           <div className="text-[11px] font-medium text-zinc-400">
-            ทั้งหมด {sprints.length} Sprint ในโปรเจกต์นี้
+            {isTh
+              ? `ทั้งหมด ${sprints.length} Sprint ในโปรเจกต์นี้`
+              : `${sprints.length} sprint(s) in this project`}
           </div>
         </div>
         </BlurFade>
@@ -738,10 +801,14 @@ export function SprintCapacityPage() {
       {!loading && sprints.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
           <div className="text-sm font-bold text-zinc-950 dark:text-white">
-            โปรเจกต์ {activeProject ? `"${activeProject.name}"` : 'นี้'} ยังไม่มี Sprint
+            {isTh
+              ? `โปรเจกต์ ${activeProject ? `"${activeProject.name}"` : 'นี้'} ยังไม่มี Sprint`
+              : `${activeProject ? `"${activeProject.name}"` : 'This project'} has no sprints yet`}
           </div>
           <p className="max-w-md text-xs text-zinc-500">
-            เมื่อสร้าง Sprint ใหม่ ระบบจะเชื่อมสมาชิกทั้ง {projectMembers.length} คนของโปรเจกต์นี้พร้อมตั้งค่า Capacity เริ่มต้นให้ทันที
+            {isTh
+              ? `เมื่อสร้าง Sprint ใหม่ ระบบจะเชื่อมสมาชิกทั้ง ${projectMembers.length} คนของโปรเจกต์นี้พร้อมตั้งค่า Capacity เริ่มต้นให้ทันที`
+              : `Creating your first sprint will automatically initialize default capacity for all ${projectMembers.length} project member(s).`}
           </p>
           <ShimmerButton
             type="button"
@@ -749,7 +816,7 @@ export function SprintCapacityPage() {
             className="px-4 py-2 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            สร้าง Sprint แรกของโปรเจกต์นี้
+            {isTh ? 'สร้าง Sprint แรกของโปรเจกต์นี้' : 'Create First Sprint'}
           </ShimmerButton>
         </div>
       )}
@@ -765,7 +832,9 @@ export function SprintCapacityPage() {
                 <div className="flex min-w-0 flex-1 items-center gap-2 font-semibold text-zinc-900 dark:text-zinc-100">
                   <ArrowDownToLine className="h-4 w-4 shrink-0 text-zinc-700 dark:text-zinc-300" />
                   <span className="truncate">
-                    ดึง Story จาก Backlog เข้า {capacity.iteration.name} (พร้อม Task ลูก)
+                    {isTh
+                      ? `ดึง Story จาก Backlog เข้า ${capacity.iteration.name} (พร้อม Task ลูก)`
+                      : `Pull Backlog Story into ${capacity.iteration.name} (with child tasks)`}
                   </span>
                 </div>
                 <select
@@ -778,7 +847,9 @@ export function SprintCapacityPage() {
                   }}
                   className="h-9 w-full max-w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-semibold text-zinc-800 focus:border-cerulean-600 focus:bg-white focus:outline-none sm:w-64 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                 >
-                  <option value="">+ เลือก Story ที่จะดึงเข้า Sprint...</option>
+                  <option value="">
+                    {isTh ? '+ เลือก Story ที่จะดึงเข้า Sprint...' : '+ Select Story to pull in...'}
+                  </option>
                   {backlogStories.map((st) => (
                     <option key={st.id} value={st.id}>
                       [{st.storyPoints} pts] {st.title}
@@ -794,7 +865,9 @@ export function SprintCapacityPage() {
               </h2>
               {capacity.sprintItems.filter((i) => i.type === 'STORY').length === 0 ? (
                 <p className="text-xs text-zinc-400">
-                  ยังไม่มี Story ใน Sprint นี้ — ดึงจาก Backlog ด้านบนหรือกำหนด Sprint ที่หน้า Backlog 4 ระดับ
+                  {isTh
+                    ? 'ยังไม่มี Story ใน Sprint นี้ — ดึงจาก Backlog ด้านบนหรือกำหนด Sprint ที่หน้า Backlog 4 ระดับ'
+                    : 'No Stories in this sprint yet — pull from Backlog above or assign a Sprint in the 4-Level Backlog.'}
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -822,7 +895,9 @@ export function SprintCapacityPage() {
                           onChange={(e) => void handleAtomicMoveStory(story.id, e.target.value)}
                           className="h-8 max-w-[160px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-medium focus:border-cerulean-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-cerulean-400"
                         >
-                          <option value="">ย้ายกลับ Backlog</option>
+                          <option value="">
+                            {isTh ? 'ย้ายกลับ Backlog' : 'Move back to Backlog'}
+                          </option>
                           {sprints.map((s) => (
                             <option key={s.id} value={s.id}>
                               {s.name}
@@ -837,14 +912,18 @@ export function SprintCapacityPage() {
 
             <div className="surface-card rounded-2xl p-4">
               <h2 className="text-[13px] font-bold text-zinc-950 dark:text-white">
-                รายการ Tasks — ลากไปวางบนแถบ Capacity ทางขวาเพื่อโอนงานทันที
+                {isTh
+                  ? 'รายการ Tasks — ลากไปวางบนแถบ Capacity ทางขวาเพื่อโอนงานทันที'
+                  : 'Sprint Tasks — Drag onto a Capacity Bar to Reassign'}
               </h2>
               <p className="mb-3 mt-0.5 text-[11px] text-zinc-500">
                 {t('sprints.dragTasksHint')}
               </p>
               {capacity.sprintItems.filter((i) => i.type === 'TASK' || i.type === 'BUG').length ===
               0 ? (
-                <p className="text-xs text-zinc-400">ยังไม่มี Task / Bug ใน Sprint นี้</p>
+                <p className="text-xs text-zinc-400">
+                  {isTh ? 'ยังไม่มี Task / Bug ใน Sprint นี้' : 'No Tasks or Bugs in this sprint yet.'}
+                </p>
               ) : (
                 <div className="space-y-2">
                   {capacity.sprintItems
@@ -879,8 +958,8 @@ export function SprintCapacityPage() {
                 </span>
               </div>
               <div className="mt-1.5 text-2xl font-bold">
-                {capacity.summary.totalTeamWorkloadHours} ชม. /{' '}
-                {capacity.summary.totalTeamCapacityHours} ชม.
+                {capacity.summary.totalTeamWorkloadHours} {isTh ? 'ชม.' : 'h'} /{' '}
+                {capacity.summary.totalTeamCapacityHours} {isTh ? 'ชม.' : 'h'}
               </div>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
                 <div
@@ -897,10 +976,14 @@ export function SprintCapacityPage() {
             {capacity.summary.members.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-5 text-center text-xs dark:border-zinc-700 dark:bg-zinc-900">
                 <p className="font-semibold text-zinc-700 dark:text-zinc-200">
-                  ยังไม่ได้กำหนด Capacity ของสมาชิกใน Sprint นี้
+                  {isTh
+                    ? 'ยังไม่ได้กำหนด Capacity ของสมาชิกใน Sprint นี้'
+                    : 'No member capacities configured for this sprint yet'}
                 </p>
                 <p className="mt-1 text-zinc-500">
-                  พบสมาชิกในโปรเจกต์นี้ {projectMembers.length} คน
+                  {isTh
+                    ? `พบสมาชิกในโปรเจกต์นี้ ${projectMembers.length} คน`
+                    : `${projectMembers.length} member(s) found in this project`}
                 </p>
                 {projectMembers.length > 0 && (
                   <ShimmerButton
@@ -909,7 +992,9 @@ export function SprintCapacityPage() {
                     className="mt-3 px-3.5 py-2 text-xs"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
-                    ดึงสมาชิกทั้ง {projectMembers.length} คน (ตั้งเริ่มต้น 8 ชม./วัน)
+                    {isTh
+                      ? `ดึงสมาชิกทั้ง ${projectMembers.length} คน (ตั้งเริ่มต้น 8 ชม./วัน)`
+                      : `Seed all ${projectMembers.length} member(s) (8h/day default)`}
                   </ShimmerButton>
                 )}
               </div>
@@ -922,6 +1007,7 @@ export function SprintCapacityPage() {
                   activity={activityMap.get(m.userId) ?? 'Development'}
                   metric={m}
                   externalBusy={capacity.externalBusyByUserId[m.userId]}
+                  isTh={isTh}
                 />
               ))
             )}
@@ -1007,10 +1093,12 @@ export function SprintCapacityPage() {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
-                    แก้ไขการตั้งค่า Sprint
+                    {isTh ? 'แก้ไขการตั้งค่า Sprint' : 'Edit Sprint Settings'}
                   </h2>
                   <p className="text-xs text-zinc-500">
-                    ปรับเพิ่ม/ลดวัน เปลี่ยนชื่อ หรืออัปเดตสถานะได้ทันที (ระบบคำนวณ Capacity ใหม่อัตโนมัติ)
+                    {isTh
+                      ? 'ปรับเพิ่ม/ลดวัน เปลี่ยนชื่อ หรืออัปเดตสถานะได้ทันที (ระบบคำนวณ Capacity ใหม่อัตโนมัติ)'
+                      : 'Adjust dates, rename, or update sprint status (team capacity recalculates automatically).'}
                   </p>
                 </div>
               </div>
@@ -1027,7 +1115,7 @@ export function SprintCapacityPage() {
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
                 <div className="sm:col-span-7">
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                    ชื่อ Sprint
+                    {isTh ? 'ชื่อ Sprint' : 'Sprint Name'}
                   </label>
                   <input
                     data-testid="sprint-edit-name-input"
@@ -1039,7 +1127,7 @@ export function SprintCapacityPage() {
                 </div>
                 <div className="sm:col-span-5">
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                    สถานะ Sprint
+                    {isTh ? 'สถานะ Sprint' : 'Sprint Status'}
                   </label>
                   <select
                     data-testid="sprint-edit-status-select"
@@ -1049,9 +1137,15 @@ export function SprintCapacityPage() {
                     }
                     className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
                   >
-                    <option value="PLANNED">PLANNED — วางแผนไว้</option>
-                    <option value="ACTIVE">ACTIVE — กำลังดำเนินการ</option>
-                    <option value="COMPLETED">COMPLETED — เสร็จสิ้นแล้ว</option>
+                    <option value="PLANNED">
+                      {isTh ? 'PLANNED — วางแผนไว้' : 'PLANNED'}
+                    </option>
+                    <option value="ACTIVE">
+                      {isTh ? 'ACTIVE — กำลังดำเนินการ' : 'ACTIVE'}
+                    </option>
+                    <option value="COMPLETED">
+                      {isTh ? 'COMPLETED — เสร็จสิ้นแล้ว' : 'COMPLETED'}
+                    </option>
                   </select>
                 </div>
               </div>
@@ -1059,7 +1153,7 @@ export function SprintCapacityPage() {
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                    วันเริ่มต้น (Start Date)
+                    {isTh ? 'วันเริ่มต้น (Start Date)' : 'Start Date'}
                   </label>
                   <input
                     data-testid="sprint-edit-start-input"
@@ -1072,7 +1166,7 @@ export function SprintCapacityPage() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                    วันสิ้นสุด (End Date)
+                    {isTh ? 'วันสิ้นสุด (End Date)' : 'End Date'}
                   </label>
                   <input
                     data-testid="sprint-edit-end-input"
@@ -1089,24 +1183,26 @@ export function SprintCapacityPage() {
               <div className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/50">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    ปรับเพิ่ม / ลดวันสิ้นสุดแบบเร็ว:
+                    {isTh ? 'ปรับเพิ่ม / ลดวันสิ้นสุดแบบเร็ว:' : 'Quick end-date adjustment:'}
                   </span>
                   {(() => {
                     const stats = computeSprintDayStats(editSprintStart, editSprintEnd);
                     return (
                       <span className="rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-zinc-900 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
-                        รวม {stats.total} วัน (วันทำงาน {stats.working} วัน)
+                        {isTh
+                          ? `รวม ${stats.total} วัน (วันทำงาน ${stats.working} วัน)`
+                          : `${stats.total} days total (${stats.working} working days)`}
                       </span>
                     );
                   })()}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    { label: '-3 วัน', delta: -3 },
-                    { label: '-1 วัน', delta: -1 },
-                    { label: '+1 วัน', delta: 1 },
-                    { label: '+3 วัน', delta: 3 },
-                    { label: '+7 วัน (1 สัปดาห์)', delta: 7 },
+                    { label: isTh ? '-3 วัน' : '-3d', delta: -3 },
+                    { label: isTh ? '-1 วัน' : '-1d', delta: -1 },
+                    { label: isTh ? '+1 วัน' : '+1d', delta: 1 },
+                    { label: isTh ? '+3 วัน' : '+3d', delta: 3 },
+                    { label: isTh ? '+7 วัน (1 สัปดาห์)' : '+7d (1 week)', delta: 7 },
                   ].map((btn) => (
                     <button
                       key={btn.delta}
@@ -1125,7 +1221,9 @@ export function SprintCapacityPage() {
               {confirmDeleteSprint ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                    ยืนยันลบ? (งานจะย้ายกลับ Backlog)
+                    {isTh
+                      ? 'ยืนยันลบ? (งานจะย้ายกลับ Backlog)'
+                      : 'Confirm delete? (Items return to Backlog)'}
                   </span>
                   <button
                     data-testid="sprint-delete-confirm-button"
@@ -1135,7 +1233,7 @@ export function SprintCapacityPage() {
                     className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
                   >
                     {deletingSprint && <Loader2 className="h-3 w-3 animate-spin" />}
-                    ลบเลย
+                    {isTh ? 'ลบเลย' : 'Delete Now'}
                   </button>
                   <button
                     type="button"
@@ -1153,7 +1251,7 @@ export function SprintCapacityPage() {
                   className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-200 px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  ลบ Sprint นี้
+                  {isTh ? 'ลบ Sprint นี้' : 'Delete Sprint'}
                 </button>
               )}
 
@@ -1173,7 +1271,7 @@ export function SprintCapacityPage() {
                   className="h-10 px-5 text-xs"
                 >
                   {savingSprintEdit && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  บันทึกการแก้ไข
+                  {isTh ? 'บันทึกการแก้ไข' : t('app.save')}
                 </ShimmerButton>
               </div>
             </div>
@@ -1194,7 +1292,9 @@ export function SprintCapacityPage() {
             className="animate-modal-pop w-full max-w-lg space-y-3.5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
             <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
-              ตั้งค่ากำลังการผลิตสมาชิก ({capacity?.iteration.name})
+              {isTh
+                ? `ตั้งค่ากำลังการผลิตสมาชิก (${capacity?.iteration.name})`
+                : `Configure Member Capacity (${capacity?.iteration.name})`}
             </h2>
             <div className="max-h-72 space-y-2.5 overflow-y-auto">
               {capDrafts.map((row, idx) => (

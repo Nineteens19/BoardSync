@@ -1,7 +1,14 @@
-import { PolicyEvaluator, type EffectivePolicy, type RoleAssignment } from '@boardsync/shared';
+import {
+  PolicyEvaluator,
+  type EffectivePolicy,
+  type OrgRole,
+  type OrganizationSummaryDTO,
+  type RoleAssignment,
+} from '@boardsync/shared';
 import { create } from 'zustand';
 import i18n from '../i18n/index.js';
 import { apiRequest } from '../lib/api-client.js';
+import { useProjectStore } from './project.store.js';
 
 export interface AuthUser {
   id: string;
@@ -12,6 +19,13 @@ export interface AuthUser {
   isActive: boolean;
   mfaEnabled: boolean;
   isGlobalAdmin: boolean;
+  isPlatformAdmin: boolean;
+  activeOrganizationId: string | null;
+  activeOrgRole: OrgRole | null;
+  organizations: OrganizationSummaryDTO[];
+  hasPassword: boolean;
+  googleLinked?: boolean;
+  googleEmail?: string | null;
   assignments: RoleAssignment[];
 }
 
@@ -39,6 +53,7 @@ interface AuthStoreState {
   logout: () => Promise<void>;
   fetchPendingInvitations: () => Promise<void>;
   respondInvitation: (invitationId: string, decision: 'ACCEPTED' | 'DECLINED') => Promise<void>;
+  switchOrganization: (organizationId: string) => Promise<void>;
   setLocale: (locale: 'th' | 'en') => Promise<void>;
 }
 
@@ -55,10 +70,16 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   fetchMe: async () => {
     try {
       const res = await apiRequest<{ mfaVerified: boolean; user: AuthUser }>('/api/v1/auth/me');
-      const policy = PolicyEvaluator.resolveEffectivePolicy(res.user.assignments);
+      const policy = PolicyEvaluator.resolveEffectivePolicy(res.user.assignments, {
+        isPlatformAdmin: Boolean(res.user.isPlatformAdmin),
+        activeOrgRole: res.user.activeOrgRole ?? null,
+      });
       const mfaStep = res.mfaVerified
         ? 'NONE'
-        : res.user.isGlobalAdmin && !res.user.mfaEnabled
+        : (res.user.isGlobalAdmin ||
+              res.user.isPlatformAdmin ||
+              res.user.activeOrgRole === 'ORG_ADMIN') &&
+            !res.user.mfaEnabled
           ? 'ENROLL_REQUIRED'
           : 'VERIFY_REQUIRED';
 
@@ -97,7 +118,10 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
       body: JSON.stringify({ email, password }),
     });
 
-    const policy = PolicyEvaluator.resolveEffectivePolicy(res.user.assignments);
+    const policy = PolicyEvaluator.resolveEffectivePolicy(res.user.assignments, {
+      isPlatformAdmin: Boolean(res.user.isPlatformAdmin),
+      activeOrgRole: res.user.activeOrgRole ?? null,
+    });
     const mfaVerified = res.status === 'AUTHENTICATED';
     const mfaStep =
       res.status === 'MFA_ENROLLMENT_REQUIRED'
@@ -128,6 +152,7 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
     try {
       await apiRequest('/api/v1/auth/logout', { method: 'POST' });
     } finally {
+      useProjectStore.getState().resetProjects();
       set({
         user: null,
         policy: emptyPolicy,
@@ -136,6 +161,16 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
         pendingInvitations: [],
       });
     }
+  },
+
+  switchOrganization: async (organizationId) => {
+    await apiRequest('/api/v1/organizations/switch', {
+      method: 'POST',
+      body: JSON.stringify({ organizationId }),
+    });
+    useProjectStore.getState().resetProjects();
+    await get().fetchMe();
+    await useProjectStore.getState().fetchProjects();
   },
 
   fetchPendingInvitations: async () => {

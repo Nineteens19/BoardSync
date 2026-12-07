@@ -38,3 +38,8 @@
 		file_server
 	}
 }
+
+# Localhost-only health endpoint for Docker HEALTHCHECK (works with Auto-TLS HTTPS domains)
+:2020 {
+	respond /caddy-health "ok" 200
+}

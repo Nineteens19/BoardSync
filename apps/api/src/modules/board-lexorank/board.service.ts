@@ -4,12 +4,14 @@ import {
   PolicyEvaluator,
   RankBoundsExhaustedError,
   compareRanksAscii,
+  isResourceInActiveOrg,
 } from '@boardsync/shared';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Database } from '../../db/pool.js';
 import {
   boardColumns,
   projectMembers,
+  projects,
   swimlanes,
   users,
   workItemHistory,
@@ -112,11 +114,44 @@ export class BoardService {
     private readonly eventBus: RealtimeEventBus,
   ) {}
 
+  private async assertProjectInActiveOrg(
+    projectId: string,
+    actor: AuthRequestContext,
+    meta?: RequestMeta,
+  ): Promise<void> {
+    const [proj] = await this.db
+      .select({ id: projects.id, organizationId: projects.organizationId })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+      .limit(1);
+
+    if (
+      proj?.organizationId &&
+      !isResourceInActiveOrg(actor.activeOrganizationId, proj.organizationId)
+    ) {
+      await this.auditService.record({
+        actorId: actor.userId,
+        organizationId: actor.activeOrganizationId,
+        eventCategory: 'SECURITY',
+        action: 'CROSS_TENANT_ACCESS_DENIED',
+        resourceType: 'project',
+        resourceId: projectId,
+        correlationId: meta?.correlationId ?? 'tenant-check',
+        ipAddress: meta?.ipAddress ?? '0.0.0.0',
+        afterState: { targetOrganizationId: proj.organizationId },
+        severity: 'ALERT',
+      });
+      throw forbidden('FORBIDDEN', 'Cross-tenant access denied.');
+    }
+  }
+
   async getBoardSnapshot(
     projectId: string,
     actor: AuthRequestContext,
     filters: { iterationId?: string | undefined } = {},
   ): Promise<BoardSnapshotResponse> {
+    await this.assertProjectInActiveOrg(projectId, actor);
+
     const visibility = PolicyEvaluator.getEffectiveVisibilityForProject(actor.policy, projectId);
     if (visibility === 'NONE') {
       throw forbidden('FORBIDDEN', 'You do not have access to this project board.');
@@ -194,6 +229,8 @@ export class BoardService {
     actor: AuthRequestContext,
     meta: RequestMeta,
   ): Promise<{ columns: BoardColumnDTO[]; swimlanes: SwimlaneDTO[] }> {
+    await this.assertProjectInActiveOrg(projectId, actor, meta);
+
     if (!PolicyEvaluator.hasPermission(actor.policy, 'board.configure', projectId)) {
       throw forbidden('FORBIDDEN', 'Missing permission: board.configure');
     }
@@ -250,6 +287,7 @@ export class BoardService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'PROJECT',
       action: 'BOARD_CONFIGURED',
       resourceType: 'project',
@@ -328,6 +366,8 @@ export class BoardService {
       throw notFound('Work item not found.');
     }
 
+    await this.assertProjectInActiveOrg(existing.projectId, actor, meta);
+
     // BR-WI-03 / SECURITY-08: Own vs Team move authorization
     const canMove = PolicyEvaluator.canPerform(
       actor.policy,
@@ -343,6 +383,7 @@ export class BoardService {
     if (!canMove) {
       await this.auditService.record({
         actorId: actor.userId,
+        organizationId: actor.activeOrganizationId,
         eventCategory: 'SECURITY',
         action: 'WORK_ITEM_MOVE_DENIED',
         resourceType: 'work_item',
@@ -467,6 +508,7 @@ export class BoardService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'WORK_ITEM',
       action: 'WORK_ITEM_MOVED',
       resourceType: 'work_item',

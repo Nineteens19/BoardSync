@@ -24,6 +24,7 @@ interface ProjectStoreState {
   fetchProjects: () => Promise<void>;
   setActiveProject: (projectId: string | null) => void;
   setViewMode: (mode: BoardViewMode) => void;
+  resetProjects: () => void;
 }
 
 export const useProjectStore = create<ProjectStoreState>((set) => ({
@@ -53,4 +54,5 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
 
   setActiveProject: (projectId) => set({ activeProjectId: projectId }),
   setViewMode: (viewMode) => set({ viewMode }),
+  resetProjects: () => set({ projects: [], activeProjectId: null }),
 }));

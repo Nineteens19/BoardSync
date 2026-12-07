@@ -45,3 +45,13 @@ corepack pnpm test:unit
 FC_SEED=1733489012345 FC_NUM_RUNS=250 corepack pnpm test:pbt
 ```
 จากนั้นเพิ่ม Regression Example Test ไว้ในไฟล์ `.test.ts` คู่กันเพื่อป้องกันการเกิดซ้ำ
+
+
+---
+
+## v2.0 Unit & PBT Suites Added (Units 5 & 6)
+- `packages/shared/tests/tenant-rules.pbt.test.ts` — 5 Properties (`PROP-MT-01`..`PROP-MT-05`)
+- `apps/api/tests/unit5-multitenant.test.ts` — 7 API Security & Cross-Tenant Isolation Tests
+- `packages/shared/tests/oauth-rules.pbt.test.ts` — 4 Properties (`PROP-GA-01`, `03`, `04`, `05`)
+- `apps/api/tests/unit6-google-oauth.test.ts` — 1 Property (`PROP-GA-02` PKCE `S256`) + 7 API/Security Tests
+- **Expected v2.0 Totals (`FC_NUM_RUNS=250 corepack pnpm test`)**: **20 test files passed, 89 tests passed, 0 failures**

@@ -28,8 +28,8 @@ export async function registerRbacRoutes(
   const requireManageRoles = createPermissionGuard(auditService, 'admin.manage_roles');
   const requireViewAudit = createPermissionGuard(auditService, 'admin.view_audit_logs');
 
-  app.get('/api/v1/roles', { preHandler: [requireAuth] }, async (_request, reply) => {
-    const data = await rbacService.listRoles();
+  app.get('/api/v1/roles', { preHandler: [requireAuth] }, async (request, reply) => {
+    const data = await rbacService.listRoles(request.auth!.activeOrganizationId);
     return reply.status(200).send({ roles: data });
   });
 
@@ -43,6 +43,8 @@ export async function registerRbacRoutes(
         body,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
+        request.auth!.isPlatformAdmin,
       );
       return reply.status(201).send({ role: created });
     },
@@ -70,6 +72,8 @@ export async function registerRbacRoutes(
         patch,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
+        request.auth!.isPlatformAdmin,
       );
       return reply.status(200).send({ role: updated });
     },
@@ -80,7 +84,13 @@ export async function registerRbacRoutes(
     { preHandler: [requireAuth, requireManageRoles] },
     async (request, reply) => {
       const { roleId } = z.object({ roleId: uuidSchema }).parse(request.params);
-      await rbacService.deleteCustomRole(request.auth!.userId, roleId, request.id, request.ip);
+      await rbacService.deleteCustomRole(
+        request.auth!.userId,
+        roleId,
+        request.id,
+        request.ip,
+        request.auth!.activeOrganizationId,
+      );
       return reply.status(204).send();
     },
   );
@@ -89,10 +99,22 @@ export async function registerRbacRoutes(
     '/api/v1/admin/audit-logs',
     { preHandler: [requireAuth, requireViewAudit] },
     async (request, reply) => {
-      const query = z.object({ limit: z.coerce.number().int().min(1).max(250).default(100) }).parse(
-        request.query,
-      );
-      const logs = await rbacService.listAuditLogs(query.limit);
+      const query = z
+        .object({
+          limit: z.coerce.number().int().min(1).max(250).default(100),
+          scope: z.enum(['org', 'all']).optional(),
+          organizationId: uuidSchema.optional(),
+        })
+        .parse(request.query);
+      const canQueryAll = request.auth!.isPlatformAdmin;
+      const scopeAllOrgs = canQueryAll && query.scope === 'all' && !query.organizationId;
+      const targetOrgId = canQueryAll
+        ? (query.organizationId ?? request.auth!.activeOrganizationId)
+        : request.auth!.activeOrganizationId;
+      const logs = await rbacService.listAuditLogs(query.limit, {
+        organizationId: targetOrgId,
+        scopeAllOrgs,
+      });
       return reply.status(200).send({ logs });
     },
   );

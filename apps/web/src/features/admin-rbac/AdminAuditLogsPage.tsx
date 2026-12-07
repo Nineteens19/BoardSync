@@ -470,7 +470,7 @@ export function AdminAuditLogsPage() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <div className="font-semibold text-zinc-950 dark:text-white">
-                          {log.actorName ?? 'ระบบ (System)'}
+                          {log.actorName ?? (isTh ? 'ระบบ (System)' : 'System')}
                         </div>
                         {log.actorEmail && (
                           <div className="text-[11px] text-zinc-400">{log.actorEmail}</div>

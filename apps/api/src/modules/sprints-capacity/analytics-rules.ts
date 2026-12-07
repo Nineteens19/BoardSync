@@ -155,3 +155,103 @@ export function buildBurndownSeries(input: BuildBurndownInput): BurndownPointDTO
 
   return series;
 }
+
+export type TeamWorkloadRiskLevel = 'CRITICAL' | 'WARNING' | 'HEALTHY';
+
+export type TeamWorkloadAlertReason =
+  | 'OVERLOADED_DAYS'
+  | 'MULTI_PROJECT_OVERLAP'
+  | 'HIGH_DAILY_LOAD'
+  | 'HAS_RESTRICTED_EXTERNAL_WORK';
+
+export interface MemberWorkloadRiskMetrics {
+  overloadedDaysCount: number;
+  multiProjectOverlapDaysCount: number;
+  peakUtilizationPercent: number;
+  avgUtilizationPercent: number;
+  hasRestrictedExternalWork: boolean;
+}
+
+export interface SortableTeamWorkloadEntry {
+  displayName: string;
+  riskLevel: TeamWorkloadRiskLevel;
+  overloadedDaysCount: number;
+  peakUtilizationPercent: number;
+  multiProjectOverlapDaysCount: number;
+  avgUtilizationPercent: number;
+  totalRemainingHours: number;
+}
+
+const RISK_WEIGHT: Record<TeamWorkloadRiskLevel, number> = {
+  CRITICAL: 0,
+  WARNING: 1,
+  HEALTHY: 2,
+};
+
+/**
+ * Classifies a team member's workload risk level & alert reasons for PM prioritization:
+ * - CRITICAL: one or more days exceed the member's daily personal capacity (`overloadedDaysCount > 0`)
+ * - WARNING: no overloaded days yet, but member has cross-project overlap OR high load (>= 85%)
+ * - HEALTHY: balanced workload with available headroom
+ */
+export function classifyMemberWorkloadRisk(metrics: MemberWorkloadRiskMetrics): {
+  riskLevel: TeamWorkloadRiskLevel;
+  alertReasons: TeamWorkloadAlertReason[];
+} {
+  const alertReasons: TeamWorkloadAlertReason[] = [];
+
+  if (metrics.overloadedDaysCount > 0) {
+    alertReasons.push('OVERLOADED_DAYS');
+  }
+  if (metrics.multiProjectOverlapDaysCount > 0) {
+    alertReasons.push('MULTI_PROJECT_OVERLAP');
+  }
+  if (metrics.peakUtilizationPercent >= 85 || metrics.avgUtilizationPercent >= 85) {
+    alertReasons.push('HIGH_DAILY_LOAD');
+  }
+  if (metrics.hasRestrictedExternalWork) {
+    alertReasons.push('HAS_RESTRICTED_EXTERNAL_WORK');
+  }
+
+  let riskLevel: TeamWorkloadRiskLevel = 'HEALTHY';
+  if (metrics.overloadedDaysCount > 0) {
+    riskLevel = 'CRITICAL';
+  } else if (
+    metrics.multiProjectOverlapDaysCount > 0 ||
+    metrics.peakUtilizationPercent >= 85 ||
+    metrics.avgUtilizationPercent >= 85
+  ) {
+    riskLevel = 'WARNING';
+  }
+
+  return { riskLevel, alertReasons };
+}
+
+/**
+ * Deterministic priority sort so PMs immediately see overloaded & heavily-loaded members first.
+ */
+export function sortTeamWorkloadByPriority<T extends SortableTeamWorkloadEntry>(
+  entries: readonly T[],
+): T[] {
+  return [...entries].sort((a, b) => {
+    const riskDiff = RISK_WEIGHT[a.riskLevel] - RISK_WEIGHT[b.riskLevel];
+    if (riskDiff !== 0) return riskDiff;
+
+    if (b.overloadedDaysCount !== a.overloadedDaysCount) {
+      return b.overloadedDaysCount - a.overloadedDaysCount;
+    }
+    if (b.peakUtilizationPercent !== a.peakUtilizationPercent) {
+      return b.peakUtilizationPercent - a.peakUtilizationPercent;
+    }
+    if (b.multiProjectOverlapDaysCount !== a.multiProjectOverlapDaysCount) {
+      return b.multiProjectOverlapDaysCount - a.multiProjectOverlapDaysCount;
+    }
+    if (b.avgUtilizationPercent !== a.avgUtilizationPercent) {
+      return b.avgUtilizationPercent - a.avgUtilizationPercent;
+    }
+    if (b.totalRemainingHours !== a.totalRemainingHours) {
+      return b.totalRemainingHours - a.totalRemainingHours;
+    }
+    return a.displayName.localeCompare(b.displayName);
+  });
+}

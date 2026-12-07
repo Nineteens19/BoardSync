@@ -1,0 +1,32 @@
+# Version control & editor artifacts
+.git
+.gitignore
+.github
+.DS_Store
+*.log
+
+# Dependencies & build outputs (rebuilt cleanly inside multi-stage Dockerfiles)
+node_modules
+**/node_modules
+dist
+**/dist
+build
+coverage
+
+# Secrets, certificates, local data & backups (NEVER include in Docker images)
+.env
+.env.*
+!.env.example
+backups
+infra/certs/*.key
+infra/certs/*.crt
+infra/certs/*.pem
+infra/certs/*.srl
+
+# Documentation & tests (not needed in runtime images)
+aidlc-docs
+docs
+**/*.test.ts
+**/*.pbt.test.ts
+vitest.config.ts
+README.md

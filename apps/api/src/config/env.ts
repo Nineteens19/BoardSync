@@ -30,9 +30,21 @@ const envSchema = z.object({
     .transform((v) => v === 'true'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   ALERT_WEBHOOK_URL: z.string().url().optional().or(z.literal('')),
+  GOOGLE_OAUTH_CLIENT_ID: z.string().trim().optional().default(''),
+  GOOGLE_OAUTH_CLIENT_SECRET: z.string().trim().optional().default(''),
+  GOOGLE_OAUTH_REDIRECT_URI: z.string().trim().url().optional().or(z.literal('')).default(''),
+  APP_PUBLIC_BASE_URL: z.string().trim().url().default('http://localhost:8080'),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
+
+export function isGoogleOAuthConfigured(env: AppEnv): boolean {
+  return Boolean(
+    env.GOOGLE_OAUTH_CLIENT_ID &&
+      env.GOOGLE_OAUTH_CLIENT_SECRET &&
+      env.GOOGLE_OAUTH_REDIRECT_URI,
+  );
+}
 
 export function loadEnv(source: Record<string, string | undefined> = process.env): AppEnv {
   const parsed = envSchema.safeParse(source);

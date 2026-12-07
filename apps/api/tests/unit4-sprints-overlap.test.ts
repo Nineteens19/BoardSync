@@ -8,7 +8,9 @@ import {
   EXTERNAL_MASKED_PROJECT_ID,
   EXTERNAL_MASKED_PROJECT_NAME,
   buildBurndownSeries,
+  classifyMemberWorkloadRisk,
   maskUnauthorizedOverlapTasks,
+  sortTeamWorkloadByPriority,
 } from '../src/modules/sprints-capacity/analytics-rules.js';
 import { runDailyBurndownSnapshotJob } from '../src/worker/jobs.js';
 
@@ -244,5 +246,130 @@ describe('Unit 4 Sprints, Capacity, Cross-Project Privacy & Analytics (Example T
     const res = await runDailyBurndownSnapshotJob(mockPool as never, createMockDb());
     expect(res.skipped).toBe(true);
     expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it('classifies and priority-sorts team workload radar members (CRITICAL > WARNING > HEALTHY)', () => {
+    const healthyClass = classifyMemberWorkloadRisk({
+      overloadedDaysCount: 0,
+      multiProjectOverlapDaysCount: 0,
+      peakUtilizationPercent: 60,
+      avgUtilizationPercent: 50,
+      hasRestrictedExternalWork: false,
+    });
+    expect(healthyClass.riskLevel).toBe('HEALTHY');
+    expect(healthyClass.alertReasons).toEqual([]);
+
+    const warningClass = classifyMemberWorkloadRisk({
+      overloadedDaysCount: 0,
+      multiProjectOverlapDaysCount: 2,
+      peakUtilizationPercent: 90,
+      avgUtilizationPercent: 75,
+      hasRestrictedExternalWork: true,
+    });
+    expect(warningClass.riskLevel).toBe('WARNING');
+    expect(warningClass.alertReasons).toEqual([
+      'MULTI_PROJECT_OVERLAP',
+      'HIGH_DAILY_LOAD',
+      'HAS_RESTRICTED_EXTERNAL_WORK',
+    ]);
+
+    const criticalClass = classifyMemberWorkloadRisk({
+      overloadedDaysCount: 3,
+      multiProjectOverlapDaysCount: 1,
+      peakUtilizationPercent: 145,
+      avgUtilizationPercent: 110,
+      hasRestrictedExternalWork: false,
+    });
+    expect(criticalClass.riskLevel).toBe('CRITICAL');
+    expect(criticalClass.alertReasons).toContain('OVERLOADED_DAYS');
+
+    const sorted = sortTeamWorkloadByPriority([
+      {
+        displayName: 'Bob Healthy',
+        riskLevel: 'HEALTHY',
+        overloadedDaysCount: 0,
+        multiProjectOverlapDaysCount: 0,
+        peakUtilizationPercent: 50,
+        avgUtilizationPercent: 40,
+        totalRemainingHours: 16,
+      },
+      {
+        displayName: 'Carol Warning',
+        riskLevel: 'WARNING',
+        overloadedDaysCount: 0,
+        multiProjectOverlapDaysCount: 3,
+        peakUtilizationPercent: 92,
+        avgUtilizationPercent: 80,
+        totalRemainingHours: 40,
+      },
+      {
+        displayName: 'Alice Critical 1d',
+        riskLevel: 'CRITICAL',
+        overloadedDaysCount: 1,
+        multiProjectOverlapDaysCount: 1,
+        peakUtilizationPercent: 120,
+        avgUtilizationPercent: 88,
+        totalRemainingHours: 36,
+      },
+      {
+        displayName: 'Dave Critical 4d',
+        riskLevel: 'CRITICAL',
+        overloadedDaysCount: 4,
+        multiProjectOverlapDaysCount: 2,
+        peakUtilizationPercent: 150,
+        avgUtilizationPercent: 115,
+        totalRemainingHours: 64,
+      },
+    ]);
+
+    expect(sorted.map((m) => m.displayName)).toEqual([
+      'Dave Critical 4d',
+      'Alice Critical 1d',
+      'Carol Warning',
+      'Bob Healthy',
+    ]);
+  });
+
+  it('rejects GET /api/v1/team-workload/radar with 403 FORBIDDEN when actor lacks team capacity/analytics permission', async () => {
+    const { app, authService } = await buildApp({
+      env: testEnv,
+      pool: { query: async () => ({ rows: [] }) } as never,
+      db: createMockDb(),
+    });
+
+    vi.spyOn(authService, 'resolveSession').mockResolvedValueOnce({
+      sessionId: '00000000-0000-4000-8000-000000000022',
+      userId: USER_A,
+      mfaVerified: true,
+      user: {
+        id: USER_A,
+        email: 'member@boardsync.local',
+        displayName: 'Member A',
+        locale: 'th',
+        defaultDailyHours: 8,
+        mfaEnabled: false,
+        isActive: true,
+        assignments: [
+          {
+            roleId: 'r-member',
+            roleName: 'Member',
+            scopeType: 'PROJECT',
+            projectId: PROJECT_ID,
+            visibilityScope: 'OWN_ONLY',
+            permissions: ['work_item.read', 'work_item.edit_own'],
+          },
+        ],
+      },
+    });
+
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/v1/team-workload/radar?days=14',
+      cookies: { [SESSION_COOKIE_NAME]: 'valid-token' },
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json().error.code).toBe('FORBIDDEN');
+    await app.close();
   });
 });

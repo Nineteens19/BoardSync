@@ -52,7 +52,8 @@ interface PortfolioNodeDTO {
 }
 
 export function AnalyticsDashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isTh = i18n.language === 'th';
   const { projectId } = useParams<{ projectId: string }>();
   const { policy } = useAuthStore();
   const { projects, setActiveProject } = useProjectStore();
@@ -175,7 +176,9 @@ export function AnalyticsDashboardPage() {
             className="h-9 max-w-[300px] cursor-pointer appearance-none bg-transparent pl-2 pr-8 text-xs font-semibold text-zinc-700 focus:outline-none disabled:opacity-60 dark:text-zinc-200"
           >
             {sprints.length === 0 ? (
-              <option value="">โปรเจกต์นี้ยังไม่มี Sprint</option>
+              <option value="">
+                {isTh ? 'โปรเจกต์นี้ยังไม่มี Sprint' : 'No sprints in this project yet'}
+              </option>
             ) : (
               sprints.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -191,35 +194,61 @@ export function AnalyticsDashboardPage() {
       {/* Executive KPI Bento Strip */}
       <BlurFade delay={60} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <MagicCard className="p-4" gradientColor="rgba(0, 114, 206, 0.09)">
-          <div className="text-xs font-medium text-zinc-500">งานคงเหลือใน Sprint</div>
-          <div className="mt-1.5 text-2xl font-bold tracking-tight text-cerulean-700 dark:text-cerulean-300">
-            <NumberTicker value={currentRemainingHrs} decimalPlaces={1} suffix=" ชม." />
+          <div className="text-xs font-medium text-zinc-500">
+            {isTh ? 'งานคงเหลือใน Sprint' : 'Sprint Remaining Work'}
           </div>
-          <div className="mt-1 text-[11px] text-zinc-400">Actual Remaining Work</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-cerulean-700 dark:text-cerulean-300">
+            <NumberTicker
+              value={currentRemainingHrs}
+              decimalPlaces={1}
+              suffix={isTh ? ' ชม.' : ' h'}
+            />
+          </div>
+          <div className="mt-1 text-[11px] text-zinc-400">
+            {isTh ? 'ชั่วโมงคงเหลือจริง' : 'Actual Remaining Work'}
+          </div>
         </MagicCard>
 
         <MagicCard className="p-4" gradientColor="rgba(16, 185, 129, 0.1)">
-          <div className="text-xs font-medium text-zinc-500">งานที่ทำเสร็จแล้ว</div>
-          <div className="mt-1.5 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-            <NumberTicker value={currentCompletedHrs} decimalPlaces={1} suffix=" ชม." />
+          <div className="text-xs font-medium text-zinc-500">
+            {isTh ? 'งานที่ทำเสร็จแล้ว' : 'Completed Work'}
           </div>
-          <div className="mt-1 text-[11px] text-zinc-400">Completed Burnup</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <NumberTicker
+              value={currentCompletedHrs}
+              decimalPlaces={1}
+              suffix={isTh ? ' ชม.' : ' h'}
+            />
+          </div>
+          <div className="mt-1 text-[11px] text-zinc-400">
+            {isTh ? 'ชั่วโมงสะสมที่เสร็จสิ้น' : 'Completed Burnup'}
+          </div>
         </MagicCard>
 
         <MagicCard className="p-4" gradientColor="rgba(0, 114, 206, 0.09)">
-          <div className="text-xs font-medium text-zinc-500">Velocity เฉลี่ยต่อ Sprint</div>
+          <div className="text-xs font-medium text-zinc-500">
+            {isTh ? 'Velocity เฉลี่ยต่อ Sprint' : 'Avg Velocity / Sprint'}
+          </div>
           <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
             <NumberTicker value={avgVelocityPts} decimalPlaces={1} suffix=" pts" />
           </div>
-          <div className="mt-1 text-[11px] text-zinc-400">จาก {velocity.length} Sprint</div>
+          <div className="mt-1 text-[11px] text-zinc-400">
+            {isTh ? `จาก ${velocity.length} Sprint` : `Across ${velocity.length} sprint(s)`}
+          </div>
         </MagicCard>
 
         <MagicCard className="p-4" gradientColor="rgba(16, 185, 129, 0.1)">
-          <div className="text-xs font-medium text-zinc-500">ความคืบหน้า Portfolio</div>
+          <div className="text-xs font-medium text-zinc-500">
+            {isTh ? 'ความคืบหน้า Portfolio' : 'Portfolio Progress'}
+          </div>
           <div className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
             <NumberTicker value={avgPortfolioPct} suffix="%" />
           </div>
-          <div className="mt-1 text-[11px] text-zinc-400">{portfolio.length} รายการระดับแผน</div>
+          <div className="mt-1 text-[11px] text-zinc-400">
+            {isTh
+              ? `${portfolio.length} รายการระดับแผน`
+              : `${portfolio.length} portfolio item(s)`}
+          </div>
         </MagicCard>
       </BlurFade>
 
@@ -236,7 +265,9 @@ export function AnalyticsDashboardPage() {
           <div className="h-72 w-full">
             {burndown.length === 0 ? (
               <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-zinc-200 text-xs text-zinc-400 dark:border-zinc-800">
-                ยังไม่มีข้อมูล Burndown สำหรับ Sprint นี้ (สร้าง Sprint และเพิ่มงานเพื่อเริ่มเก็บข้อมูล)
+                {isTh
+                  ? 'ยังไม่มีข้อมูล Burndown สำหรับ Sprint นี้ (สร้าง Sprint และเพิ่มงานเพื่อเริ่มเก็บข้อมูล)'
+                  : 'No Burndown data for this sprint yet (create a sprint and assign tasks to start tracking).'}
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -288,7 +319,9 @@ export function AnalyticsDashboardPage() {
           <div className="h-72 w-full">
             {velocity.length === 0 ? (
               <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-zinc-200 text-xs text-zinc-400 dark:border-zinc-800">
-                ยังไม่มีข้อมูล Team Velocity ของโปรเจกต์นี้
+                {isTh
+                  ? 'ยังไม่มีข้อมูล Team Velocity ของโปรเจกต์นี้'
+                  : 'No Team Velocity data available for this project yet.'}
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -321,12 +354,14 @@ export function AnalyticsDashboardPage() {
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead className="bg-zinc-50 text-[11px] uppercase text-zinc-500 dark:bg-zinc-800/60">
                   <tr>
-                    <th className="px-4 py-2.5">Project</th>
-                    <th className="px-4 py-2.5">Type</th>
-                    <th className="px-4 py-2.5">Title</th>
-                    <th className="px-4 py-2.5">Leaf Tasks</th>
-                    <th className="px-4 py-2.5">Hours (Done / Rem)</th>
-                    <th className="px-4 py-2.5">Progress</th>
+                    <th className="px-4 py-2.5">{isTh ? 'โปรเจกต์' : 'Project'}</th>
+                    <th className="px-4 py-2.5">{isTh ? 'ประเภท' : 'Type'}</th>
+                    <th className="px-4 py-2.5">{isTh ? 'ชื่องาน' : 'Title'}</th>
+                    <th className="px-4 py-2.5">{isTh ? 'Task ย่อย' : 'Leaf Tasks'}</th>
+                    <th className="px-4 py-2.5">
+                      {isTh ? 'ชั่วโมง (เสร็จ / คงเหลือ)' : 'Hours (Done / Rem)'}
+                    </th>
+                    <th className="px-4 py-2.5">{isTh ? 'ความคืบหน้า' : 'Progress'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">

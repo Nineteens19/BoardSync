@@ -27,9 +27,33 @@ export const PERMISSION_KEYS = [
   'admin.manage_teams',
   'admin.manage_roles',
   'admin.view_audit_logs',
+  'org.manage_settings',
+  'org.manage_members',
+  'platform.manage_organizations',
+  'platform.view_audit_logs',
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
+
+export const PLATFORM_ONLY_PERMISSIONS: ReadonlySet<PermissionKey> = new Set<PermissionKey>([
+  'platform.manage_organizations',
+  'platform.view_audit_logs',
+]);
+
+export const ORG_ADMIN_PERMISSIONS: readonly PermissionKey[] = PERMISSION_KEYS.filter(
+  (p) => !PLATFORM_ONLY_PERMISSIONS.has(p),
+);
+
+export type OrgRole = 'ORG_ADMIN' | 'ORG_MEMBER';
+export type OrganizationStatus = 'ACTIVE' | 'SUSPENDED';
+
+export interface OrganizationSummaryDTO {
+  id: string;
+  name: string;
+  slug: string;
+  status: OrganizationStatus;
+  orgRole: OrgRole | null;
+}
 
 export type VisibilityScope = 'NONE' | 'OWN_ONLY' | 'TEAM_ONLY' | 'ALL_TEAMS';
 
@@ -50,6 +74,9 @@ export interface RoleAssignment {
 }
 
 export interface EffectivePolicy {
+  isPlatformAdmin: boolean;
+  isOrgAdmin: boolean;
+  activeOrgRole: OrgRole | null;
   isGlobalAdmin: boolean;
   globalVisibilityScope: VisibilityScope;
   globalPermissions: ReadonlySet<PermissionKey>;
@@ -85,10 +112,10 @@ export const DEFAULT_ROLES: ReadonlyArray<{
 }> = [
   {
     name: 'Admin',
-    description: 'System administrator with full governance and RBAC management.',
+    description: 'Organization administrator with full governance and RBAC management inside the active organization.',
     scopeType: 'GLOBAL',
     visibilityScope: 'ALL_TEAMS',
-    permissions: [...PERMISSION_KEYS],
+    permissions: [...ORG_ADMIN_PERMISSIONS],
   },
   {
     name: 'Executive',
@@ -156,22 +183,46 @@ function maxVisibility(a: VisibilityScope, b: VisibilityScope): VisibilityScope 
   return VISIBILITY_RANK[a] >= VISIBILITY_RANK[b] ? a : b;
 }
 
-export function resolveEffectivePolicy(assignments: readonly RoleAssignment[]): EffectivePolicy {
-  let isGlobalAdmin = false;
-  let globalVisibilityScope: VisibilityScope = 'NONE';
+export function resolveEffectivePolicy(
+  assignments: readonly RoleAssignment[],
+  options: {
+    isPlatformAdmin?: boolean;
+    activeOrgRole?: OrgRole | null;
+  } = {},
+): EffectivePolicy {
+  const isPlatformAdmin = options.isPlatformAdmin === true;
+  const activeOrgRole: OrgRole | null = options.activeOrgRole ?? null;
+  let isOrgAdmin = isPlatformAdmin || activeOrgRole === 'ORG_ADMIN';
+  let isGlobalAdmin = isOrgAdmin;
+  let globalVisibilityScope: VisibilityScope = isOrgAdmin ? 'ALL_TEAMS' : 'NONE';
   const globalPermissions = new Set<PermissionKey>();
   const projectPolicies = new Map<
     string,
     { visibilityScope: VisibilityScope; permissions: Set<PermissionKey> }
   >();
 
+  if (isOrgAdmin) {
+    for (const perm of ORG_ADMIN_PERMISSIONS) {
+      globalPermissions.add(perm);
+    }
+  }
+  if (isPlatformAdmin) {
+    for (const perm of PLATFORM_ONLY_PERMISSIONS) {
+      globalPermissions.add(perm);
+    }
+  }
+
   for (const assignment of assignments) {
     if (assignment.scopeType === 'GLOBAL') {
       if (assignment.roleName === 'Admin' || assignment.permissions.includes('admin.manage_roles')) {
         isGlobalAdmin = true;
+        isOrgAdmin = true;
       }
       globalVisibilityScope = maxVisibility(globalVisibilityScope, assignment.visibilityScope);
       for (const perm of assignment.permissions) {
+        if (PLATFORM_ONLY_PERMISSIONS.has(perm) && !isPlatformAdmin) {
+          continue;
+        }
         globalPermissions.add(perm);
       }
       continue;
@@ -188,12 +239,18 @@ export function resolveEffectivePolicy(assignments: readonly RoleAssignment[]): 
 
     existing.visibilityScope = maxVisibility(existing.visibilityScope, assignment.visibilityScope);
     for (const perm of assignment.permissions) {
+      if (PLATFORM_ONLY_PERMISSIONS.has(perm) && !isPlatformAdmin) {
+        continue;
+      }
       existing.permissions.add(perm);
     }
     projectPolicies.set(assignment.projectId, existing);
   }
 
   return {
+    isPlatformAdmin,
+    isOrgAdmin,
+    activeOrgRole,
     isGlobalAdmin,
     globalVisibilityScope,
     globalPermissions,
@@ -220,6 +277,9 @@ export function hasPermission(
   permission: PermissionKey,
   projectId?: string,
 ): boolean {
+  if (PLATFORM_ONLY_PERMISSIONS.has(permission)) {
+    return policy.isPlatformAdmin === true;
+  }
   if (policy.isGlobalAdmin || policy.globalPermissions.has(permission)) {
     return true;
   }

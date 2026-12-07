@@ -1,8 +1,16 @@
+import { DEFAULT_ORGANIZATION_ID } from '@boardsync/shared';
 import crypto from 'node:crypto';
 import { and, eq, isNull } from 'drizzle-orm';
 import { loadEnv } from '../config/env.js';
 import { createDbPool } from '../db/pool.js';
-import { auditLogs, roles, userGlobalRoles, users } from '../db/schema.js';
+import {
+  auditLogs,
+  organizationMembers,
+  organizations,
+  roles,
+  userGlobalRoles,
+  users,
+} from '../db/schema.js';
 import { hashPassword } from '../modules/auth/crypto.js';
 import { validatePasswordStrength } from '../modules/auth/password-policy.js';
 
@@ -57,6 +65,18 @@ async function bootstrapAdmin(): Promise<void> {
     const passwordHash = await hashPassword(password);
 
     await db.transaction(async (tx) => {
+      await tx
+        .insert(organizations)
+        .values({
+          id: DEFAULT_ORGANIZATION_ID,
+          name: 'Default Organization',
+          slug: 'default',
+          status: 'ACTIVE',
+          maxUsers: 100,
+          maxProjects: 100,
+        })
+        .onConflictDoNothing();
+
       const [created] = await tx
         .insert(users)
         .values({
@@ -66,6 +86,7 @@ async function bootstrapAdmin(): Promise<void> {
           locale: 'th',
           defaultDailyHours: '8.00',
           isActive: true,
+          isPlatformAdmin: true,
           mfaEnabled: false, // Mandatory MFA enrollment enforced on first login
         })
         .returning();
@@ -76,7 +97,18 @@ async function bootstrapAdmin(): Promise<void> {
         assignedBy: created!.id,
       });
 
+      await tx
+        .insert(organizationMembers)
+        .values({
+          organizationId: DEFAULT_ORGANIZATION_ID,
+          userId: created!.id,
+          orgRole: 'ORG_ADMIN',
+          status: 'ACTIVE',
+        })
+        .onConflictDoNothing();
+
       await tx.insert(auditLogs).values({
+        organizationId: DEFAULT_ORGANIZATION_ID,
         actorId: created!.id,
         eventCategory: 'SECURITY',
         action: 'BOOTSTRAP_ADMIN_CREATED',
@@ -84,7 +116,7 @@ async function bootstrapAdmin(): Promise<void> {
         resourceId: created!.id,
         correlationId: crypto.randomUUID(),
         ipAddress: 'cli',
-        afterState: { email },
+        afterState: { email, isPlatformAdmin: true },
         severity: 'ALERT',
       });
     });

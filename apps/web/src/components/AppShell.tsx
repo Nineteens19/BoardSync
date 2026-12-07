@@ -4,11 +4,14 @@ import {
   BarChart3,
   Bell,
   Briefcase,
+  Building2,
   CalendarClock,
+  Check,
   ChevronDown,
   ChevronRight,
   ClipboardList,
   FolderKanban,
+  Globe,
   HelpCircle,
   Kanban,
   Languages,
@@ -16,6 +19,7 @@ import {
   LogOut,
   Moon,
   ScrollText,
+  Settings,
   Shield,
   Sliders,
   Sun,
@@ -37,30 +41,118 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { user, policy, pendingInvitations, logout, respondInvitation, setLocale } = useAuthStore();
+  const {
+    user,
+    policy,
+    pendingInvitations,
+    logout,
+    respondInvitation,
+    switchOrganization,
+    setLocale,
+  } = useAuthStore();
   const { projects, activeProjectId, viewMode, fetchProjects, setActiveProject, setViewMode } =
     useProjectStore();
   const { theme, toggleTheme } = useThemeStore();
 
   const [showInvites, setShowInvites] = useState(false);
+  const [showOrgMenu, setShowOrgMenu] = useState(false);
   const [showProjectMenu, setShowProjectMenu] = useState(false);
+  const [switchingOrgId, setSwitchingOrgId] = useState<string | null>(null);
   const [showHelpGuide, setShowHelpGuide] = useState(false);
-  const [adminExpanded, setAdminExpanded] = useState(location.pathname.startsWith('/admin'));
+  const [respondingInviteId, setRespondingInviteId] = useState<string | null>(null);
+  const [adminExpanded, setAdminExpanded] = useState(
+    location.pathname.startsWith('/admin') || location.pathname.startsWith('/platform'),
+  );
+
+  async function handleSwitchOrganization(orgId: string, orgName: string) {
+    if (orgId === user?.activeOrganizationId) {
+      setShowOrgMenu(false);
+      return;
+    }
+    setSwitchingOrgId(orgId);
+    try {
+      await switchOrganization(orgId);
+      setShowOrgMenu(false);
+      setShowProjectMenu(false);
+      toast.success(
+        i18n.language === 'th' ? 'สลับองค์กรเรียบร้อยแล้ว' : 'Switched organization',
+        orgName,
+      );
+      if (location.pathname.startsWith('/projects/')) {
+        navigate('/projects');
+      }
+    } catch (err) {
+      toast.error(
+        i18n.language === 'th' ? 'ไม่สามารถสลับองค์กรได้' : 'Failed to switch organization',
+        err instanceof Error ? err.message : undefined,
+      );
+    } finally {
+      setSwitchingOrgId(null);
+    }
+  }
+
+  async function handleInvitationDecision(
+    invId: string,
+    projectName: string,
+    decision: 'ACCEPTED' | 'DECLINED',
+  ) {
+    setRespondingInviteId(invId);
+    try {
+      await respondInvitation(invId, decision);
+      if (decision === 'ACCEPTED') {
+        await fetchProjects();
+        toast.success(
+          i18n.language === 'th'
+            ? 'ตอบรับคำเชิญเข้าโปรเจกต์เรียบร้อยแล้ว'
+            : 'Project invitation accepted',
+          projectName,
+        );
+      } else {
+        toast.info(
+          i18n.language === 'th' ? 'ปฏิเสธคำเชิญเรียบร้อยแล้ว' : 'Invitation declined',
+          projectName,
+        );
+      }
+      if (pendingInvitations.length <= 1) {
+        setShowInvites(false);
+      }
+    } catch (err) {
+      toast.error(
+        i18n.language === 'th' ? 'ตอบรับคำเชิญไม่สำเร็จ' : 'Unable to respond to invitation',
+        err instanceof Error ? err.message : undefined,
+      );
+    } finally {
+      setRespondingInviteId(null);
+    }
+  }
 
   useEffect(() => {
     void fetchProjects();
-  }, [fetchProjects]);
+  }, [fetchProjects, user?.activeOrganizationId]);
+
+  const activeOrg = useMemo(
+    () =>
+      user?.organizations?.find((o) => o.id === user.activeOrganizationId) ??
+      user?.organizations?.[0] ??
+      null,
+    [user?.organizations, user?.activeOrganizationId],
+  );
 
   const activeProject = useMemo(
     () => projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null,
     [projects, activeProjectId],
   );
 
+  const isPlatformAdmin = Boolean(user?.isPlatformAdmin);
+  const canManageOrgSettings =
+    PolicyEvaluator.hasPermission(policy, 'org.manage_settings') ||
+    PolicyEvaluator.hasPermission(policy, 'org.manage_members');
   const canManageUsers = PolicyEvaluator.hasPermission(policy, 'admin.manage_users');
   const canManageTeams = PolicyEvaluator.hasPermission(policy, 'admin.manage_teams');
   const canManageRoles = PolicyEvaluator.hasPermission(policy, 'admin.manage_roles');
   const canViewAudit = PolicyEvaluator.hasPermission(policy, 'admin.view_audit_logs');
-  const hasAnyAdmin = canManageUsers || canManageTeams || canManageRoles || canViewAudit;
+  const hasAnyAdmin =
+    canManageOrgSettings || canManageUsers || canManageTeams || canManageRoles || canViewAudit;
 
   const canViewAllTeams = policy.isGlobalAdmin || policy.globalVisibilityScope === 'ALL_TEAMS';
   const canViewTeamOverview =
@@ -94,6 +186,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (p.includes('/members')) return t('nav.members');
     if (p.startsWith('/my-work')) return t('nav.myWork');
     if (p.startsWith('/projects')) return t('nav.projects');
+    if (p.startsWith('/platform/organizations')) return t('nav.platformOrgs');
+    if (p.startsWith('/admin/org-settings')) return t('nav.orgSettings');
     if (p.startsWith('/admin/roles')) return t('nav.adminRoles');
     if (p.startsWith('/admin/users')) return t('nav.adminUsers');
     if (p.startsWith('/admin/teams')) return t('nav.adminTeams');
@@ -118,11 +212,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-screen overflow-hidden bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-100">
-      {/* Click-away backdrop for open popovers */}
-      {(showProjectMenu || showInvites) && (
+      {/* Click-away backdrop for open popovers (must sit below z-30 aside/header stacking contexts) */}
+      {(showOrgMenu || showProjectMenu || showInvites) && (
         <div
-          className="fixed inset-0 z-30"
+          className="fixed inset-0 z-20"
           onClick={() => {
+            setShowOrgMenu(false);
             setShowProjectMenu(false);
             setShowInvites(false);
           }}
@@ -130,7 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Architectural Pinned Sidebar (264px) — clean white in Light mode, deep cosmic obsidian-violet in Dark */}
-      <aside className="flex h-screen w-66 shrink-0 flex-col border-r border-zinc-200/85 bg-white/95 dark:border-zinc-800/90 dark:bg-zinc-950/95">
+      <aside className="relative z-30 flex h-screen w-66 shrink-0 flex-col border-r border-zinc-200/85 bg-white/95 dark:border-zinc-800/90 dark:bg-zinc-950/95">
         {/* Brand Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -145,20 +240,116 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
               <div className="flex items-center gap-1.5 truncate text-[11px] font-medium text-zinc-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span>Agile Workspace</span>
+                <span>{i18n.language === 'th' ? 'พื้นที่ทำงาน Agile' : 'Agile Workspace'}</span>
               </div>
             </div>
           </div>
           <span className="rounded-md border border-zinc-200/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-            v1.1
+            v2.0
           </span>
+        </div>
+
+        {/* Multi-Tenant Organization Switcher */}
+        <div className="relative px-3.5 pb-2">
+          <button
+            data-testid="org-switcher-button"
+            type="button"
+            onClick={() => {
+              setShowProjectMenu(false);
+              setShowInvites(false);
+              setShowOrgMenu((v) => !v);
+            }}
+            className="flex w-full items-center justify-between rounded-xl border border-cerulean-200/80 bg-cerulean-50/50 px-2.5 py-2 text-left shadow-[0_1px_2px_rgba(0,114,206,0.05)] transition hover:border-cerulean-400 hover:bg-cerulean-50 dark:border-cerulean-500/25 dark:bg-cerulean-500/10 dark:hover:border-cerulean-400/50 dark:hover:bg-cerulean-500/15"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cerulean-600 text-white">
+                <Building2 className="h-3.5 w-3.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-xs font-bold text-zinc-950 dark:text-white">
+                  {activeOrg?.name ?? t('org.defaultOrg')}
+                </div>
+                <div className="truncate text-[10px] font-medium text-cerulean-700 dark:text-cerulean-300">
+                  {isPlatformAdmin
+                    ? t('org.rolePlatformAdmin')
+                    : user?.activeOrgRole === 'ORG_ADMIN'
+                      ? t('org.roleOrgAdmin')
+                      : t('org.roleOrgMember')}
+                </div>
+              </div>
+            </div>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-cerulean-600 dark:text-cerulean-400" />
+          </button>
+
+          {showOrgMenu && (
+            <div
+              data-testid="org-switcher-menu"
+              className="animate-modal-pop absolute left-3.5 right-3.5 top-full z-40 mt-1.5 rounded-xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95"
+            >
+              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
+                {t('org.switchOrgTitle')}
+              </div>
+              <div className="max-h-56 space-y-0.5 overflow-y-auto">
+                {(user?.organizations ?? []).map((org) => {
+                  const isCurrent = org.id === user?.activeOrganizationId;
+                  const isDisabled = org.status === 'SUSPENDED' || switchingOrgId === org.id;
+                  return (
+                    <button
+                      key={org.id}
+                      data-testid={`org-option-${org.slug}`}
+                      type="button"
+                      disabled={isDisabled}
+                      onClick={() => void handleSwitchOrganization(org.id, org.name)}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
+                        isCurrent
+                          ? 'bg-cerulean-600 font-semibold text-white'
+                          : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate">{org.name}</div>
+                        <div
+                          className={`truncate font-mono text-[10px] ${
+                            isCurrent ? 'text-white/80' : 'text-zinc-400'
+                          }`}
+                        >
+                          {org.slug} • {org.orgRole === 'ORG_ADMIN' ? 'Admin' : 'Member'}
+                        </div>
+                      </div>
+                      {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+              {isPlatformAdmin && (
+                <>
+                  <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowOrgMenu(false);
+                      navigate('/platform/organizations');
+                    }}
+                    className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-cerulean-700 hover:bg-cerulean-50 dark:text-cerulean-300 dark:hover:bg-cerulean-500/15"
+                  >
+                    <Globe className="h-3.5 w-3.5" />
+                    <span>{t('nav.platformOrgs')}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Compact Project Switcher Dropdown */}
         <div className="relative px-3.5 pb-3">
           <button
             type="button"
-            onClick={() => setShowProjectMenu((v) => !v)}
+            onClick={() => {
+              setShowOrgMenu(false);
+              setShowInvites(false);
+              setShowProjectMenu((v) => !v);
+            }}
             className="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-2.5 py-2 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-cerulean-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-cerulean-500/40 dark:hover:bg-zinc-800"
           >
             <div className="flex min-w-0 items-center gap-2">
@@ -306,8 +497,24 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
 
-          {/* Collapsible Administration + Security */}
+          {/* Collapsible Administration + Platform + Security */}
           <div className="space-y-0.5 pt-1">
+            {isPlatformAdmin && (
+              <div className="mb-2 space-y-0.5">
+                <div className="px-2.5 pb-1 text-[11px] font-semibold text-cerulean-600 dark:text-cerulean-400">
+                  {t('nav.platformSection')}
+                </div>
+                <Link
+                  data-testid="nav-platform-orgs"
+                  to="/platform/organizations"
+                  className={navLinkClass('/platform/organizations')}
+                >
+                  <Globe className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{t('nav.platformOrgs')}</span>
+                </Link>
+              </div>
+            )}
+
             {hasAnyAdmin && (
               <>
                 <button
@@ -315,7 +522,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   onClick={() => setAdminExpanded((v) => !v)}
                   className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                 >
-                  <span>{i18n.language === 'th' ? 'ตั้งค่าระบบ (Admin)' : 'Administration'}</span>
+                  <span>{i18n.language === 'th' ? 'จัดการองค์กร (Org Admin)' : 'Org Administration'}</span>
                   {adminExpanded ? (
                     <ChevronDown className="h-3.5 w-3.5" />
                   ) : (
@@ -324,6 +531,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
                 {adminExpanded && (
                   <div className="space-y-0.5 pl-1">
+                    {canManageOrgSettings && (
+                      <Link
+                        data-testid="nav-org-settings"
+                        to="/admin/org-settings"
+                        className={navLinkClass('/admin/org-settings')}
+                      >
+                        <Settings className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{t('nav.orgSettings')}</span>
+                      </Link>
+                    )}
                     {canManageRoles && (
                       <Link to="/admin/roles" className={navLinkClass('/admin/roles')}>
                         <Sliders className="h-4 w-4 shrink-0" />
@@ -389,8 +606,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="bg-architectural-dots flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Frosted Translucent 64px Topbar */}
-        <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/85 px-5 backdrop-blur-md lg:px-6 dark:border-zinc-800/85 dark:bg-zinc-950/80">
+        {/* Frosted Translucent 64px Topbar (z-30 sits cleanly above z-20 click-away backdrop) */}
+        <header className="relative z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/85 px-5 backdrop-blur-md lg:px-6 dark:border-zinc-800/85 dark:bg-zinc-950/80">
           <div className="flex min-w-0 flex-1 items-center gap-2 text-base">
             {isProjectRoute && activeProject && (
               <>
@@ -444,7 +661,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               data-testid="topbar-invitations-bell"
               type="button"
-              onClick={() => setShowInvites((v) => !v)}
+              onClick={() => {
+                setShowOrgMenu(false);
+                setShowProjectMenu(false);
+                setShowInvites((v) => !v);
+              }}
               className="relative rounded-xl border border-zinc-200/90 bg-white p-1.5 text-zinc-600 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <Bell className="h-4 w-4" />
@@ -490,35 +711,30 @@ export function AppShell({ children }: { children: ReactNode }) {
                           [{inv.projectKey}] {inv.projectName}
                         </div>
                         <div className="text-zinc-500">
-                          Role: {inv.roleName} • By {inv.inviterName}
+                          {i18n.language === 'th'
+                            ? `บทบาท: ${inv.roleName} • เชิญโดย ${inv.inviterName}`
+                            : `Role: ${inv.roleName} • By ${inv.inviterName}`}
                         </div>
                         <div className="mt-2 flex gap-2">
                           <button
                             data-testid="invitation-accept-button"
                             type="button"
+                            disabled={respondingInviteId === inv.id}
                             onClick={() =>
-                              void respondInvitation(inv.id, 'ACCEPTED')
-                                .then(() => fetchProjects())
-                                .then(() =>
-                                  toast.success(
-                                    'ตอบรับคำเชิญเข้าโปรเจกต์เรียบร้อยแล้ว',
-                                    inv.projectName,
-                                  ),
-                                )
+                              void handleInvitationDecision(inv.id, inv.projectName, 'ACCEPTED')
                             }
-                            className="rounded-lg bg-cerulean-600 px-2.5 py-1 font-semibold text-white hover:bg-cerulean-700 dark:bg-cerulean-600 dark:hover:bg-cerulean-500"
+                            className="rounded-lg bg-cerulean-600 px-2.5 py-1 font-semibold text-white hover:bg-cerulean-700 disabled:opacity-50 dark:bg-cerulean-600 dark:hover:bg-cerulean-500"
                           >
                             {t('projects.accept')}
                           </button>
                           <button
                             data-testid="invitation-decline-button"
                             type="button"
+                            disabled={respondingInviteId === inv.id}
                             onClick={() =>
-                              void respondInvitation(inv.id, 'DECLINED').then(() =>
-                                toast.info('ปฏิเสธคำเชิญเรียบร้อยแล้ว', inv.projectName),
-                              )
+                              void handleInvitationDecision(inv.id, inv.projectName, 'DECLINED')
                             }
-                            className="rounded-lg border border-zinc-300 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            className="rounded-lg border border-zinc-300 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                           >
                             {t('projects.decline')}
                           </button>
@@ -581,27 +797,43 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
                 <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <div className="font-bold text-zinc-950 dark:text-white">1. ตั้งทีม &amp; โปรเจกต์</div>
+                    <div className="font-bold text-zinc-950 dark:text-white">
+                      {i18n.language === 'th' ? '1. ตั้งทีม & โปรเจกต์' : '1. Teams & Projects'}
+                    </div>
                     <p className="mt-1 text-zinc-600 dark:text-zinc-300">
-                      สร้างทีมและเพิ่มคนเข้าทีม จากนั้นเปิดโปรเจกต์เพื่อดึงคนทั้งทีมเข้าอัตโนมัติ
+                      {i18n.language === 'th'
+                        ? 'สร้างทีมและเพิ่มคนเข้าทีม จากนั้นเปิดโปรเจกต์เพื่อดึงคนทั้งทีมเข้าอัตโนมัติ'
+                        : 'Create teams and add members, then open a project to sync team members automatically.'}
                     </p>
                   </div>
                   <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <div className="font-bold text-zinc-950 dark:text-white">2. วาง Backlog</div>
+                    <div className="font-bold text-zinc-950 dark:text-white">
+                      {i18n.language === 'th' ? '2. วาง Backlog' : '2. Plan Backlog'}
+                    </div>
                     <p className="mt-1 text-zinc-600 dark:text-zinc-300">
-                      สร้าง Story (ใส่ Story Points) แล้วกด &quot;แตก Task ย่อย&quot; พร้อมใส่ชั่วโมงทำงาน
+                      {i18n.language === 'th'
+                        ? 'สร้าง Story (ใส่ Story Points) แล้วกด "แตก Task ย่อย" พร้อมใส่ชั่วโมงทำงาน'
+                        : 'Create Stories (with Story Points) and split them into child Tasks with hour estimates.'}
                     </p>
                   </div>
                   <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <div className="font-bold text-zinc-950 dark:text-white">3. วางแผน Sprint</div>
+                    <div className="font-bold text-zinc-950 dark:text-white">
+                      {i18n.language === 'th' ? '3. วางแผน Sprint' : '3. Sprint & Capacity'}
+                    </div>
                     <p className="mt-1 text-zinc-600 dark:text-zinc-300">
-                      สร้าง Sprint กำหนดวัน ดึง Story เข้า Sprint และเกลี่ยภาระงานบน Capacity Bar
+                      {i18n.language === 'th'
+                        ? 'สร้าง Sprint กำหนดวัน ดึง Story เข้า Sprint และเกลี่ยภาระงานบน Capacity Bar'
+                        : 'Create Sprints, pull Stories in, and balance team workload on the Capacity Bar.'}
                     </p>
                   </div>
                   <div className="rounded-lg border border-zinc-200/70 bg-white p-3 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <div className="font-bold text-zinc-950 dark:text-white">4. เดินงานบนบอร์ด</div>
+                    <div className="font-bold text-zinc-950 dark:text-white">
+                      {i18n.language === 'th' ? '4. เดินงานบนบอร์ด' : '4. Track on Board'}
+                    </div>
                     <p className="mt-1 text-zinc-600 dark:text-zinc-300">
-                      ลากการ์ดข้ามคอลัมน์ อัปเดตชั่วโมงคงเหลือ และติดตามกราฟ Burndown / My Work
+                      {i18n.language === 'th'
+                        ? 'ลากการ์ดข้ามคอลัมน์ อัปเดตชั่วโมงคงเหลือ และติดตามกราฟ Burndown / My Work'
+                        : 'Drag cards across columns, update remaining hours, and monitor Burndown / My Work.'}
                     </p>
                   </div>
                 </div>

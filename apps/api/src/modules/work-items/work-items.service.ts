@@ -1,6 +1,7 @@
 import {
   LexoRankEngine,
   PolicyEvaluator,
+  isResourceInActiveOrg,
   sanitizePlainText,
   type PermissionKey,
 } from '@boardsync/shared';
@@ -234,6 +235,37 @@ export class WorkItemsService {
     private readonly eventBus: RealtimeEventBus,
   ) {}
 
+  private async assertProjectInActiveOrg(
+    projectId: string,
+    actor: AuthRequestContext,
+    meta?: RequestMeta,
+  ): Promise<void> {
+    const [proj] = await this.db
+      .select({ id: projects.id, organizationId: projects.organizationId })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+      .limit(1);
+
+    if (
+      proj?.organizationId &&
+      !isResourceInActiveOrg(actor.activeOrganizationId, proj.organizationId)
+    ) {
+      await this.auditService.record({
+        actorId: actor.userId,
+        organizationId: actor.activeOrganizationId,
+        eventCategory: 'SECURITY',
+        action: 'CROSS_TENANT_ACCESS_DENIED',
+        resourceType: 'project',
+        resourceId: projectId,
+        correlationId: meta?.correlationId ?? 'tenant-check',
+        ipAddress: meta?.ipAddress ?? '0.0.0.0',
+        afterState: { targetOrganizationId: proj.organizationId },
+        severity: 'ALERT',
+      });
+      throw forbidden('FORBIDDEN', 'Cross-tenant access denied.');
+    }
+  }
+
   private async assertIterationBelongsToProject(
     projectId: string,
     iterationId: string,
@@ -302,6 +334,8 @@ export class WorkItemsService {
     items: WorkItemDTO[];
     ancestorContext: Record<string, AncestorContextDTO>;
   }> {
+    await this.assertProjectInActiveOrg(projectId, actor);
+
     const visibility = PolicyEvaluator.getEffectiveVisibilityForProject(actor.policy, projectId);
     if (visibility === 'NONE') {
       throw forbidden('FORBIDDEN', 'You do not have access to this project.');
@@ -375,6 +409,8 @@ export class WorkItemsService {
       throw notFound('Work item not found.');
     }
 
+    await this.assertProjectInActiveOrg(row.projectId, actor);
+
     const canView = PolicyEvaluator.canViewWorkItem(
       actor.policy,
       { id: row.id, projectId: row.projectId, assigneeId: row.assigneeId },
@@ -400,6 +436,25 @@ export class WorkItemsService {
 
     if (!project) {
       throw notFound('Project not found.');
+    }
+
+    if (
+      project.organizationId &&
+      !isResourceInActiveOrg(actor.activeOrganizationId, project.organizationId)
+    ) {
+      await this.auditService.record({
+        actorId: actor.userId,
+        organizationId: actor.activeOrganizationId,
+        eventCategory: 'SECURITY',
+        action: 'CROSS_TENANT_ACCESS_DENIED',
+        resourceType: 'project',
+        resourceId: input.projectId,
+        correlationId: meta.correlationId,
+        ipAddress: meta.ipAddress,
+        afterState: { targetOrganizationId: project.organizationId },
+        severity: 'ALERT',
+      });
+      throw forbidden('FORBIDDEN', 'Cross-tenant access denied.');
     }
 
     const effectiveBugLevel: BugLevel =
@@ -546,6 +601,7 @@ export class WorkItemsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'WORK_ITEM',
       action: 'WORK_ITEM_CREATED',
       resourceType: 'work_item',
@@ -579,6 +635,8 @@ export class WorkItemsService {
     if (!existing) {
       throw notFound('Work item not found.');
     }
+
+    await this.assertProjectInActiveOrg(existing.projectId, actor, meta);
 
     const canEdit = PolicyEvaluator.canPerform(
       actor.policy,
@@ -747,6 +805,7 @@ export class WorkItemsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'WORK_ITEM',
       action: 'WORK_ITEM_UPDATED',
       resourceType: 'work_item',
@@ -779,6 +838,8 @@ export class WorkItemsService {
     if (!existing) {
       throw notFound('Work item not found.');
     }
+
+    await this.assertProjectInActiveOrg(existing.projectId, actor, meta);
 
     const canDelete = PolicyEvaluator.canPerform(
       actor.policy,
@@ -820,6 +881,7 @@ export class WorkItemsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'WORK_ITEM',
       action: 'WORK_ITEM_DELETED',
       resourceType: 'work_item',
@@ -847,6 +909,8 @@ export class WorkItemsService {
    * 4. ZERO_REMAINING_OPEN_TASK
    */
   async runOrphanCheck(projectId: string, actor: AuthRequestContext): Promise<OrphanIssueDTO[]> {
+    await this.assertProjectInActiveOrg(projectId, actor);
+
     const visibility = PolicyEvaluator.getEffectiveVisibilityForProject(actor.policy, projectId);
     if (visibility === 'NONE') {
       throw forbidden('FORBIDDEN', 'You do not have access to this project.');
@@ -1004,6 +1068,7 @@ export class WorkItemsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'WORK_ITEM',
       action: 'WORK_ITEM_COMMENT_ADDED',
       resourceType: 'work_item',

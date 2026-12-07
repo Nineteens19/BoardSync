@@ -1,8 +1,15 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
-  # 1. PostgreSQL 16.8 (Dedicated Primary Database)
+  # 1. PostgreSQL 16.8 (Dedicated Primary Database with TLS)
   postgres:
     image: postgres:16.8-alpine
     restart: unless-stopped
+    logging: *default-logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-boardsync}
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
@@ -33,14 +40,15 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    image: boardsync-api:${APP_VERSION:-0.4.0}
+    image: ${API_IMAGE:-ghcr.io/nineteens19/boardsync-api}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      APP_VERSION: ${APP_VERSION:-0.4.0}
+      APP_VERSION: ${APP_VERSION:-2.0.0}
       HOST: 0.0.0.0
       PORT: 3000
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
@@ -50,20 +58,25 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?MFA_ENCRYPTION_KEY is required}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS is required}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-24}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-}
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-http://localhost:8080}
     volumes:
       - ./infra/certs:/etc/boardsync/certs:ro
     networks:
       - boardsync_internal
 
-  # 3. Dedicated Background Worker (LexoRank Rebalancer, Cleanup, Daily Burndown Snapshot)
+  # 3. Dedicated Background Worker (LexoRank Rebalancer, Session Cleanup, Daily Burndown Snapshot)
   worker:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    image: boardsync-api:${APP_VERSION:-0.4.0}
+    image: ${API_IMAGE:-ghcr.io/nineteens19/boardsync-api}:${IMAGE_TAG:-latest}
     command: ["node", "apps/api/dist/worker.js"]
     healthcheck:
       test: ["CMD-SHELL", "pgrep -f 'dist/worker.js' >/dev/null || exit 1"]
@@ -71,12 +84,13 @@ services:
       timeout: 5s
       retries: 3
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      APP_VERSION: ${APP_VERSION:-0.4.0}
+      APP_VERSION: ${APP_VERSION:-2.0.0}
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       PG_SSL_MODE: ${PG_SSL_MODE:-require}
       PG_SSL_CA_PATH: ${PG_SSL_CA_PATH:-/etc/boardsync/certs/ca.crt}
@@ -89,13 +103,14 @@ services:
     networks:
       - boardsync_internal
 
-  # 4. Caddy 2.9.1 Auto-TLS Reverse Proxy + React Static SPA
+  # 4. Caddy 2.9.1 Auto-TLS Reverse Proxy + React 19 Static SPA
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    image: boardsync-web:${APP_VERSION:-0.4.0}
+    image: ${WEB_IMAGE:-ghcr.io/nineteens19/boardsync-web}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       api:
         condition: service_healthy
@@ -115,6 +130,7 @@ services:
     image: prom/prometheus:v3.2.1
     profiles: ["monitoring"]
     restart: unless-stopped
+    logging: *default-logging
     volumes:
       - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./infra/monitoring/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
@@ -126,6 +142,7 @@ services:
     image: grafana/loki:3.4.2
     profiles: ["monitoring"]
     restart: unless-stopped
+    logging: *default-logging
     command: ["-config.file=/etc/loki/local-config.yaml"]
     volumes:
       - ./infra/monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
@@ -137,6 +154,7 @@ services:
     image: grafana/promtail:3.4.2
     profiles: ["monitoring"]
     restart: unless-stopped
+    logging: *default-logging
     command: ["-config.file=/etc/promtail/config.yml"]
     volumes:
       - ./infra/monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
@@ -148,6 +166,7 @@ services:
     image: grafana/grafana:11.5.2
     profiles: ["monitoring"]
     restart: unless-stopped
+    logging: *default-logging
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}

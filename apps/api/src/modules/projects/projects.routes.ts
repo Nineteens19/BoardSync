@@ -76,8 +76,8 @@ export async function registerProjectRoutes(
   app.get(
     '/api/v1/admin/users',
     { preHandler: [requireAuth, requireManageUsers] },
-    async (_request, reply) => {
-      const list = await projectsService.listUsers();
+    async (request, reply) => {
+      const list = await projectsService.listUsers(request.auth!.activeOrganizationId);
       return reply.status(200).send({ users: list });
     },
   );
@@ -107,6 +107,7 @@ export async function registerProjectRoutes(
         userInput,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(201).send({ user: created });
     },
@@ -124,6 +125,7 @@ export async function registerProjectRoutes(
         body.isActive,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(200).send({ status: 'UPDATED' });
     },
@@ -141,6 +143,7 @@ export async function registerProjectRoutes(
         body.newPassword,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(200).send({ status: 'PASSWORD_RESET' });
     },
@@ -149,13 +152,20 @@ export async function registerProjectRoutes(
   // Active User Directory for Invite Autocomplete
   app.get('/api/v1/users/directory', { preHandler: [requireAuth] }, async (request, reply) => {
     const query = z.object({ q: z.string().max(100).default('') }).parse(request.query);
-    const list = await projectsService.searchUserDirectory(query.q);
+    const list = await projectsService.searchUserDirectory(
+      query.q,
+      request.auth!.activeOrganizationId,
+    );
     return reply.status(200).send({ users: list });
   });
 
   // Teams
   app.get('/api/v1/teams', { preHandler: [requireAuth] }, async (request, reply) => {
-    const list = await projectsService.listTeams(request.auth!.userId, request.auth!.policy);
+    const list = await projectsService.listTeams(
+      request.auth!.userId,
+      request.auth!.policy,
+      request.auth!.activeOrganizationId,
+    );
     return reply.status(200).send({ teams: list });
   });
 
@@ -169,6 +179,7 @@ export async function registerProjectRoutes(
         body,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(201).send({ team: created });
     },
@@ -186,6 +197,7 @@ export async function registerProjectRoutes(
         body,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(200).send({ team: updated });
     },
@@ -201,6 +213,7 @@ export async function registerProjectRoutes(
         teamId,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(204).send();
     },
@@ -211,7 +224,10 @@ export async function registerProjectRoutes(
     { preHandler: [requireAuth, requireManageTeams] },
     async (request, reply) => {
       const { teamId } = z.object({ teamId: uuidSchema }).parse(request.params);
-      const members = await projectsService.listTeamMembers(teamId);
+      const members = await projectsService.listTeamMembers(
+        teamId,
+        request.auth!.activeOrganizationId,
+      );
       return reply.status(200).send({ members });
     },
   );
@@ -229,6 +245,7 @@ export async function registerProjectRoutes(
         body.roleId,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(200).send({ status: 'ASSIGNED' });
     },
@@ -247,6 +264,7 @@ export async function registerProjectRoutes(
         userId,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(204).send();
     },
@@ -257,6 +275,7 @@ export async function registerProjectRoutes(
     const list = await projectsService.listAccessibleProjects(
       request.auth!.userId,
       request.auth!.policy,
+      request.auth!.activeOrganizationId,
     );
     return reply.status(200).send({ projects: list });
   });
@@ -288,6 +307,7 @@ export async function registerProjectRoutes(
       projectInput,
       request.id,
       request.ip,
+      request.auth!.activeOrganizationId,
     );
     return reply.status(201).send({ project: created });
   });
@@ -302,6 +322,7 @@ export async function registerProjectRoutes(
         projectId,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(204).send();
     },
@@ -312,7 +333,11 @@ export async function registerProjectRoutes(
     { preHandler: [requireAuth] },
     async (request, reply) => {
       const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
-      const members = await projectsService.listProjectMembers(request.auth!.policy, projectId);
+      const members = await projectsService.listProjectMembers(
+        request.auth!.policy,
+        projectId,
+        request.auth!.activeOrganizationId,
+      );
       return reply.status(200).send({ members });
     },
   );
@@ -330,6 +355,7 @@ export async function registerProjectRoutes(
         body,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(200).send(result);
     },
@@ -341,7 +367,10 @@ export async function registerProjectRoutes(
     { preHandler: [requireAuth, requireInviteInProject] },
     async (request, reply) => {
       const { projectId } = z.object({ projectId: uuidSchema }).parse(request.params);
-      const invitations = await projectsService.listProjectInvitations(projectId);
+      const invitations = await projectsService.listProjectInvitations(
+        projectId,
+        request.auth!.activeOrganizationId,
+      );
       return reply.status(200).send({ invitations });
     },
   );
@@ -359,6 +388,7 @@ export async function registerProjectRoutes(
         body,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(201).send({ invitation });
     },
@@ -377,13 +407,17 @@ export async function registerProjectRoutes(
         invitationId,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(204).send();
     },
   );
 
   app.get('/api/v1/invitations/me', { preHandler: [requireAuth] }, async (request, reply) => {
-    const invitations = await projectsService.listMyPendingInvitations(request.auth!.userId);
+    const invitations = await projectsService.listMyPendingInvitations(
+      request.auth!.userId,
+      request.auth!.activeOrganizationId,
+    );
     return reply.status(200).send({ invitations });
   });
 
@@ -399,6 +433,7 @@ export async function registerProjectRoutes(
         body.decision,
         request.id,
         request.ip,
+        request.auth!.activeOrganizationId,
       );
       return reply.status(200).send(result);
     },

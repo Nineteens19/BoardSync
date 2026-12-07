@@ -53,9 +53,26 @@
 - [x] Operations - PLACEHOLDER (Production Ops Packaging, Docker Compose, Caddy TLS, AES-256 Backup/Restore, Optional Monitoring, CI/CD & IR/COE Runbook delivered in Unit 4)
 
 ## Current Status
-- **Lifecycle Phase**: COMPLETE (INCEPTION + CONSTRUCTION 100% Approved; Operations Placeholder)
-- **Active Unit**: All 4 Units Complete (`25/25 User Stories`)
-- **Last Completed**: Build and Test Approved (`62/62 tests`, `28/28 PBT @ 250 runs`, `0 vulnerabilities`)
-- **Current Stage**: AI-DLC Workflow Complete — Ready for Production Release / Git Tagging
-- **Next Stage**: Optional Git commit, tag (`v1.0.0`), push to GitHub, or local Docker deployment
-- **Status**: Complete
+- **Lifecycle Phase**: INCEPTION — Active Brownfield Feature Increment: **Multi-Tenant Organization Platform & Google / Gmail Login (OAuth 2.0 / OIDC)**
+- **Baseline Release**: v1.0.0 Complete (`4/4 Units`, `25/25 User Stories`) + v1.1 UI/PM Workload Radar & Bilingual i18n
+- **Current Increment**: `feature-multitenant-google-auth` (Brownfield Platform Expansion)
+- **Increment Extension Decisions**: Security Baseline = **Yes (Blocking)**, Property-Based Testing = **Yes (Blocking)**, Resiliency Baseline = **Yes (Design-time guidance)** — full rule files loaded
+- **Lifecycle Phase**: COMPLETE — **Multi-Tenant Organization Platform & Google / Gmail Login (`v2.0`) Approved**
+- **Current Stage**: COMPLETE — All Inception & Construction Stages Approved (Units 5 & 6 + Build and Test Complete; Operations Placeholder Ready)
+- **Workspace State (Current)**: Brownfield TypeScript Monorepo (`packages/shared`, `apps/api`, `apps/web`) — 6/6 Units (`37/37 User Stories`), `20/20 test files, 89/89 tests @ 250 PBT runs`, 0 vulnerabilities, live PostgreSQL migrations `0001`–`0003` applied, Docker Compose stack healthy at `http://localhost:8080`
+- **Next Stage**: Operations / Release (Complete)
+- **Status**: AI-DLC Workflow Complete (`v2.0`)
+
+### 🔵 INCEPTION PHASE (`feature-multitenant-google-auth`)
+- [x] Workspace Detection (Brownfield — existing BoardSync AI-DLC architecture artifacts loaded)
+- [x] Reverse Engineering (Skipped — existing AI-DLC architecture & Unit 2 identity artifacts are current)
+- [x] Requirements Analysis (Approved — `platform-google-auth-requirements.md`)
+- [x] User Stories (Approved — `platform-google-auth-personas.md` & `platform-google-auth-stories.md`)
+- [x] Workflow Planning (Approved — `platform-google-auth-execution-plan.md`)
+- [x] Application Design (Approved — `platform-google-auth-application-design.md`)
+- [x] Units Generation (Approved — Unit 5 & Unit 6)
+
+### 🟢 CONSTRUCTION PHASE (`feature-multitenant-google-auth`)
+- [x] Unit 5 (`unit-5-multitenant-org-platform`): Functional Design [x] -> Code Gen Plan [x] -> Code Gen [x] (Approved)
+- [x] Unit 6 (`unit-6-google-oauth-account-security`): Functional Design [x] -> Code Gen Plan [x] -> Code Gen [x] (Approved)
+- [x] Build and Test - COMPLETE (`20/20 test files, 89/89 tests @ 250 PBT runs`, `0 vulnerabilities`, Live PG Migrations `0002` & `0003` applied, Docker stack healthy)

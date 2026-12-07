@@ -21,6 +21,9 @@ FROM node:22.14.0-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
+LABEL org.opencontainers.image.source="https://github.com/Nineteens19/BoardSync"
+LABEL org.opencontainers.image.description="BoardSync Fastify API, WebSocket Gateway & Background Worker"
+
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/packages/shared/package.json ./packages/shared/package.json
 COPY --from=builder --chown=node:node /app/packages/shared/node_modules ./packages/shared/node_modules

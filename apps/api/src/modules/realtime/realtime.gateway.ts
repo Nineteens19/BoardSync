@@ -1,5 +1,14 @@
-import { PolicyEvaluator, uuidSchema, type EffectivePolicy } from '@boardsync/shared';
+import {
+  DEFAULT_ORGANIZATION_ID,
+  PolicyEvaluator,
+  isResourceInActiveOrg,
+  uuidSchema,
+  type EffectivePolicy,
+} from '@boardsync/shared';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
+import type { Database } from '../../db/pool.js';
+import { projects } from '../../db/schema.js';
 import type { AuditService } from '../audit/audit.service.js';
 import { SESSION_COOKIE_NAME, type AuthService } from '../auth/auth.service.js';
 import type { RealtimeBoardEvent, RealtimeEventBus } from './event-bus.js';
@@ -177,6 +186,7 @@ export async function registerRealtimeRoutes(
   authService: AuthService,
   auditService: AuditService,
   gateway: RealtimeGateway,
+  db?: Database,
 ): Promise<void> {
   gateway.startHeartbeat(30_000);
 
@@ -206,7 +216,44 @@ export async function registerRealtimeRoutes(
       return;
     }
 
-    const policy = PolicyEvaluator.resolveEffectivePolicy(session.user.assignments);
+    const activeOrgId =
+      session.activeOrganizationId ??
+      session.user.activeOrganizationId ??
+      DEFAULT_ORGANIZATION_ID;
+    const isPlatformAdmin = session.user.isPlatformAdmin === true;
+
+    if (session.activeOrganizationStatus === 'SUSPENDED' && !isPlatformAdmin) {
+      socket.close(4403, 'Organization suspended');
+      return;
+    }
+
+    if (db) {
+      const [projRow] = await db
+        .select({ organizationId: projects.organizationId })
+        .from(projects)
+        .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+        .limit(1);
+      if (projRow && !isResourceInActiveOrg(activeOrgId, projRow.organizationId)) {
+        await auditService.record({
+          organizationId: activeOrgId,
+          actorId: session.userId,
+          eventCategory: 'SECURITY',
+          action: 'CROSS_TENANT_ACCESS_DENIED',
+          resourceType: 'project',
+          resourceId: projectId,
+          correlationId: request.id,
+          ipAddress: request.ip,
+          severity: 'WARN',
+        });
+        socket.close(4403, 'Forbidden');
+        return;
+      }
+    }
+
+    const policy = PolicyEvaluator.resolveEffectivePolicy(session.user.assignments, {
+      isPlatformAdmin,
+      activeOrgRole: session.user.activeOrgRole ?? null,
+    });
     const visibility = PolicyEvaluator.getEffectiveVisibilityForProject(policy, projectId);
     if (visibility === 'NONE') {
       await auditService.record({

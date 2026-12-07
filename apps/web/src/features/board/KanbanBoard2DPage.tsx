@@ -250,6 +250,7 @@ function BoardCell({
   onSelectCard,
   showQuickAdd,
   onQuickAddClick,
+  isTh,
 }: {
   columnId: string;
   swimlaneKey: string;
@@ -260,6 +261,7 @@ function BoardCell({
   onSelectCard: (item: WorkItemViewDTO) => void;
   showQuickAdd: boolean;
   onQuickAddClick: () => void;
+  isTh: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [isOver, setIsOver] = useState(false);
@@ -316,7 +318,7 @@ function BoardCell({
           className="mt-auto flex items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 py-2 text-xs font-medium text-zinc-500 transition hover:border-cerulean-600 hover:bg-white hover:text-cerulean-700 dark:border-zinc-700 dark:hover:border-cerulean-400 dark:hover:bg-zinc-900 dark:hover:text-cerulean-300"
         >
           <Plus className="h-3.5 w-3.5" />
-          เพิ่มการ์ดในคอลัมน์นี้
+          {isTh ? 'เพิ่มการ์ดในคอลัมน์นี้' : 'Add card here'}
         </button>
       )}
     </div>
@@ -324,7 +326,8 @@ function BoardCell({
 }
 
 export function KanbanBoard2DPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isTh = i18n.language === 'th';
   const { projectId } = useParams<{ projectId: string }>();
   const { user, policy } = useAuthStore();
   const { viewMode, setActiveProject } = useProjectStore();
@@ -638,11 +641,11 @@ export function KanbanBoard2DPage() {
       }
       if (quickType === 'STORY') setShowStories(true);
       setQuickCreateColId(null);
-      notify.success('สร้างการ์ดใหม่เรียบร้อยแล้ว', res.item.title);
+      notify.success(isTh ? 'สร้างการ์ดใหม่เรียบร้อยแล้ว' : 'Card created', res.item.title);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to create card.';
       setQuickError(msg);
-      notify.error('สร้างการ์ดไม่สำเร็จ', msg);
+      notify.error(isTh ? 'สร้างการ์ดไม่สำเร็จ' : 'Failed to create card', msg);
     }
   }
 
@@ -685,11 +688,11 @@ export function KanbanBoard2DPage() {
         }),
       });
       setShowConfigModal(false);
-      notify.success('บันทึกการตั้งค่าบอร์ดเรียบร้อยแล้ว');
+      notify.success(isTh ? 'บันทึกการตั้งค่าบอร์ดเรียบร้อยแล้ว' : 'Board configuration saved');
       await fetchSnapshot(projectId, selectedSprintId || undefined);
     } catch (err) {
       notify.error(
-        'บันทึกการตั้งค่าบอร์ดไม่สำเร็จ',
+        isTh ? 'บันทึกการตั้งค่าบอร์ดไม่สำเร็จ' : 'Failed to save board configuration',
         err instanceof Error ? err.message : undefined,
       );
     }
@@ -730,7 +733,9 @@ export function KanbanBoard2DPage() {
                 }
                 className="h-9 max-w-[220px] cursor-pointer appearance-none bg-transparent pl-2 pr-8 text-xs font-semibold text-zinc-800 focus:outline-none dark:text-zinc-200"
               >
-                <option value="">ทุก Sprint (ทั้งโปรเจกต์)</option>
+                <option value="">
+                  {isTh ? 'ทุก Sprint (ทั้งโปรเจกต์)' : 'All Sprints (Entire Project)'}
+                </option>
                 {sprints.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.status})
@@ -797,7 +802,7 @@ export function KanbanBoard2DPage() {
                 className="h-9 px-3.5 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" />
-                สร้างการ์ดใหม่
+                {isTh ? 'สร้างการ์ดใหม่' : 'New Card'}
               </ShimmerButton>
             )}
 
@@ -820,10 +825,14 @@ export function KanbanBoard2DPage() {
         <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4">
           <div>
             <div className="text-sm font-bold text-zinc-950 dark:text-white">
-              บอร์ดนี้ยังไม่มีการ์ดงาน — เริ่มต้นง่ายๆ ใน 2 ขั้นตอน
+              {isTh
+                ? 'บอร์ดนี้ยังไม่มีการ์ดงาน — เริ่มต้นง่ายๆ ใน 2 ขั้นตอน'
+                : 'No cards on this board yet — get started in 2 steps'}
             </div>
             <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-              1. สร้าง Story แรกก่อน จากนั้น 2. แตก Task ย่อยเพื่อลากข้ามคอลัมน์บนบอร์ด 2 มิติได้ทันที
+              {isTh
+                ? '1. สร้าง Story แรกก่อน จากนั้น 2. แตก Task ย่อยเพื่อลากข้ามคอลัมน์บนบอร์ด 2 มิติได้ทันที'
+                : '1. Create your first Story, then 2. Split child Tasks to drag across columns on the 2D board.'}
             </p>
           </div>
           <ShimmerButton
@@ -832,7 +841,7 @@ export function KanbanBoard2DPage() {
             className="px-4 py-2 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            สร้าง Story / การ์ดแรก
+            {isTh ? 'สร้าง Story / การ์ดแรก' : 'Create First Story / Card'}
           </ShimmerButton>
         </div>
       )}
@@ -849,7 +858,7 @@ export function KanbanBoard2DPage() {
         >
           <span>{toast.message}</span>
           <button type="button" onClick={clearToast} className="ml-4 font-semibold underline">
-            ปิด
+            {isTh ? 'ปิด' : 'Close'}
           </button>
         </div>
       )}
@@ -898,7 +907,7 @@ export function KanbanBoard2DPage() {
                           className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white"
                         >
                           <AlertTriangle className="h-3 w-3" />
-                          WIP เกิน
+                          {isTh ? 'WIP เกิน' : 'Over WIP'}
                         </span>
                       )}
                     </div>
@@ -937,7 +946,7 @@ export function KanbanBoard2DPage() {
                         {lane.label}
                       </span>
                       <span className="text-[11px] font-normal text-zinc-400">
-                        ({laneCount} การ์ด)
+                        ({laneCount} {isTh ? 'การ์ด' : laneCount === 1 ? 'card' : 'cards'})
                       </span>
                     </button>
 
@@ -966,6 +975,7 @@ export function KanbanBoard2DPage() {
                               onQuickAddClick={() =>
                                 openQuickCreate(col.id, lane.customSwimlaneId)
                               }
+                              isTh={isTh}
                             />
                           );
                         })}
@@ -1017,7 +1027,9 @@ export function KanbanBoard2DPage() {
             onSubmit={(e) => void handleQuickCreateSubmit(e)}
             className="animate-modal-pop w-full max-w-md space-y-3.5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <h2 className="text-sm font-bold text-zinc-950 dark:text-white">สร้างการ์ดใหม่บนบอร์ด</h2>
+            <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
+              {isTh ? 'สร้างการ์ดใหม่บนบอร์ด' : 'Create New Board Card'}
+            </h2>
             {quickError && (
               <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                 {quickError}
@@ -1040,16 +1052,24 @@ export function KanbanBoard2DPage() {
             </div>
 
             <div className={`rounded-xl border px-3 py-2.5 text-xs ${WORK_ITEM_GUIDES[quickType].boxClass}`}>
-              <div className="font-bold">{WORK_ITEM_GUIDES[quickType].levelLabelTh}</div>
+              <div className="font-bold">
+                {isTh
+                  ? WORK_ITEM_GUIDES[quickType].levelLabelTh
+                  : WORK_ITEM_GUIDES[quickType].levelLabelEn}
+              </div>
               <p className="mt-0.5 leading-relaxed opacity-90">
-                {WORK_ITEM_GUIDES[quickType].howToUseTh}
+                {isTh
+                  ? WORK_ITEM_GUIDES[quickType].howToUseTh
+                  : WORK_ITEM_GUIDES[quickType].howToUseEn}
               </p>
             </div>
 
             {quickType !== 'STORY' && (
               <div>
                 <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                  Story แม่ {quickType === 'TASK' ? '(บังคับ — กฎ Must-Link)' : '(ไม่บังคับ)'}
+                  {isTh
+                    ? `Story แม่ ${quickType === 'TASK' ? '(บังคับ — กฎ Must-Link)' : '(ไม่บังคับ)'}`
+                    : `Parent Story ${quickType === 'TASK' ? '(Required — Must-Link)' : '(Optional)'}`}
                 </label>
                 <select
                   value={quickParentId}
@@ -1066,8 +1086,12 @@ export function KanbanBoard2DPage() {
                 >
                   <option value="">
                     {availableStories.length === 0
-                      ? '— ยังไม่มี Story (เลือกสร้าง STORY ก่อน) —'
-                      : '— เลือก Story —'}
+                      ? isTh
+                        ? '— ยังไม่มี Story (เลือกสร้าง STORY ก่อน) —'
+                        : '— No Story yet (create a STORY first) —'
+                      : isTh
+                        ? '— เลือก Story —'
+                        : '— Select Story —'}
                   </option>
                   {availableStories.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -1080,14 +1104,16 @@ export function KanbanBoard2DPage() {
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                Sprint ของโปรเจกต์นี้ (ไม่บังคับ)
+                {isTh ? 'Sprint ของโปรเจกต์นี้ (ไม่บังคับ)' : 'Project Sprint (Optional)'}
               </label>
               <select
                 value={quickIterationId}
                 onChange={(e) => setQuickIterationId(e.target.value)}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               >
-                <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
+                <option value="">
+                  {isTh ? '— Backlog (ยังไม่กำหนด Sprint) —' : '— Backlog (No Sprint) —'}
+                </option>
                 {sprints.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.status})
@@ -1105,7 +1131,9 @@ export function KanbanBoard2DPage() {
                 onChange={(e) => setQuickTitle(e.target.value)}
                 required
                 autoFocus
-                placeholder="เช่น เชื่อมต่อ API ชำระเงิน..."
+                placeholder={
+                  isTh ? 'เช่น เชื่อมต่อ API ชำระเงิน...' : 'e.g. Integrate payment API...'
+                }
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               />
             </div>
@@ -1213,7 +1241,11 @@ export function KanbanBoard2DPage() {
               <input
                 value={newLaneName}
                 onChange={(e) => setNewLaneName(e.target.value)}
-                placeholder="+ เพิ่ม Swimlane ใหม่ (เช่น ด่วน / Expedite)..."
+                placeholder={
+                  isTh
+                    ? '+ เพิ่ม Swimlane ใหม่ (เช่น ด่วน / Expedite)...'
+                    : '+ Add new swimlane (e.g. Expedite)...'
+                }
                 className="w-full rounded-lg border border-dashed border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>

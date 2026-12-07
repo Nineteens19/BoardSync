@@ -26,7 +26,8 @@ interface TeamOption {
 }
 
 export function ProjectsListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isTh = i18n.language === 'th';
   const policy = useAuthStore((s) => s.policy);
   const { projects, fetchProjects, setActiveProject } = useProjectStore();
 
@@ -79,9 +80,11 @@ export function ProjectsListPage() {
       setShowCreate(false);
       const syncedCount = res.project?.syncedMemberCount ?? 0;
       toast.success(
-        'สร้างโปรเจกต์ใหม่เรียบร้อยแล้ว',
+        isTh ? 'สร้างโปรเจกต์ใหม่เรียบร้อยแล้ว' : 'Project created',
         syncedCount > 0
-          ? `[${projectKey}] ${name} • เพิ่มสมาชิกจากทีมอัตโนมัติ ${syncedCount} คน`
+          ? isTh
+            ? `[${projectKey}] ${name} • เพิ่มสมาชิกจากทีมอัตโนมัติ ${syncedCount} คน`
+            : `[${projectKey}] ${name} • Auto-synced ${syncedCount} team member(s)`
           : `[${projectKey}] ${name}`,
       );
       setProjectKey('');
@@ -91,7 +94,7 @@ export function ProjectsListPage() {
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Failed to create project.';
       setError(msg);
-      toast.error('สร้างโปรเจกต์ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'สร้างโปรเจกต์ไม่สำเร็จ' : 'Failed to create project', msg);
     }
   };
 
@@ -103,10 +106,10 @@ export function ProjectsListPage() {
       const deletedTitle = `[${deleteTarget.projectKey}] ${deleteTarget.name}`;
       setDeleteTarget(null);
       await fetchProjects();
-      toast.success('ลบโปรเจกต์เรียบร้อยแล้ว', deletedTitle);
+      toast.success(isTh ? 'ลบโปรเจกต์เรียบร้อยแล้ว' : 'Project deleted', deletedTitle);
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Failed to delete project.';
-      toast.error('ลบโปรเจกต์ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'ลบโปรเจกต์ไม่สำเร็จ' : 'Failed to delete project', msg);
     } finally {
       setDeleting(false);
     }
@@ -120,7 +123,9 @@ export function ProjectsListPage() {
             {t('projects.title')}
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">
-            เลือกโปรเจกต์เพื่อเข้าสู่บอร์ด Kanban, Backlog, Sprint Capacity หรือจัดการสมาชิก
+            {isTh
+              ? 'เลือกโปรเจกต์เพื่อเข้าสู่บอร์ด Kanban, Backlog, Sprint Capacity หรือจัดการสมาชิก'
+              : 'Select a project to open its Kanban board, Backlog, Sprint Capacity, or members.'}
           </p>
         </div>
         {canCreateProject && (
@@ -160,7 +165,11 @@ export function ProjectsListPage() {
                 {teams.map((tm) => (
                   <option key={tm.id} value={tm.id}>
                     {tm.name}
-                    {typeof tm.memberCount === 'number' ? ` (${tm.memberCount} คน)` : ''}
+                    {typeof tm.memberCount === 'number'
+                      ? isTh
+                        ? ` (${tm.memberCount} คน)`
+                        : ` (${tm.memberCount} members)`
+                      : ''}
                   </option>
                 ))}
               </select>
@@ -188,11 +197,21 @@ export function ProjectsListPage() {
                 onChange={(e) => setDefaultBugMode(e.target.value as 'TASK_LEVEL' | 'STORY_LEVEL')}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-cerulean-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-cerulean-400 dark:focus:bg-zinc-900"
               >
-                <option value="TASK_LEVEL">TASK_LEVEL (บั๊กทั่วไป — ชั่วโมง/บอร์ด)</option>
-                <option value="STORY_LEVEL">STORY_LEVEL (บั๊กใหญ่ — Story Points/แตก Task)</option>
+                <option value="TASK_LEVEL">
+                  {isTh
+                    ? 'TASK_LEVEL (บั๊กทั่วไป — ชั่วโมง/บอร์ด)'
+                    : 'TASK_LEVEL (Standard Bug — Hours / Board)'}
+                </option>
+                <option value="STORY_LEVEL">
+                  {isTh
+                    ? 'STORY_LEVEL (บั๊กใหญ่ — Story Points/แตก Task)'
+                    : 'STORY_LEVEL (Major Bug — Story Points / Split Tasks)'}
+                </option>
               </select>
               <p className="mt-1 text-xs text-zinc-500">
-                {BUG_LEVEL_GUIDES[defaultBugMode].descTh}
+                {isTh
+                  ? BUG_LEVEL_GUIDES[defaultBugMode].descTh
+                  : BUG_LEVEL_GUIDES[defaultBugMode].descEn}
               </p>
             </div>
           </div>
@@ -205,9 +224,13 @@ export function ProjectsListPage() {
               className="h-4 w-4 rounded border-zinc-300 text-cerulean-600"
             />
             <span>
-              ดึงสมาชิกทั้งหมดในทีมเจ้าของเข้าโปรเจกต์นี้ทันที
+              {isTh
+                ? 'ดึงสมาชิกทั้งหมดในทีมเจ้าของเข้าโปรเจกต์นี้ทันที'
+                : 'Auto-add all members of the owner team to this project'}
               {selectedTeamObj && typeof selectedTeamObj.memberCount === 'number'
-                ? ` (${selectedTeamObj.name}: ${selectedTeamObj.memberCount} คน)`
+                ? isTh
+                  ? ` (${selectedTeamObj.name}: ${selectedTeamObj.memberCount} คน)`
+                  : ` (${selectedTeamObj.name}: ${selectedTeamObj.memberCount} members)`
                 : ''}
             </span>
           </label>
@@ -283,7 +306,7 @@ export function ProjectsListPage() {
                           <button
                             data-testid="project-delete-open-button"
                             type="button"
-                            title="ลบโปรเจกต์นี้"
+                            title={isTh ? 'ลบโปรเจกต์นี้' : 'Delete this project'}
                             onClick={() => setDeleteTarget(p)}
                             className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                           >
@@ -296,12 +319,15 @@ export function ProjectsListPage() {
                       {p.name}
                     </h2>
                     <p className="mt-1 line-clamp-2 min-h-[34px] text-xs leading-relaxed text-zinc-500">
-                      {p.description || `ทีมเจ้าของ: ${p.teamName}`}
+                      {p.description ||
+                        (isTh ? `ทีมเจ้าของ: ${p.teamName}` : `Owner team: ${p.teamName}`)}
                     </p>
                   </div>
 
                   <div className="mt-4 space-y-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                    <div className="text-[11px] font-medium text-zinc-400">ทีม: {p.teamName}</div>
+                    <div className="text-[11px] font-medium text-zinc-400">
+                      {isTh ? `ทีม: ${p.teamName}` : `Team: ${p.teamName}`}
+                    </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <Link
                         to={`/projects/${p.id}/board`}
@@ -309,7 +335,7 @@ export function ProjectsListPage() {
                         className="inline-flex items-center gap-1 rounded-lg bg-cerulean-600 px-2.5 py-1 font-semibold text-white transition hover:bg-cerulean-700 dark:bg-cerulean-600 dark:text-white dark:hover:bg-cerulean-500"
                       >
                         <Kanban className="h-3.5 w-3.5" />
-                        บอร์ด
+                        {isTh ? 'บอร์ด' : 'Board'}
                       </Link>
                       <Link
                         to={`/projects/${p.id}/backlog`}
@@ -362,19 +388,30 @@ export function ProjectsListPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-bold text-zinc-950 dark:text-white">
-                    ยืนยันการลบโปรเจกต์
+                    {isTh ? 'ยืนยันการลบโปรเจกต์' : 'Confirm Project Deletion'}
                   </h2>
                   <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-300">
-                    คุณต้องการลบโปรเจกต์{' '}
+                    {isTh ? 'คุณต้องการลบโปรเจกต์ ' : 'Are you sure you want to delete '}
                     <span className="font-bold text-zinc-950 dark:text-white">
                       [{deleteTarget.projectKey}] {deleteTarget.name}
-                    </span>{' '}
-                    ใช่หรือไม่?
+                    </span>
+                    {isTh ? ' ใช่หรือไม่?' : '?'}
                   </p>
                   <p className="mt-2 rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400">
-                    โปรเจกต์และคำเชิญที่ค้างอยู่จะถูกยกเลิกออกจากพื้นที่ทำงาน และคุณสามารถนำรหัส{' '}
-                    <span className="font-mono font-semibold">{deleteTarget.projectKey}</span>{' '}
-                    กลับมาสร้างใหม่ได้ทันทีหากสร้างผิด
+                    {isTh ? (
+                      <>
+                        โปรเจกต์และคำเชิญที่ค้างอยู่จะถูกยกเลิกออกจากพื้นที่ทำงาน และคุณสามารถนำรหัส{' '}
+                        <span className="font-mono font-semibold">{deleteTarget.projectKey}</span>{' '}
+                        กลับมาสร้างใหม่ได้ทันทีหากสร้างผิด
+                      </>
+                    ) : (
+                      <>
+                        This project and pending invitations will be removed from the workspace. You
+                        can reuse key{' '}
+                        <span className="font-mono font-semibold">{deleteTarget.projectKey}</span>{' '}
+                        immediately if needed.
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -401,7 +438,13 @@ export function ProjectsListPage() {
                 ) : (
                   <Trash2 className="h-3.5 w-3.5" />
                 )}
-                {deleting ? 'กำลังลบ...' : 'ยืนยันลบโปรเจกต์'}
+                {deleting
+                  ? isTh
+                    ? 'กำลังลบ...'
+                    : 'Deleting...'
+                  : isTh
+                    ? 'ยืนยันลบโปรเจกต์'
+                    : 'Delete Project'}
               </button>
             </div>
           </div>

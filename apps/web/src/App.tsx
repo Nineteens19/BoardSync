@@ -6,6 +6,7 @@ import { AdminAuditLogsPage } from './features/admin-rbac/AdminAuditLogsPage.js'
 import { AdminTeamsPage } from './features/admin-rbac/AdminTeamsPage.js';
 import { AdminUsersPage } from './features/admin-rbac/AdminUsersPage.js';
 import { CustomRolesMatrixPage } from './features/admin-rbac/CustomRolesMatrixPage.js';
+import { OrgSettingsPage } from './features/admin-rbac/OrgSettingsPage.js';
 import { AnalyticsDashboardPage } from './features/analytics/AnalyticsDashboardPage.js';
 import { LoginPage } from './features/auth/LoginPage.js';
 import { MfaChallengePage } from './features/auth/MfaChallengePage.js';
@@ -13,6 +14,7 @@ import { BacklogTreePage } from './features/backlog/BacklogTreePage.js';
 import { OrphanCheckPage } from './features/backlog/OrphanCheckPage.js';
 import { KanbanBoard2DPage } from './features/board/KanbanBoard2DPage.js';
 import { MyWorkOverlapPage } from './features/my-work/MyWorkOverlapPage.js';
+import { PlatformOrganizationsPage } from './features/platform/PlatformOrganizationsPage.js';
 import { ProjectMembersInvitePage } from './features/projects/ProjectMembersInvitePage.js';
 import { ProjectsListPage } from './features/projects/ProjectsListPage.js';
 import { SecuritySettingsPage } from './features/settings/SecuritySettingsPage.js';
@@ -110,6 +112,22 @@ export function App() {
           element={
             <ProtectedRoute>
               <ProjectMembersInvitePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/platform/organizations"
+          element={
+            <ProtectedRoute>
+              <PlatformOrganizationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/org-settings"
+          element={
+            <ProtectedRoute>
+              <OrgSettingsPage />
             </ProtectedRoute>
           }
         />

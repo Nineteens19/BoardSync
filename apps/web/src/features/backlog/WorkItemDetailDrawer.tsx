@@ -528,7 +528,7 @@ export function WorkItemDetailDrawer({
               {(item.type === 'STORY' || item.type === 'TASK' || item.type === 'BUG') && (
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                    Sprint (Iteration ของโปรเจกต์นี้)
+                    {isTh ? 'Sprint (Iteration ของโปรเจกต์นี้)' : 'Sprint (Project Iteration)'}
                   </label>
                   <select
                     data-testid="wi-sprint-select"
@@ -536,7 +536,9 @@ export function WorkItemDetailDrawer({
                     onChange={(e) => setIterationId(e.target.value)}
                     className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   >
-                    <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
+                    <option value="">
+                      {isTh ? '— Backlog (ยังไม่กำหนด Sprint) —' : '— Backlog (No Sprint) —'}
+                    </option>
                     {projectSprints.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name} ({s.startDate} → {s.endDate}) [{s.status}]
@@ -546,7 +548,9 @@ export function WorkItemDetailDrawer({
                   {(item.type === 'STORY' ||
                     (item.type === 'BUG' && item.bugLevel === 'STORY_LEVEL')) && (
                     <p className="mt-1 text-xs text-zinc-400">
-                      หากเปลี่ยน Sprint ของ Story นี้ Task ย่อยทั้งหมดใต้ Story จะย้ายตามอัตโนมัติ
+                      {isTh
+                        ? 'หากเปลี่ยน Sprint ของ Story นี้ Task ย่อยทั้งหมดใต้ Story จะย้ายตามอัตโนมัติ'
+                        : 'Changing the Sprint of this Story will automatically move all child Tasks with it.'}
                     </p>
                   )}
                 </div>

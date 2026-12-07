@@ -590,3 +590,202 @@
 **Context**: AI-DLC Lifecycle Complete
 
 ---
+
+## New Feature Increment — Workspace Detection
+**Timestamp**: 2026-12-07T07:15:00Z
+**User Input**: "/aidlc เพิ่มเรื่องการล็อคอินด้วย gmail"
+**AI Response**: "Initiated AI-DLC Inception Phase for Brownfield feature increment: Google / Gmail Login (OAuth 2.0 / OIDC) on existing BoardSync v1.1 monorepo (`packages/shared`, `apps/api`, `apps/web`). Prior AI-DLC v1.0.0 architecture and unit design artifacts are present and current; proceeding directly to Requirements Analysis and generating clarifying questions in `aidlc-docs/inception/requirements/google-login-requirement-verification-questions.md`."
+**Context**: INCEPTION PHASE - Workspace Detection -> Requirements Analysis (Google / Gmail Login Increment)
+
+---
+
+## Requirements Analysis — Google Login Answers Received & Multi-Tenant Platform Scope Added
+**Timestamp**: 2026-12-07T07:22:00Z
+**User Input**: "done เพิ่มเรื่อง tennet เช่น Org ที่เข้ามาใช้ ขยายผลของผู้ดูแลหลายองค์กรใช้งานในระบบนี้ทำเป็น platform"
+**AI Response**: "Validated all 9 answers in `aidlc-docs/inception/requirements/google-login-requirement-verification-questions.md` (Q1-Q9 all answered A: Pre-provisioned/Invite-Only, Auto-Link on email_verified, OAuth 2.0/OIDC Auth Code + PKCE, Enforce TOTP MFA, Full Security Settings link/unlink/password management, Auto-hide Google button when unconfigured; Extensions enabled: Security Baseline = Yes, PBT = Yes, Resiliency Baseline = Yes). Loaded full extension rule files per Deferred Rule Loading. Because the user expanded scope to a Multi-Tenant Organization Platform (Tenants/Orgs + Platform Super Admin + Org Admins), created targeted clarification questions in `aidlc-docs/inception/requirements/platform-multitenancy-clarification-questions.md` and paused at Requirements Analysis Step 6 Gate."
+**Context**: INCEPTION PHASE - Requirements Analysis (Extensions Loaded + Multi-Tenant Clarification Gate)
+
+---
+
+## Requirements Analysis Complete — Multi-Tenant Platform & Google Login
+**Timestamp**: 2026-12-07T07:25:00Z
+**User Input**: "done"
+**AI Response**: "Validated all 7 Multi-Tenant Platform answers (Q1-Q7 all answered A) with zero contradictions against Google Login Q1-Q9. Generated comprehensive requirements document at `aidlc-docs/inception/requirements/platform-google-auth-requirements.md` including Security Baseline, Property-Based Testing, and Resiliency Baseline compliance summaries. Presented standardized Requirements Analysis Complete approval gate to proceed to User Stories."
+**Context**: INCEPTION PHASE - Requirements Analysis Complete (Awaiting Explicit User Approval)
+
+---
+
+## Requirements Analysis Approved — Entering User Stories (Part 1: Planning)
+**Timestamp**: 2026-12-07T08:02:00Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved `aidlc-docs/inception/requirements/platform-google-auth-requirements.md`. Transitioned to User Stories (Part 1: Planning). Created `aidlc-docs/inception/plans/platform-google-auth-user-stories-assessment.md` and `aidlc-docs/inception/plans/platform-google-auth-story-generation-plan.md` with 4 story-planning questions and awaiting user answers."
+**Context**: INCEPTION PHASE - User Stories Part 1: Planning
+
+---
+
+## User Stories Complete — Personas & 12 BDD Stories Generated
+**Timestamp**: 2026-12-07T08:05:00Z
+**User Input**: "done"
+**AI Response**: "Validated all 4 Story Planning answers (Q1-Q4 all A: Domain/Feature-Based, Extend v1.0.0 Personas, BDD Given/When/Then AC, Standard Balanced granularity). Generated `aidlc-docs/inception/user-stories/platform-google-auth-personas.md` (4 personas) and `aidlc-docs/inception/user-stories/platform-google-auth-stories.md` (12 INVEST stories US-26..US-37 across 2 Epics with traceability matrix). Updated all checkboxes in `platform-google-auth-story-generation-plan.md` and presented standardized User Stories Complete approval gate."
+**Context**: INCEPTION PHASE - User Stories Complete (Awaiting Explicit User Approval)
+
+---
+
+## User Stories Approved — Workflow Planning Complete
+**Timestamp**: 2026-12-07T08:08:00Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved `platform-google-auth-personas.md` and `platform-google-auth-stories.md`. Generated Workflow Execution Plan at `aidlc-docs/inception/plans/platform-google-auth-execution-plan.md` recommending 5 remaining execution stages (Application Design, Units Generation [2 Units: Unit 5 Multi-Tenant Platform, Unit 6 Google OAuth], Per-Unit Functional Design, Per-Unit Code Generation, Build and Test) and skipping 3 stages (NFR Requirements, NFR Design, Infrastructure Design) with clear rationale. Presented standardized Workflow Planning approval gate."
+**Context**: INCEPTION PHASE - Workflow Planning Complete (Awaiting Explicit User Approval)
+
+---
+
+## Workflow Planning Approved — Entering Application Design (Planning)
+**Timestamp**: 2026-12-07T08:09:00Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved `aidlc-docs/inception/plans/platform-google-auth-execution-plan.md`. Transitioned to Application Design. Created `aidlc-docs/inception/plans/platform-google-auth-application-design-plan.md` with 3 architectural design questions (Tenant Isolation Enforcement Pattern, OAuth State/PKCE Storage, Google ID Token Verification Strategy) and awaiting user answers."
+**Context**: INCEPTION PHASE - Application Design (Planning Gate)
+
+---
+
+## Application Design Complete — Multi-Tenant Platform & Google OAuth
+**Timestamp**: 2026-12-07T08:11:00Z
+**User Input**: "done "
+**AI Response**: "Validated all 3 Application Design answers (Q1-Q3 all A: Application-Level Strict Tenant Guard + Composite DB Constraints, AES-256-GCM Encrypted HttpOnly Cookie + Anti-Replay Guard, Node.js Built-in crypto + fetch + In-Memory JWKS Cache with zero new dependencies). Generated all 5 Application Design artifacts in `aidlc-docs/inception/application-design/platform-google-auth-*.md`, marked all checkboxes in `platform-google-auth-application-design-plan.md`, verified Security/PBT/Resiliency compliance, and presented standardized Application Design Complete approval gate."
+**Context**: INCEPTION PHASE - Application Design Complete (Awaiting Explicit User Approval)
+
+---
+
+## Application Design Approved — Entering Units Generation (Part 1: Planning)
+**Timestamp**: 2026-12-07T08:13:00Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved `aidlc-docs/inception/application-design/platform-google-auth-application-design.md`. Transitioned to Units Generation (Part 1: Planning). Created `aidlc-docs/inception/plans/platform-google-auth-unit-of-work-plan.md` with 2 decomposition questions and awaiting user answers."
+**Context**: INCEPTION PHASE - Units Generation Part 1: Planning
+
+---
+
+## Units Generation Complete — Unit 5 & Unit 6 Defined
+**Timestamp**: 2026-12-07T08:15:00Z
+**User Input**: "done"
+**AI Response**: "Validated both Unit of Work Plan answers (Q1=A: 2 sequential domain units — Unit 5 Multi-Tenant Org Platform then Unit 6 Google OAuth & Account Security; Q2=A: automated typecheck/build/vitest gate per unit + full DB migration/Docker rebuild in Build and Test). Generated `platform-google-auth-unit-of-work.md`, `platform-google-auth-unit-of-work-dependency.md`, and `platform-google-auth-unit-of-work-story-map.md` (12/12 stories mapped), marked all plan checkboxes complete, and presented standardized Units Generation Complete approval gate to enter CONSTRUCTION PHASE."
+**Context**: INCEPTION PHASE - Units Generation Complete (Awaiting Explicit User Approval)
+
+---
+
+## Units Generation Approved — Entering CONSTRUCTION PHASE (Unit 5 Functional Design)
+**Timestamp**: 2026-12-07T08:16:00Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved Units Generation (`Unit 5: unit-5-multitenant-org-platform` and `Unit 6: unit-6-google-oauth-account-security`). Transitioned from INCEPTION to CONSTRUCTION PHASE. Created `aidlc-docs/construction/plans/unit-5-multitenant-org-platform-functional-design-plan.md` with 2 focused business-rule edge-case questions (Last Org Admin Protection and Project Key Uniqueness Scope) and awaiting user answers."
+**Context**: CONSTRUCTION PHASE - Unit 5 Functional Design (Planning)
+
+---
+
+## Unit 5 Functional Design Complete — `unit-5-multitenant-org-platform`
+**Timestamp**: 2026-12-07T08:19:00Z
+**User Input**: "done"
+**AI Response**: "Validated both Unit 5 Functional Design answers (Q1=A: protect last active ORG_ADMIN & clean up org-scoped memberships on removal; Q2=A: per-organization uniqueness for project_key and custom role names). Generated all 4 Functional Design artifacts (`domain-entities.md`, `business-logic-model.md`, `business-rules.md` including 5 PBT-01 testable properties, and `frontend-components.md`), updated all plan checkboxes, verified Security/PBT/Resiliency compliance, and presented standardized 2-option Functional Design Complete gate."
+**Context**: CONSTRUCTION PHASE - Unit 5 Functional Design Complete (Awaiting Explicit User Approval)
+
+---
+
+## Unit 5 Functional Design Approved — Entering Unit 5 Code Generation (Part 1: Planning)
+**Timestamp**: 2026-12-07T08:21:00Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 5 Functional Design (`unit-5-multitenant-org-platform`). Created detailed 10-step Code Generation Plan at `aidlc-docs/construction/plans/unit-5-multitenant-org-platform-code-generation-plan.md` covering packages/shared, PostgreSQL migration 0002, OrganizationsService, Strict Tenant Isolation across all existing API services & WebSocket gateway, Frontend Org Switcher / Platform Console / Org Settings (TH/EN), and Unit/Integration/PBT tests. Awaiting explicit user approval of the code generation plan."
+**Context**: CONSTRUCTION PHASE - Unit 5 Code Generation Part 1: Planning
+
+---
+
+## Unit 5 Code Generation Plan Approved — Executing Part 2: Generation
+**Timestamp**: 2026-12-07T08:23:00Z
+**User Input**: "Approve & Continue "
+**AI Response**: "User explicitly approved `aidlc-docs/construction/plans/unit-5-multitenant-org-platform-code-generation-plan.md`. Executing Steps 1–10 sequentially for `unit-5-multitenant-org-platform`."
+**Context**: CONSTRUCTION PHASE - Unit 5 Code Generation Part 2: Generation
+
+---
+
+
+## Unit 5 Code Generation Complete — `unit-5-multitenant-org-platform`
+**Timestamp**: 2026-12-07T08:47:00Z
+**User Input**: "N/A (Unit 5 Code Generation Part 2 Complete — Steps 1-10)"
+**AI Response**: "Completed all 10 steps and marked US-26..US-31 complete in `aidlc-docs/construction/plans/unit-5-multitenant-org-platform-code-generation-plan.md`. Delivered 2-tier RBAC & pure tenant rules (`packages/shared`), idempotent PostgreSQL migration `0002_multitenant_organizations.sql` with `Default Organization` backfill, `OrganizationsService` & routes, strict cross-tenant isolation across Projects/Teams/Users/WorkItems/Board/Sprints/Analytics/My Work/PM Workload Radar/WebSocket, Frontend `OrganizationSwitcher`, `PlatformOrganizationsPage` (`/platform/organizations`), `OrgSettingsPage` (`/admin/org-settings`) with TH/EN & Light/Dark support, 5 new PBT properties (`PROP-MT-01..05`), and 7 API security/isolation tests. Verified `corepack pnpm typecheck` (0 errors), `corepack pnpm build` (0 errors), `corepack pnpm test` (18/18 files, 77/77 tests passed), and dark-mode focus audit (`DARK_MODE_FOCUS_OK`). Created `unit-5-summary.md` and presenting standardized 2-option Code Generation Complete approval gate."
+**Context**: CONSTRUCTION PHASE - Unit 5 (`unit-5-multitenant-org-platform`) - Code Generation Approval Gate
+
+---
+
+
+## Unit 5 Approved — Entering Unit 6 Functional Design (Planning)
+**Timestamp**: 2026-12-07T09:46:00Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 5 (`unit-5-multitenant-org-platform`). Transitioned to Unit 6 (`unit-6-google-oauth-account-security`) Functional Design (`US-32`..`US-37`). Created `aidlc-docs/construction/plans/unit-6-google-oauth-account-security-functional-design-plan.md` with 2 focused edge-case questions (Account Resolution priority and Set/Change Password policy) and awaiting user answers."
+**Context**: CONSTRUCTION PHASE - Unit 5 Approved -> Unit 6 Functional Design Planning
+
+---
+
+
+## Unit 6 Functional Design Complete — `unit-6-google-oauth-account-security`
+**Timestamp**: 2026-12-07T09:50:00Z
+**User Input**: "done"
+**AI Response**: "Validated both Unit 6 Functional Design answers (Q1=A: Pending Invitations prioritized over deterministic Org Allowed Domain Auto-Join; Q2=A: Set password immediately when hasPassword=false, require currentPassword when hasPassword=true). Generated all 4 Functional Design artifacts (`domain-entities.md`, `business-logic-model.md`, `business-rules.md` with 5 PBT-01 properties `PROP-GA-01`..`PROP-GA-05`, and `frontend-components.md`), updated all plan checkboxes `[x]`, verified Security/PBT/Resiliency compliance, and presenting standardized 2-option Functional Design Complete gate."
+**Context**: CONSTRUCTION PHASE - Unit 6 (`unit-6-google-oauth-account-security`) - Functional Design Approval Gate
+
+---
+
+
+## Unit 6 Functional Design Approved — Code Generation Plan Created
+**Timestamp**: 2026-12-07T09:58:00Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 6 Functional Design (`unit-6-google-oauth-account-security`). Created 8-step Code Generation Plan at `aidlc-docs/construction/plans/unit-6-google-oauth-account-security-code-generation-plan.md` covering zero-dependency Google OAuth 2.0/OIDC (`node:crypto` + `fetch`), migration `0003_google_oauth_identities.sql`, 5-stage Account Resolution Pipeline, MFA continuity, Account Link/Unlink & Set Password, Frontend UI (TH/EN), Docker/Env config & `docs/GOOGLE_OAUTH_SETUP.md`, and PBT + API tests. Awaiting explicit user approval before generating code."
+**Context**: CONSTRUCTION PHASE - Unit 6 (`unit-6-google-oauth-account-security`) - Code Generation Part 1 Approval Gate
+
+---
+
+
+## Unit 6 Code Generation Plan Approved — Executing Part 2: Generation
+**Timestamp**: 2026-12-07T09:59:00Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved `aidlc-docs/construction/plans/unit-6-google-oauth-account-security-code-generation-plan.md`. Executing Steps 1–8 sequentially for `unit-6-google-oauth-account-security`."
+**Context**: CONSTRUCTION PHASE - Unit 6 (`unit-6-google-oauth-account-security`) - Code Generation Part 2: Generation
+
+---
+
+
+## Unit 6 Code Generation Complete — `unit-6-google-oauth-account-security`
+**Timestamp**: 2026-12-07T10:09:00Z
+**User Input**: "N/A (Unit 6 Code Generation Part 2 Complete — Steps 1-8)"
+**AI Response**: "Completed all 8 steps and marked US-32..US-37 complete in `aidlc-docs/construction/plans/unit-6-google-oauth-account-security-code-generation-plan.md`. Delivered zero-dependency Google OAuth 2.0/OIDC (`node:crypto` + `fetch`), migration `0003_google_oauth_identities.sql`, 5-stage Account Resolution Pipeline, TOTP MFA continuity, Account Link/Unlink lockout guard (`400 CANNOT_UNLINK_LAST_AUTH_METHOD`), `POST /api/v1/auth/set-password`, Frontend Google Sign-In + Security Settings UI (TH/EN + Light/Dark), `.env.example`/`docker-compose.yml`/`docs/GOOGLE_OAUTH_SETUP.md`, and 12 new Unit/PBT tests (`PROP-GA-01..05`). Verified `corepack pnpm typecheck` (0 errors), `corepack pnpm build` (0 errors), `corepack pnpm test` (20/20 files, 89/89 tests passed), and dark-mode focus audit (`DARK_MODE_FOCUS_OK`). Created `unit-6-summary.md` and presenting standardized 2-option Code Generation Complete approval gate."
+**Context**: CONSTRUCTION PHASE - Unit 6 (`unit-6-google-oauth-account-security`) - Code Generation Approval Gate
+
+---
+
+
+## Unit 6 Approved — Entering Build and Test Stage (`v2.0`)
+**Timestamp**: 2026-12-07T10:10:00Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "User explicitly approved Unit 6 (`unit-6-google-oauth-account-security`). Transitioning to final Construction stage: Build and Test (`FC_NUM_RUNS=250`, `pnpm audit --audit-level=high`, Live PostgreSQL Migrations `0002` & `0003`, Docker Compose Rebuild & Health Check)."
+**Context**: CONSTRUCTION PHASE - Unit 6 Approved -> Build and Test
+
+---
+
+
+## Build and Test Stage
+**Timestamp**: 2026-12-07T10:12:30Z
+**Build Status**: Success (0 typecheck errors, all 3 workspace packages built cleanly, Docker images `boardsync-api` & `boardsync-web` built cleanly in 17.4s)
+**Test Status**: Pass (20/20 test files, 89/89 tests passed at FC_NUM_RUNS=250; `pnpm audit --audit-level=high` = 0 known vulnerabilities; Dark mode focus audit passed; Live PostgreSQL migrations `0002_multitenant_organizations.sql` & `0003_google_oauth_identities.sql` applied cleanly with Default Organization backfill; Docker Compose 4 containers healthy; `/healthz` = ok & `/api/v1/auth/providers` = `{"googleEnabled":false}`)
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- security-test-instructions.md
+- build-and-test-summary.md
+
+---
+
+
+## AI-DLC Workflow Completed — `feature-multitenant-google-auth` (`v2.0`) Approved
+**Timestamp**: 2026-12-07T10:13:00Z
+**User Input**: "Approve & Continue"
+**AI Response**: "User explicitly approved Build and Test for BoardSync v2.0 (Multi-Tenant Organization Platform & Google / Gmail OAuth 2.0 / OIDC). All Inception and Construction stages across Units 5 & 6 (`US-26`..`US-37`, bringing total coverage to `37/37 User Stories`) are 100% complete and verified (`20/20 test files, 89/89 tests @ 250 PBT runs`, `0 vulnerabilities`, live PostgreSQL migrations `0002` & `0003` applied cleanly, Docker Compose stack healthy at `http://localhost:8080`). Operations phase is a placeholder with production packaging and `docs/GOOGLE_OAUTH_SETUP.md` ready. AI-DLC workflow is complete."
+**Context**: AI-DLC Lifecycle Complete (`v2.0`)
+
+---

@@ -14,17 +14,34 @@ import {
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
+// 0. Multi-Tenant Organizations (Unit 5)
+export const organizations = pgTable('organizations', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: varchar('name', { length: 120 }).notNull(),
+  slug: varchar('slug', { length: 64 }).notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('ACTIVE'), // 'ACTIVE' | 'SUSPENDED'
+  maxUsers: integer('max_users').notNull().default(50),
+  maxProjects: integer('max_projects').notNull().default(25),
+  googleAutoJoinEnabled: boolean('google_auto_join_enabled').notNull().default(false),
+  googleAllowedDomains: jsonb('google_allowed_domains').$type<string[]>().notNull().default([]),
+  createdBy: uuid('created_by'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+});
+
 // 1. Identity, Sessions & Custom RBAC
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
   email: varchar('email', { length: 255 }).notNull(),
-  passwordHash: text('password_hash').notNull(),
+  passwordHash: text('password_hash'),
   displayName: varchar('display_name', { length: 120 }).notNull(),
   locale: varchar('locale', { length: 5 }).notNull().default('th'),
   defaultDailyHours: numeric('default_daily_hours', { precision: 4, scale: 2 })
     .notNull()
     .default('8.00'),
   isActive: boolean('is_active').notNull().default(true),
+  isPlatformAdmin: boolean('is_platform_admin').notNull().default(false),
   mfaEnabled: boolean('mfa_enabled').notNull().default(false),
   mfaSecretEncrypted: text('mfa_secret_encrypted'),
   mfaRecoveryHashes: jsonb('mfa_recovery_hashes').$type<string[] | null>(),
@@ -35,11 +52,60 @@ export const users = pgTable('users', {
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
 });
 
+export const userOauthIdentities = pgTable('user_oauth_identities', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  provider: varchar('provider', { length: 32 }).notNull(), // 'GOOGLE'
+  providerSubject: varchar('provider_subject', { length: 255 }).notNull(),
+  providerEmail: varchar('provider_email', { length: 255 }).notNull(),
+  emailVerified: boolean('email_verified').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+});
+
+export const organizationMembers = pgTable(
+  'organization_members',
+  {
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    orgRole: varchar('org_role', { length: 20 }).notNull().default('ORG_MEMBER'), // 'ORG_ADMIN' | 'ORG_MEMBER'
+    status: varchar('status', { length: 20 }).notNull().default('ACTIVE'), // 'ACTIVE' | 'SUSPENDED'
+    joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.organizationId, table.userId] })],
+);
+
+export const organizationInvitations = pgTable('organization_invitations', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id')
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'cascade' }),
+  inviteeEmail: varchar('invitee_email', { length: 255 }).notNull(),
+  inviteeUserId: uuid('invitee_user_id').references(() => users.id, { onDelete: 'cascade' }),
+  inviterUserId: uuid('inviter_user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  orgRole: varchar('org_role', { length: 20 }).notNull().default('ORG_MEMBER'),
+  status: varchar('status', { length: 20 }).notNull().default('PENDING'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  respondedAt: timestamp('responded_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const userSessions = pgTable('user_sessions', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
+  activeOrganizationId: uuid('active_organization_id').references(() => organizations.id, {
+    onDelete: 'set null',
+  }),
   tokenHash: varchar('token_hash', { length: 128 }).notNull().unique(),
   ipAddress: varchar('ip_address', { length: 64 }).notNull(),
   userAgent: varchar('user_agent', { length: 512 }).notNull(),
@@ -51,7 +117,10 @@ export const userSessions = pgTable('user_sessions', {
 
 export const roles = pgTable('roles', {
   id: uuid('id').defaultRandom().primaryKey(),
-  name: varchar('name', { length: 80 }).notNull().unique(),
+  organizationId: uuid('organization_id').references(() => organizations.id, {
+    onDelete: 'cascade',
+  }),
+  name: varchar('name', { length: 80 }).notNull(),
   description: text('description').notNull().default(''),
   scopeType: varchar('scope_type', { length: 20 }).notNull(), // 'GLOBAL' | 'PROJECT'
   visibilityScope: varchar('visibility_scope', { length: 20 }).notNull(), // 'OWN_ONLY' | 'TEAM_ONLY' | 'ALL_TEAMS'
@@ -89,6 +158,9 @@ export const userGlobalRoles = pgTable(
 // 2. Teams, Projects & Invitations
 export const teams = pgTable('teams', {
   id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id')
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'cascade' }),
   name: varchar('name', { length: 120 }).notNull(),
   description: text('description').notNull().default(''),
   createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
@@ -116,6 +188,9 @@ export const teamMembers = pgTable(
 
 export const projects = pgTable('projects', {
   id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id')
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'cascade' }),
   teamId: uuid('team_id')
     .notNull()
     .references(() => teams.id, { onDelete: 'restrict' }),
@@ -311,6 +386,9 @@ export const workItemHistory = pgTable('work_item_history', {
 
 export const auditLogs = pgTable('audit_logs', {
   id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').references(() => organizations.id, {
+    onDelete: 'set null',
+  }),
   actorId: uuid('actor_id'),
   eventCategory: varchar('event_category', { length: 30 }).notNull(),
   action: varchar('action', { length: 80 }).notNull(),

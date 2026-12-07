@@ -1,11 +1,17 @@
 import {
+  DEFAULT_ORGANIZATION_ID,
   PolicyEvaluator,
+  canAddResourceWithinQuota,
+  canModifyOrgAdminMembership,
+  isResourceInActiveOrg,
   type EffectivePolicy,
 } from '@boardsync/shared';
 import { and, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm';
 import type { Database } from '../../db/pool.js';
 import {
   boardColumns,
+  organizationMembers,
+  organizations,
   projectInvitations,
   projectMembers,
   projects,
@@ -32,8 +38,134 @@ export class ProjectsService {
     private readonly auditService: AuditService,
   ) {}
 
-  // ---- Admin User Management (US-03) ----
-  async listUsers() {
+  private async assertTeamInOrg(
+    teamId: string,
+    organizationId: string,
+    actorId?: string,
+    correlationId = 'tenant-check',
+    ipAddress = '0.0.0.0',
+  ) {
+    const [existing] = await this.db
+      .select()
+      .from(teams)
+      .where(and(eq(teams.id, teamId), isNull(teams.deletedAt)))
+      .limit(1);
+
+    if (!existing) {
+      throw notFound('Team not found.');
+    }
+
+    if (
+      existing.organizationId &&
+      !isResourceInActiveOrg(organizationId, existing.organizationId)
+    ) {
+      await this.auditService.record({
+        actorId: actorId ?? null,
+        organizationId,
+        eventCategory: 'SECURITY',
+        action: 'CROSS_TENANT_ACCESS_DENIED',
+        resourceType: 'team',
+        resourceId: teamId,
+        correlationId,
+        ipAddress,
+        afterState: { targetOrganizationId: existing.organizationId },
+        severity: 'ALERT',
+      });
+      throw forbidden('FORBIDDEN', 'Cross-tenant access denied.');
+    }
+
+    return existing;
+  }
+
+  private async assertProjectInOrg(
+    projectId: string,
+    organizationId: string,
+    actorId?: string,
+    correlationId = 'tenant-check',
+    ipAddress = '0.0.0.0',
+  ) {
+    const [existing] = await this.db
+      .select({
+        id: projects.id,
+        organizationId: projects.organizationId,
+        projectKey: projects.projectKey,
+        name: projects.name,
+        teamId: projects.teamId,
+      })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+      .limit(1);
+
+    if (!existing) {
+      throw notFound('Project not found.');
+    }
+
+    if (
+      existing.organizationId &&
+      !isResourceInActiveOrg(organizationId, existing.organizationId)
+    ) {
+      await this.auditService.record({
+        actorId: actorId ?? null,
+        organizationId,
+        eventCategory: 'SECURITY',
+        action: 'CROSS_TENANT_ACCESS_DENIED',
+        resourceType: 'project',
+        resourceId: projectId,
+        correlationId,
+        ipAddress,
+        afterState: { targetOrganizationId: existing.organizationId },
+        severity: 'ALERT',
+      });
+      throw forbidden('FORBIDDEN', 'Cross-tenant access denied.');
+    }
+
+    return existing;
+  }
+
+  private async assertUserInOrg(
+    targetUserId: string,
+    organizationId: string,
+    actorId: string,
+    correlationId: string,
+    ipAddress: string,
+    requireActive = false,
+  ) {
+    const [membership] = await this.db
+      .select({
+        userId: organizationMembers.userId,
+        orgRole: organizationMembers.orgRole,
+        status: organizationMembers.status,
+      })
+      .from(organizationMembers)
+      .where(
+        and(
+          eq(organizationMembers.organizationId, organizationId),
+          eq(organizationMembers.userId, targetUserId),
+        ),
+      )
+      .limit(1);
+
+    if (!membership || (requireActive && membership.status !== 'ACTIVE')) {
+      await this.auditService.record({
+        actorId,
+        organizationId,
+        eventCategory: 'SECURITY',
+        action: 'CROSS_TENANT_ACCESS_DENIED',
+        resourceType: 'user',
+        resourceId: targetUserId,
+        correlationId,
+        ipAddress,
+        afterState: { reason: 'USER_NOT_IN_ACTIVE_ORG' },
+        severity: 'ALERT',
+      });
+      throw forbidden('FORBIDDEN', 'User does not belong to the active organization.');
+    }
+
+    return membership;
+  }
+
+  // ---- Admin User Management (US-03, US-29) ----
+  async listUsers(organizationId: string = DEFAULT_ORGANIZATION_ID) {
     const rows = await this.db
       .select({
         id: users.id,
@@ -44,9 +176,17 @@ export class ProjectsService {
         isActive: users.isActive,
         mfaEnabled: users.mfaEnabled,
         createdAt: users.createdAt,
+        orgRole: organizationMembers.orgRole,
+        orgMemberStatus: organizationMembers.status,
       })
-      .from(users)
-      .where(isNull(users.deletedAt))
+      .from(organizationMembers)
+      .innerJoin(users, eq(organizationMembers.userId, users.id))
+      .where(
+        and(
+          eq(organizationMembers.organizationId, organizationId),
+          isNull(users.deletedAt),
+        ),
+      )
       .orderBy(desc(users.createdAt));
 
     return rows.map((u) => ({
@@ -55,9 +195,14 @@ export class ProjectsService {
     }));
   }
 
-  async searchUserDirectory(query: string) {
+  async searchUserDirectory(query: string, organizationId: string = DEFAULT_ORGANIZATION_ID) {
     const q = query.trim();
-    const baseWhere = and(eq(users.isActive, true), isNull(users.deletedAt));
+    const baseWhere = and(
+      eq(organizationMembers.organizationId, organizationId),
+      eq(organizationMembers.status, 'ACTIVE'),
+      eq(users.isActive, true),
+      isNull(users.deletedAt),
+    );
     const whereClause =
       q.length > 0
         ? and(baseWhere, or(ilike(users.displayName, `%${q}%`), ilike(users.email, `%${q}%`)))
@@ -69,7 +214,8 @@ export class ProjectsService {
         displayName: users.displayName,
         email: users.email,
       })
-      .from(users)
+      .from(organizationMembers)
+      .innerJoin(users, eq(organizationMembers.userId, users.id))
       .where(whereClause)
       .orderBy(users.displayName)
       .limit(20);
@@ -87,6 +233,7 @@ export class ProjectsService {
     },
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ) {
     const strength = validatePasswordStrength(input.password);
     if (!strength.valid) {
@@ -107,6 +254,33 @@ export class ProjectsService {
     const passwordHash = await hashPassword(input.password);
 
     const created = await this.db.transaction(async (tx) => {
+      // Atomic Org User Quota Check (BR-MT-04, PROP-MT-03)
+      const [org] = await tx
+        .select({ id: organizations.id, maxUsers: organizations.maxUsers })
+        .from(organizations)
+        .where(eq(organizations.id, organizationId))
+        .for('update')
+        .limit(1);
+
+      if (org) {
+        const [countRow] = await tx
+          .select({ count: sql<number>`COUNT(*)::int` })
+          .from(organizationMembers)
+          .where(
+            and(
+              eq(organizationMembers.organizationId, organizationId),
+              eq(organizationMembers.status, 'ACTIVE'),
+            ),
+          );
+        const currentUsers = Number(countRow?.count ?? 0);
+        if (!canAddResourceWithinQuota(currentUsers, org.maxUsers)) {
+          throw conflict(
+            'QUOTA_EXCEEDED',
+            `Organization user quota reached (${currentUsers}/${org.maxUsers}).`,
+          );
+        }
+      }
+
       const [inserted] = await tx
         .insert(users)
         .values({
@@ -118,6 +292,13 @@ export class ProjectsService {
           isActive: true,
         })
         .returning();
+
+      await tx.insert(organizationMembers).values({
+        organizationId,
+        userId: inserted!.id,
+        orgRole: 'ORG_MEMBER',
+        status: 'ACTIVE',
+      });
 
       if (input.globalRoleId) {
         await tx.insert(userGlobalRoles).values({
@@ -132,13 +313,14 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'SECURITY',
       action: 'USER_CREATED',
       resourceType: 'user',
       resourceId: created.id,
       correlationId,
       ipAddress,
-      afterState: { email: created.email, displayName: created.displayName },
+      afterState: { email: created.email, displayName: created.displayName, organizationId },
       severity: 'INFO',
     });
 
@@ -159,9 +341,53 @@ export class ProjectsService {
     isActive: boolean,
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ): Promise<void> {
+    const membership = await this.assertUserInOrg(
+      targetUserId,
+      organizationId,
+      actorId,
+      correlationId,
+      ipAddress,
+    );
+
     if (!isActive) {
-      const { policy } = await this.rbacService.getUserEffectivePolicy(targetUserId);
+      if (membership.orgRole === 'ORG_ADMIN' && membership.status === 'ACTIVE') {
+        const orgMemberRows = await this.db
+          .select({
+            userId: organizationMembers.userId,
+            orgRole: organizationMembers.orgRole,
+            status: organizationMembers.status,
+          })
+          .from(organizationMembers)
+          .innerJoin(users, eq(organizationMembers.userId, users.id))
+          .where(
+            and(
+              eq(organizationMembers.organizationId, organizationId),
+              eq(users.isActive, true),
+              isNull(users.deletedAt),
+            ),
+          );
+        const allowed = canModifyOrgAdminMembership(
+          orgMemberRows.map((m) => ({
+            userId: m.userId,
+            orgRole: m.orgRole as 'ORG_ADMIN' | 'ORG_MEMBER',
+            status: m.status as 'ACTIVE' | 'SUSPENDED',
+          })),
+          targetUserId,
+          { orgRole: 'ORG_ADMIN', status: 'SUSPENDED' },
+        );
+        if (!allowed) {
+          throw badRequest(
+            'LAST_ORG_ADMIN_PROTECTED',
+            'Cannot deactivate the last remaining active Organization Admin.',
+          );
+        }
+      }
+
+      const { policy } = await this.rbacService.getUserEffectivePolicy(targetUserId, {
+        organizationId,
+      });
       if (policy.isGlobalAdmin) {
         const activeAdmins = await this.rbacService.countActiveGlobalAdmins();
         if (activeAdmins <= 1) {
@@ -187,6 +413,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'SECURITY',
       action: isActive ? 'USER_ACTIVATED' : 'USER_DEACTIVATED',
       resourceType: 'user',
@@ -204,7 +431,10 @@ export class ProjectsService {
     newPassword: string,
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ): Promise<void> {
+    await this.assertUserInOrg(targetUserId, organizationId, actorId, correlationId, ipAddress);
+
     const strength = validatePasswordStrength(newPassword);
     if (!strength.valid) {
       throw badRequest('VALIDATION_ERROR', strength.reason);
@@ -226,6 +456,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'SECURITY',
       action: 'ADMIN_PASSWORD_RESET',
       resourceType: 'user',
@@ -237,18 +468,23 @@ export class ProjectsService {
     });
   }
 
-  // ---- Multi-Team Management (US-05) ----
-  async listTeams(userId: string, policy: EffectivePolicy) {
+  // ---- Multi-Team Management (US-05, US-30) ----
+  async listTeams(
+    userId: string,
+    policy: EffectivePolicy,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
+  ) {
     const baseTeams =
-      policy.isGlobalAdmin || policy.globalVisibilityScope === 'ALL_TEAMS'
+      policy.isGlobalAdmin || policy.isOrgAdmin || policy.globalVisibilityScope === 'ALL_TEAMS'
         ? await this.db
             .select()
             .from(teams)
-            .where(isNull(teams.deletedAt))
+            .where(and(eq(teams.organizationId, organizationId), isNull(teams.deletedAt)))
             .orderBy(teams.name)
         : await this.db
             .select({
               id: teams.id,
+              organizationId: teams.organizationId,
               name: teams.name,
               description: teams.description,
               createdBy: teams.createdBy,
@@ -258,7 +494,13 @@ export class ProjectsService {
             })
             .from(teams)
             .innerJoin(teamMembers, eq(teams.id, teamMembers.teamId))
-            .where(and(eq(teamMembers.userId, userId), isNull(teams.deletedAt)))
+            .where(
+              and(
+                eq(teams.organizationId, organizationId),
+                eq(teamMembers.userId, userId),
+                isNull(teams.deletedAt),
+              ),
+            )
             .orderBy(teams.name);
 
     const [memberCounts, projectCounts] = await Promise.all([
@@ -275,7 +517,7 @@ export class ProjectsService {
           count: sql<number>`COUNT(*)::int`,
         })
         .from(projects)
-        .where(isNull(projects.deletedAt))
+        .where(and(eq(projects.organizationId, organizationId), isNull(projects.deletedAt)))
         .groupBy(projects.teamId),
     ]);
 
@@ -294,10 +536,12 @@ export class ProjectsService {
     input: { name: string; description: string },
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ) {
     const [created] = await this.db
       .insert(teams)
       .values({
+        organizationId,
         name: input.name.trim(),
         description: input.description.trim(),
         createdBy: actorId,
@@ -306,6 +550,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'TEAM_CREATED',
       resourceType: 'team',
@@ -325,16 +570,15 @@ export class ProjectsService {
     input: { name?: string | undefined; description?: string | undefined },
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ) {
-    const [existing] = await this.db
-      .select()
-      .from(teams)
-      .where(and(eq(teams.id, teamId), isNull(teams.deletedAt)))
-      .limit(1);
-
-    if (!existing) {
-      throw notFound('Team not found.');
-    }
+    const existing = await this.assertTeamInOrg(
+      teamId,
+      organizationId,
+      actorId,
+      correlationId,
+      ipAddress,
+    );
 
     const nextName = input.name !== undefined ? input.name.trim() : existing.name;
     const nextDesc =
@@ -352,6 +596,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'TEAM_UPDATED',
       resourceType: 'team',
@@ -371,16 +616,15 @@ export class ProjectsService {
     teamId: string,
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ): Promise<void> {
-    const [existing] = await this.db
-      .select()
-      .from(teams)
-      .where(and(eq(teams.id, teamId), isNull(teams.deletedAt)))
-      .limit(1);
-
-    if (!existing) {
-      throw notFound('Team not found.');
-    }
+    const existing = await this.assertTeamInOrg(
+      teamId,
+      organizationId,
+      actorId,
+      correlationId,
+      ipAddress,
+    );
 
     const [activeProject] = await this.db
       .select({ id: projects.id, name: projects.name })
@@ -402,6 +646,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'TEAM_DELETED',
       resourceType: 'team',
@@ -413,16 +658,8 @@ export class ProjectsService {
     });
   }
 
-  async listTeamMembers(teamId: string) {
-    const [existing] = await this.db
-      .select({ id: teams.id })
-      .from(teams)
-      .where(and(eq(teams.id, teamId), isNull(teams.deletedAt)))
-      .limit(1);
-
-    if (!existing) {
-      throw notFound('Team not found.');
-    }
+  async listTeamMembers(teamId: string, organizationId: string = DEFAULT_ORGANIZATION_ID) {
+    await this.assertTeamInOrg(teamId, organizationId);
 
     return this.db
       .select({
@@ -447,7 +684,11 @@ export class ProjectsService {
     roleId: string,
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ): Promise<void> {
+    await this.assertTeamInOrg(teamId, organizationId, actorId, correlationId, ipAddress);
+    await this.assertUserInOrg(userId, organizationId, actorId, correlationId, ipAddress, true);
+
     await this.db
       .insert(teamMembers)
       .values({ teamId, userId, roleId })
@@ -458,6 +699,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'RBAC',
       action: 'TEAM_MEMBER_ASSIGNED',
       resourceType: 'team',
@@ -475,7 +717,10 @@ export class ProjectsService {
     userId: string,
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ): Promise<void> {
+    await this.assertTeamInOrg(teamId, organizationId, actorId, correlationId, ipAddress);
+
     const deleted = await this.db
       .delete(teamMembers)
       .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)))
@@ -487,6 +732,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'RBAC',
       action: 'TEAM_MEMBER_REMOVED',
       resourceType: 'team',
@@ -498,9 +744,14 @@ export class ProjectsService {
     });
   }
 
-  // ---- Projects & Invitations (US-23) ----
-  async listAccessibleProjects(userId: string, policy: EffectivePolicy) {
-    const allAccess = policy.isGlobalAdmin || policy.globalVisibilityScope === 'ALL_TEAMS';
+  // ---- Projects & Invitations (US-23, US-30) ----
+  async listAccessibleProjects(
+    userId: string,
+    policy: EffectivePolicy,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
+  ) {
+    const allAccess =
+      policy.isGlobalAdmin || policy.isOrgAdmin || policy.globalVisibilityScope === 'ALL_TEAMS';
     if (allAccess) {
       return this.db
         .select({
@@ -517,7 +768,13 @@ export class ProjectsService {
         })
         .from(projects)
         .innerJoin(teams, eq(projects.teamId, teams.id))
-        .where(and(isNull(projects.deletedAt), isNull(teams.deletedAt)))
+        .where(
+          and(
+            eq(projects.organizationId, organizationId),
+            isNull(projects.deletedAt),
+            isNull(teams.deletedAt),
+          ),
+        )
         .orderBy(desc(projects.createdAt));
     }
 
@@ -542,6 +799,7 @@ export class ProjectsService {
       .innerJoin(roles, eq(projectMembers.roleId, roles.id))
       .where(
         and(
+          eq(projects.organizationId, organizationId),
           eq(projectMembers.userId, userId),
           isNull(projects.deletedAt),
           isNull(teams.deletedAt),
@@ -565,7 +823,10 @@ export class ProjectsService {
     },
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ) {
+    await this.assertTeamInOrg(input.teamId, organizationId, actorId, correlationId, ipAddress);
+
     const hasGlobalCreate = PolicyEvaluator.hasPermission(actorPolicy, 'project.create');
     const hasAnyProjectCreate = Array.from(actorPolicy.projectPolicies.values()).some((p) =>
       p.permissions.has('project.create'),
@@ -593,10 +854,16 @@ export class ProjectsService {
     const [dup] = await this.db
       .select({ id: projects.id })
       .from(projects)
-      .where(and(sql`UPPER(${projects.projectKey}) = ${normalizedKey}`, isNull(projects.deletedAt)))
+      .where(
+        and(
+          eq(projects.organizationId, organizationId),
+          sql`UPPER(${projects.projectKey}) = ${normalizedKey}`,
+          isNull(projects.deletedAt),
+        ),
+      )
       .limit(1);
     if (dup) {
-      throw conflict('DUPLICATE_KEY', `Project key "${normalizedKey}" is already in use.`);
+      throw conflict('DUPLICATE_KEY', `Project key "${normalizedKey}" is already in use in this organization.`);
     }
 
     const [pmRole] = await this.db
@@ -609,9 +876,32 @@ export class ProjectsService {
     }
 
     const created = await this.db.transaction(async (tx) => {
+      // Atomic Org Project Quota Check (BR-MT-04, PROP-MT-03)
+      const [org] = await tx
+        .select({ id: organizations.id, maxProjects: organizations.maxProjects })
+        .from(organizations)
+        .where(eq(organizations.id, organizationId))
+        .for('update')
+        .limit(1);
+
+      if (org) {
+        const [countRow] = await tx
+          .select({ count: sql<number>`COUNT(*)::int` })
+          .from(projects)
+          .where(and(eq(projects.organizationId, organizationId), isNull(projects.deletedAt)));
+        const currentProjects = Number(countRow?.count ?? 0);
+        if (!canAddResourceWithinQuota(currentProjects, org.maxProjects)) {
+          throw conflict(
+            'QUOTA_EXCEEDED',
+            `Organization project quota reached (${currentProjects}/${org.maxProjects}).`,
+          );
+        }
+      }
+
       const [proj] = await tx
         .insert(projects)
         .values({
+          organizationId,
           teamId: input.teamId,
           projectKey: normalizedKey,
           name: input.name.trim(),
@@ -630,7 +920,7 @@ export class ProjectsService {
         roleId: pmRole.id,
       });
 
-      // Automatically include active members of the owner Team when syncTeamMembers is enabled
+      // Automatically include active members of the owner Team who belong to this org
       let syncedMemberCount = 0;
       if (input.syncTeamMembers !== false) {
         const ownerTeamMembers = await tx
@@ -640,6 +930,14 @@ export class ProjectsService {
           })
           .from(teamMembers)
           .innerJoin(users, eq(teamMembers.userId, users.id))
+          .innerJoin(
+            organizationMembers,
+            and(
+              eq(organizationMembers.userId, users.id),
+              eq(organizationMembers.organizationId, organizationId),
+              eq(organizationMembers.status, 'ACTIVE'),
+            ),
+          )
           .where(
             and(
               eq(teamMembers.teamId, input.teamId),
@@ -684,6 +982,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'PROJECT_CREATED',
       resourceType: 'project',
@@ -702,21 +1001,15 @@ export class ProjectsService {
     projectId: string,
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ): Promise<void> {
-    const [existing] = await this.db
-      .select({
-        id: projects.id,
-        projectKey: projects.projectKey,
-        name: projects.name,
-        teamId: projects.teamId,
-      })
-      .from(projects)
-      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
-      .limit(1);
-
-    if (!existing) {
-      throw notFound('Project not found.');
-    }
+    const existing = await this.assertProjectInOrg(
+      projectId,
+      organizationId,
+      actorId,
+      correlationId,
+      ipAddress,
+    );
 
     const now = new Date();
     await this.db.transaction(async (tx) => {
@@ -739,6 +1032,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'PROJECT_DELETED',
       resourceType: 'project',
@@ -761,20 +1055,16 @@ export class ProjectsService {
     input: { teamId: string; roleId?: string | undefined },
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ) {
-    const [proj] = await this.db
-      .select({ id: projects.id, name: projects.name })
-      .from(projects)
-      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
-      .limit(1);
-    if (!proj) throw notFound('Project not found.');
-
-    const [team] = await this.db
-      .select({ id: teams.id, name: teams.name })
-      .from(teams)
-      .where(and(eq(teams.id, input.teamId), isNull(teams.deletedAt)))
-      .limit(1);
-    if (!team) throw notFound('Team not found.');
+    await this.assertProjectInOrg(projectId, organizationId, actorId, correlationId, ipAddress);
+    const team = await this.assertTeamInOrg(
+      input.teamId,
+      organizationId,
+      actorId,
+      correlationId,
+      ipAddress,
+    );
 
     const activeTeamMembers = await this.db
       .select({
@@ -783,6 +1073,14 @@ export class ProjectsService {
       })
       .from(teamMembers)
       .innerJoin(users, eq(teamMembers.userId, users.id))
+      .innerJoin(
+        organizationMembers,
+        and(
+          eq(organizationMembers.userId, users.id),
+          eq(organizationMembers.organizationId, organizationId),
+          eq(organizationMembers.status, 'ACTIVE'),
+        ),
+      )
       .where(
         and(
           eq(teamMembers.teamId, input.teamId),
@@ -851,6 +1149,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'PROJECT_TEAM_ADDED',
       resourceType: 'project',
@@ -876,7 +1175,12 @@ export class ProjectsService {
     };
   }
 
-  async listProjectMembers(actorPolicy: EffectivePolicy, projectId: string) {
+  async listProjectMembers(
+    actorPolicy: EffectivePolicy,
+    projectId: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
+  ) {
+    await this.assertProjectInOrg(projectId, organizationId);
     const scope = PolicyEvaluator.getEffectiveVisibilityForProject(actorPolicy, projectId);
     if (scope === 'NONE') {
       throw forbidden('FORBIDDEN', 'You do not have access to this project.');
@@ -906,7 +1210,10 @@ export class ProjectsService {
     input: { inviteeUserId: string; roleId: string; expiresInDays: number },
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ) {
+    await this.assertProjectInOrg(projectId, organizationId, actorId, correlationId, ipAddress);
+
     const targetRole = await this.rbacService.getRoleWithPermissions(input.roleId);
     if (!targetRole) {
       throw notFound('Target role not found.');
@@ -922,6 +1229,7 @@ export class ProjectsService {
     if (!canAssign) {
       await this.auditService.record({
         actorId,
+        organizationId,
         eventCategory: 'SECURITY',
         action: 'PRIVILEGE_ESCALATION_ATTEMPT',
         resourceType: 'project',
@@ -936,6 +1244,16 @@ export class ProjectsService {
         'Cannot assign a role with higher permissions or visibility scope than your own.',
       );
     }
+
+    // Invitee must be an active member of the same organization
+    await this.assertUserInOrg(
+      input.inviteeUserId,
+      organizationId,
+      actorId,
+      correlationId,
+      ipAddress,
+      true,
+    );
 
     const [invitee] = await this.db
       .select({ id: users.id })
@@ -988,6 +1306,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'PROJECT_INVITATION_SENT',
       resourceType: 'project_invitation',
@@ -1006,7 +1325,12 @@ export class ProjectsService {
     return invitation!;
   }
 
-  async listProjectInvitations(projectId: string) {
+  async listProjectInvitations(
+    projectId: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
+  ) {
+    await this.assertProjectInOrg(projectId, organizationId);
+
     return this.db
       .select({
         id: projectInvitations.id,
@@ -1027,7 +1351,10 @@ export class ProjectsService {
       .orderBy(desc(projectInvitations.createdAt));
   }
 
-  async listMyPendingInvitations(userId: string) {
+  async listMyPendingInvitations(
+    userId: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
+  ) {
     return this.db
       .select({
         id: projectInvitations.id,
@@ -1047,6 +1374,7 @@ export class ProjectsService {
       .innerJoin(users, eq(projectInvitations.inviterUserId, users.id))
       .where(
         and(
+          eq(projects.organizationId, organizationId),
           eq(projectInvitations.inviteeUserId, userId),
           eq(projectInvitations.status, 'PENDING'),
           isNull(projects.deletedAt),
@@ -1061,6 +1389,7 @@ export class ProjectsService {
     decision: 'ACCEPTED' | 'DECLINED',
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ) {
     const [inv] = await this.db
       .select()
@@ -1068,6 +1397,8 @@ export class ProjectsService {
       .where(eq(projectInvitations.id, invitationId))
       .limit(1);
     if (!inv) throw notFound('Invitation not found.');
+
+    await this.assertProjectInOrg(inv.projectId, organizationId, userId, correlationId, ipAddress);
 
     const action = decision === 'ACCEPTED' ? 'ACCEPT' : 'DECLINE';
     const check = evaluateInvitationTransition(
@@ -1104,6 +1435,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId: userId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: decision === 'ACCEPTED' ? 'PROJECT_INVITATION_ACCEPTED' : 'PROJECT_INVITATION_DECLINED',
       resourceType: 'project_invitation',
@@ -1123,7 +1455,10 @@ export class ProjectsService {
     invitationId: string,
     correlationId: string,
     ipAddress: string,
+    organizationId: string = DEFAULT_ORGANIZATION_ID,
   ): Promise<void> {
+    await this.assertProjectInOrg(projectId, organizationId, actorId, correlationId, ipAddress);
+
     const [inv] = await this.db
       .select()
       .from(projectInvitations)
@@ -1153,6 +1488,7 @@ export class ProjectsService {
 
     await this.auditService.record({
       actorId,
+      organizationId,
       eventCategory: 'PROJECT',
       action: 'PROJECT_INVITATION_REVOKED',
       resourceType: 'project_invitation',

@@ -2,10 +2,17 @@ import type { FastifyBaseLogger } from 'fastify';
 import { auditLogs } from '../../db/schema.js';
 import type { Database } from '../../db/pool.js';
 
-export type AuditCategory = 'SECURITY' | 'RBAC' | 'PROJECT' | 'WORK_ITEM' | 'SPRINT';
+export type AuditCategory =
+  | 'SECURITY'
+  | 'RBAC'
+  | 'PROJECT'
+  | 'WORK_ITEM'
+  | 'SPRINT'
+  | 'ORGANIZATION';
 export type AuditSeverity = 'INFO' | 'WARN' | 'ALERT';
 
 export interface AuditRecordInput {
+  organizationId?: string | null;
   actorId?: string | null;
   eventCategory: AuditCategory;
   action: string;
@@ -28,6 +35,7 @@ export class AuditService {
   async record(entry: AuditRecordInput): Promise<void> {
     const severity = entry.severity ?? 'INFO';
     await this.db.insert(auditLogs).values({
+      organizationId: entry.organizationId ?? null,
       actorId: entry.actorId ?? null,
       eventCategory: entry.eventCategory,
       action: entry.action,

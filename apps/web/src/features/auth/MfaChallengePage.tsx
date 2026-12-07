@@ -159,7 +159,13 @@ export function MfaChallengePage() {
                       className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       {copiedSecret ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                      {copiedSecret ? 'คัดลอกแล้ว' : 'คัดลอก Key'}
+                      {copiedSecret
+                        ? isThai
+                          ? 'คัดลอกแล้ว'
+                          : 'Copied'
+                        : isThai
+                          ? 'คัดลอก Key'
+                          : 'Copy Key'}
                     </button>
                   </div>
                   <code className="mt-1.5 block break-all rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold tracking-wider text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white">
@@ -176,7 +182,13 @@ export function MfaChallengePage() {
                       className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       {copiedCodes ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                      {copiedCodes ? 'คัดลอกแล้ว' : 'คัดลอกทั้งหมด'}
+                      {copiedCodes
+                        ? isThai
+                          ? 'คัดลอกแล้ว'
+                          : 'Copied'
+                        : isThai
+                          ? 'คัดลอกทั้งหมด'
+                          : 'Copy All'}
                     </button>
                   </div>
                   <div

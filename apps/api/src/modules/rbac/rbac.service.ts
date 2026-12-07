@@ -1,22 +1,26 @@
 import {
+  PLATFORM_ONLY_PERMISSIONS,
   PolicyEvaluator,
   type EffectivePolicy,
+  type OrgRole,
   type PermissionKey,
   type RoleAssignment,
   type VisibilityScope,
 } from '@boardsync/shared';
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Database } from '../../db/pool.js';
 import {
   auditLogs,
+  organizations,
   projectMembers,
+  projects,
   rolePermissions,
   roles,
   teamMembers,
   userGlobalRoles,
   users,
 } from '../../db/schema.js';
-import { badRequest, conflict, notFound } from '../../lib/errors.js';
+import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import type { AuditService } from '../audit/audit.service.js';
 
 export interface RoleWithPermissionsDTO {
@@ -44,10 +48,21 @@ export class RbacService {
     private readonly auditService: AuditService,
   ) {}
 
-  async getUserEffectivePolicy(userId: string): Promise<{
+  async getUserEffectivePolicy(
+    userId: string,
+    options: {
+      organizationId?: string | undefined;
+      isPlatformAdmin?: boolean | undefined;
+      activeOrgRole?: OrgRole | null | undefined;
+    } = {},
+  ): Promise<{
     policy: EffectivePolicy;
     assignments: RoleAssignment[];
   }> {
+    const orgId = options.organizationId;
+    const isPlatformAdmin = options.isPlatformAdmin === true;
+    const activeOrgRole = options.activeOrgRole ?? null;
+
     const [globalRows, projectRows] = await Promise.all([
       this.db
         .select({
@@ -55,25 +70,60 @@ export class RbacService {
           roleName: roles.name,
           scopeType: roles.scopeType,
           visibilityScope: roles.visibilityScope,
+          roleOrgId: roles.organizationId,
         })
         .from(userGlobalRoles)
         .innerJoin(roles, eq(userGlobalRoles.roleId, roles.id))
-        .where(eq(userGlobalRoles.userId, userId)),
-      this.db
-        .select({
-          projectId: projectMembers.projectId,
-          roleId: roles.id,
-          roleName: roles.name,
-          scopeType: roles.scopeType,
-          visibilityScope: roles.visibilityScope,
-        })
-        .from(projectMembers)
-        .innerJoin(roles, eq(projectMembers.roleId, roles.id))
-        .where(eq(projectMembers.userId, userId)),
+        .where(
+          orgId
+            ? and(
+                eq(userGlobalRoles.userId, userId),
+                or(isNull(roles.organizationId), eq(roles.organizationId, orgId)),
+              )
+            : eq(userGlobalRoles.userId, userId),
+        ),
+      orgId
+        ? this.db
+            .select({
+              projectId: projectMembers.projectId,
+              roleId: roles.id,
+              roleName: roles.name,
+              scopeType: roles.scopeType,
+              visibilityScope: roles.visibilityScope,
+            })
+            .from(projectMembers)
+            .innerJoin(roles, eq(projectMembers.roleId, roles.id))
+            .innerJoin(projects, eq(projectMembers.projectId, projects.id))
+            .where(
+              and(
+                eq(projectMembers.userId, userId),
+                eq(projects.organizationId, orgId),
+                isNull(projects.deletedAt),
+              ),
+            )
+        : this.db
+            .select({
+              projectId: projectMembers.projectId,
+              roleId: roles.id,
+              roleName: roles.name,
+              scopeType: roles.scopeType,
+              visibilityScope: roles.visibilityScope,
+            })
+            .from(projectMembers)
+            .innerJoin(roles, eq(projectMembers.roleId, roles.id))
+            .where(eq(projectMembers.userId, userId)),
     ]);
 
+    const filteredGlobalRows = globalRows.filter((r) => {
+      // Legacy system 'Admin' role only applies inside an org if the user is Platform Admin or ORG_ADMIN of that org
+      if (orgId && r.roleName === 'Admin' && !isPlatformAdmin && activeOrgRole !== 'ORG_ADMIN') {
+        return false;
+      }
+      return true;
+    });
+
     const roleIds = Array.from(
-      new Set([...globalRows.map((r) => r.roleId), ...projectRows.map((r) => r.roleId)]),
+      new Set([...filteredGlobalRows.map((r) => r.roleId), ...projectRows.map((r) => r.roleId)]),
     );
 
     const permsByRole = new Map<string, PermissionKey[]>();
@@ -94,7 +144,7 @@ export class RbacService {
     }
 
     const assignments: RoleAssignment[] = [
-      ...globalRows.map((r) => ({
+      ...filteredGlobalRows.map((r) => ({
         roleId: r.roleId,
         roleName: r.roleName,
         scopeType: 'GLOBAL' as const,
@@ -112,13 +162,22 @@ export class RbacService {
     ];
 
     return {
-      policy: PolicyEvaluator.resolveEffectivePolicy(assignments),
+      policy: PolicyEvaluator.resolveEffectivePolicy(assignments, {
+        isPlatformAdmin,
+        activeOrgRole,
+      }),
       assignments,
     };
   }
 
-  async listRoles(): Promise<RoleWithPermissionsDTO[]> {
-    const allRoles = await this.db.select().from(roles).orderBy(roles.isSystem, roles.name);
+  async listRoles(organizationId?: string): Promise<RoleWithPermissionsDTO[]> {
+    const allRoles = organizationId
+      ? await this.db
+          .select()
+          .from(roles)
+          .where(or(isNull(roles.organizationId), eq(roles.organizationId, organizationId)))
+          .orderBy(roles.isSystem, roles.name)
+      : await this.db.select().from(roles).orderBy(roles.isSystem, roles.name);
     if (allRoles.length === 0) return [];
 
     const allPerms = await this.db.select().from(rolePermissions);
@@ -185,12 +244,28 @@ export class RbacService {
     input: CreateCustomRoleInput,
     correlationId: string,
     ipAddress: string,
+    organizationId?: string,
+    isPlatformAdmin = false,
   ): Promise<RoleWithPermissionsDTO> {
     const uniquePerms = Array.from(new Set(input.permissions));
+    if (!isPlatformAdmin && uniquePerms.some((p) => PLATFORM_ONLY_PERMISSIONS.has(p))) {
+      throw forbidden(
+        'PRIVILEGE_ESCALATION_DENIED',
+        'Organization roles cannot include platform-level permissions.',
+      );
+    }
+
     const [existing] = await this.db
       .select({ id: roles.id })
       .from(roles)
-      .where(eq(roles.name, input.name))
+      .where(
+        organizationId
+          ? and(
+              sql`LOWER(${roles.name}) = ${input.name.trim().toLowerCase()}`,
+              or(isNull(roles.organizationId), eq(roles.organizationId, organizationId)),
+            )
+          : sql`LOWER(${roles.name}) = ${input.name.trim().toLowerCase()}`,
+      )
       .limit(1);
 
     if (existing) {
@@ -201,6 +276,7 @@ export class RbacService {
       const [inserted] = await tx
         .insert(roles)
         .values({
+          organizationId: organizationId ?? null,
           name: input.name,
           description: input.description,
           scopeType: input.scopeType,
@@ -222,6 +298,7 @@ export class RbacService {
     });
 
     await this.auditService.record({
+      organizationId: organizationId ?? null,
       actorId,
       eventCategory: 'RBAC',
       action: 'ROLE_CREATED',
@@ -256,10 +333,34 @@ export class RbacService {
     input: Partial<CreateCustomRoleInput>,
     correlationId: string,
     ipAddress: string,
+    organizationId?: string,
+    isPlatformAdmin = false,
   ): Promise<RoleWithPermissionsDTO> {
+    const [rawRole] = await this.db.select().from(roles).where(eq(roles.id, roleId)).limit(1);
+    if (!rawRole) {
+      throw notFound('Role not found.');
+    }
+    if (organizationId && rawRole.organizationId && rawRole.organizationId !== organizationId) {
+      throw forbidden('FORBIDDEN', 'Role does not belong to the active organization.');
+    }
+    if (rawRole.isSystem && !isPlatformAdmin) {
+      throw forbidden('FORBIDDEN', 'Only Platform Super Admin can modify system template roles.');
+    }
+
     const existing = await this.getRoleWithPermissions(roleId);
     if (!existing) {
       throw notFound('Role not found.');
+    }
+
+    if (
+      !isPlatformAdmin &&
+      input.permissions &&
+      input.permissions.some((p) => PLATFORM_ONLY_PERMISSIONS.has(p))
+    ) {
+      throw forbidden(
+        'PRIVILEGE_ESCALATION_DENIED',
+        'Organization roles cannot include platform-level permissions.',
+      );
     }
 
     if (existing.name === 'Admin' && input.permissions && !input.permissions.includes('admin.manage_roles')) {
@@ -296,6 +397,7 @@ export class RbacService {
     });
 
     await this.auditService.record({
+      organizationId: organizationId ?? rawRole.organizationId ?? null,
       actorId,
       eventCategory: 'RBAC',
       action: 'ROLE_PERMISSION_CHANGED',
@@ -330,7 +432,16 @@ export class RbacService {
     roleId: string,
     correlationId: string,
     ipAddress: string,
+    organizationId?: string,
   ): Promise<void> {
+    const [rawRole] = await this.db.select().from(roles).where(eq(roles.id, roleId)).limit(1);
+    if (!rawRole) {
+      throw notFound('Role not found.');
+    }
+    if (organizationId && rawRole.organizationId && rawRole.organizationId !== organizationId) {
+      throw forbidden('FORBIDDEN', 'Role does not belong to the active organization.');
+    }
+
     const existing = await this.getRoleWithPermissions(roleId);
     if (!existing) {
       throw notFound('Role not found.');
@@ -366,6 +477,7 @@ export class RbacService {
     await this.db.delete(roles).where(eq(roles.id, roleId));
 
     await this.auditService.record({
+      organizationId: organizationId ?? rawRole.organizationId ?? null,
       actorId,
       eventCategory: 'RBAC',
       action: 'ROLE_DELETED',
@@ -388,10 +500,15 @@ export class RbacService {
     return row?.cnt ?? 0;
   }
 
-  async listAuditLogs(limit = 100) {
-    const rows = await this.db
+  async listAuditLogs(
+    limit = 100,
+    options: { organizationId?: string | null; scopeAllOrgs?: boolean } = {},
+  ) {
+    const baseQuery = this.db
       .select({
         id: auditLogs.id,
+        organizationId: auditLogs.organizationId,
+        organizationName: organizations.name,
         actorId: auditLogs.actorId,
         actorName: users.displayName,
         actorEmail: users.email,
@@ -408,11 +525,22 @@ export class RbacService {
       })
       .from(auditLogs)
       .leftJoin(users, eq(auditLogs.actorId, users.id))
-      .orderBy(desc(auditLogs.createdAt))
-      .limit(Math.min(Math.max(limit, 1), 250));
+      .leftJoin(organizations, eq(auditLogs.organizationId, organizations.id));
+
+    const rows =
+      !options.scopeAllOrgs && options.organizationId
+        ? await baseQuery
+            .where(eq(auditLogs.organizationId, options.organizationId))
+            .orderBy(desc(auditLogs.createdAt))
+            .limit(Math.min(Math.max(limit, 1), 250))
+        : await baseQuery
+            .orderBy(desc(auditLogs.createdAt))
+            .limit(Math.min(Math.max(limit, 1), 250));
 
     return rows.map((r) => ({
       ...r,
+      organizationId: r.organizationId ?? null,
+      organizationName: r.organizationName ?? null,
       actorName: r.actorName ?? 'ระบบ (System)',
       actorEmail: r.actorEmail ?? null,
       createdAt: r.createdAt.toISOString(),

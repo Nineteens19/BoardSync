@@ -59,6 +59,10 @@ const overlapQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(90).optional(),
 });
 
+const teamRadarQuerySchema = overlapQuerySchema.extend({
+  projectId: uuidSchema.optional(),
+});
+
 const analyticsQuerySchema = z.object({
   sprintId: uuidSchema.optional(),
 });
@@ -226,6 +230,17 @@ export async function registerSprintRoutes(
       const query = overlapQuerySchema.parse(request.query);
       const timeline = await sprintsService.getOverlapTimeline(userId, request.auth!, query);
       return reply.status(200).send({ timeline });
+    },
+  );
+
+  // PM / Lead Team Workload Radar (Priority-sorted cross-project member load & alerts)
+  app.get(
+    '/api/v1/team-workload/radar',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const query = teamRadarQuerySchema.parse(request.query);
+      const radar = await sprintsService.getTeamWorkloadRadar(request.auth!, query);
+      return reply.status(200).send(radar);
     },
   );
 

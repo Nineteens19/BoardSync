@@ -1,4 +1,4 @@
-import { DEFAULT_ROLES } from '@boardsync/shared';
+import { DEFAULT_ORGANIZATION_ID, DEFAULT_ROLES } from '@boardsync/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
@@ -31,6 +31,21 @@ function createMockDb(): Database {
   return {
     insert: () => ({
       values: async () => undefined,
+    }),
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: async () => [
+            {
+              id: '11111111-1111-4111-8111-111111111111',
+              organizationId: DEFAULT_ORGANIZATION_ID,
+              projectKey: 'PRJ',
+              name: 'Mock Project',
+              teamId: '00000000-0000-4000-8000-000000000050',
+            },
+          ],
+        }),
+      }),
     }),
   } as unknown as Database;
 }

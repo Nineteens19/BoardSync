@@ -1,4 +1,4 @@
-import { localeSchema, loginSchema } from '@boardsync/shared';
+import { localeSchema, loginSchema, setPasswordSchema } from '@boardsync/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { AppEnv } from '../../config/env.js';
@@ -31,7 +31,10 @@ export async function registerAuthRoutes(
   authService: AuthService,
   env: AppEnv,
 ): Promise<void> {
-  const requirePreMfaAuth = createAuthGuard(authService, { allowUnverifiedMfa: true });
+  const requirePreMfaAuth = createAuthGuard(authService, {
+    allowUnverifiedMfa: true,
+    allowSuspendedOrg: true,
+  });
   const requireFullAuth = createAuthGuard(authService);
 
   app.post(
@@ -182,6 +185,26 @@ export async function registerAuthRoutes(
         status: 'PASSWORD_RECOVERED',
         usedRecoveryCode: result.usedRecoveryCode,
       });
+    },
+  );
+
+  app.post(
+    '/api/v1/auth/set-password',
+    {
+      preHandler: [requireFullAuth],
+      config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+    },
+    async (request, reply) => {
+      const body = setPasswordSchema.parse(request.body);
+      const result = await authService.setOrChangePassword({
+        userId: request.auth!.userId,
+        currentPassword: body.currentPassword,
+        newPassword: body.newPassword,
+        organizationId: request.auth!.activeOrganizationId,
+        ipAddress: request.ip,
+        correlationId: request.id,
+      });
+      return reply.status(200).send({ status: 'PASSWORD_UPDATED', mode: result.mode });
     },
   );
 

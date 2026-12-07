@@ -1,6 +1,7 @@
 import {
   CapacityOverlapEngine,
   PolicyEvaluator,
+  isResourceInActiveOrg,
   type OverlapTaskInput,
   type OverlapTimelineResult,
   type TeamCapacitySummary,
@@ -33,8 +34,12 @@ import {
 import {
   EXTERNAL_MASKED_PROJECT_ID,
   buildBurndownSeries,
+  classifyMemberWorkloadRisk,
   maskUnauthorizedOverlapTasks,
+  sortTeamWorkloadByPriority,
   type BurndownPointDTO,
+  type TeamWorkloadAlertReason,
+  type TeamWorkloadRiskLevel,
 } from './analytics-rules.js';
 
 export interface SprintIterationDTO {
@@ -109,6 +114,47 @@ export interface PortfolioRollupNodeDTO {
   progressPercent: number;
 }
 
+export interface TeamMemberProjectLoadDTO {
+  projectId: string;
+  projectKey: string;
+  projectName: string;
+  isRestricted: boolean;
+  allocatedHoursInRange: number;
+}
+
+export interface TeamMemberWorkloadDTO {
+  userId: string;
+  displayName: string;
+  email: string;
+  defaultDailyHours: number;
+  riskLevel: TeamWorkloadRiskLevel;
+  alertReasons: TeamWorkloadAlertReason[];
+  totalRemainingHours: number;
+  overloadedDaysCount: number;
+  multiProjectOverlapDaysCount: number;
+  peakDayHours: number;
+  peakDayDate: string | null;
+  peakUtilizationPercent: number;
+  avgUtilizationPercent: number;
+  projects: TeamMemberProjectLoadDTO[];
+  timeline: OverlapTimelineResult;
+}
+
+export interface TeamWorkloadRadarResponse {
+  rangeStartDate: string;
+  rangeEndDate: string;
+  days: number;
+  accessibleProjects: Array<{ id: string; projectKey: string; name: string }>;
+  summary: {
+    totalMembers: number;
+    criticalCount: number;
+    warningCount: number;
+    healthyCount: number;
+    totalTeamRemainingHours: number;
+  };
+  members: TeamMemberWorkloadDTO[];
+}
+
 function toIsoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
@@ -160,10 +206,43 @@ export class SprintsService {
     private readonly eventBus: RealtimeEventBus,
   ) {}
 
+  private async assertProjectInActiveOrg(
+    projectId: string,
+    actor: AuthRequestContext,
+    meta?: RequestMeta,
+  ): Promise<void> {
+    const [proj] = await this.db
+      .select({ id: projects.id, organizationId: projects.organizationId })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+      .limit(1);
+
+    if (
+      proj?.organizationId &&
+      !isResourceInActiveOrg(actor.activeOrganizationId, proj.organizationId)
+    ) {
+      await this.auditService.record({
+        actorId: actor.userId,
+        organizationId: actor.activeOrganizationId,
+        eventCategory: 'SECURITY',
+        action: 'CROSS_TENANT_ACCESS_DENIED',
+        resourceType: 'project',
+        resourceId: projectId,
+        correlationId: meta?.correlationId ?? 'tenant-check',
+        ipAddress: meta?.ipAddress ?? '0.0.0.0',
+        afterState: { targetOrganizationId: proj.organizationId },
+        severity: 'ALERT',
+      });
+      throw forbidden('FORBIDDEN', 'Cross-tenant access denied.');
+    }
+  }
+
   async listProjectSprints(
     projectId: string,
     actor: AuthRequestContext,
   ): Promise<SprintIterationDTO[]> {
+    await this.assertProjectInActiveOrg(projectId, actor);
+
     const scope = PolicyEvaluator.getEffectiveVisibilityForProject(actor.policy, projectId);
     if (scope === 'NONE') {
       throw forbidden('FORBIDDEN', 'You do not have access to this project.');
@@ -189,6 +268,8 @@ export class SprintsService {
     actor: AuthRequestContext,
     meta: RequestMeta,
   ): Promise<SprintIterationDTO> {
+    await this.assertProjectInActiveOrg(projectId, actor, meta);
+
     if (!PolicyEvaluator.hasPermission(actor.policy, 'sprint.manage', projectId)) {
       throw forbidden('FORBIDDEN', 'Missing permission: sprint.manage');
     }
@@ -213,6 +294,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'SPRINT',
       action: 'SPRINT_CREATED',
       resourceType: 'sprint_iteration',
@@ -245,6 +327,8 @@ export class SprintsService {
       throw notFound('Sprint iteration not found.');
     }
 
+    await this.assertProjectInActiveOrg(existing.projectId, actor, meta);
+
     if (!PolicyEvaluator.hasPermission(actor.policy, 'sprint.manage', existing.projectId)) {
       throw forbidden('FORBIDDEN', 'Missing permission: sprint.manage');
     }
@@ -273,6 +357,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'SPRINT',
       action: 'SPRINT_UPDATED',
       resourceType: 'sprint_iteration',
@@ -299,6 +384,8 @@ export class SprintsService {
       throw notFound('Sprint iteration not found.');
     }
 
+    await this.assertProjectInActiveOrg(existing.projectId, actor, meta);
+
     if (!PolicyEvaluator.hasPermission(actor.policy, 'sprint.manage', existing.projectId)) {
       throw forbidden('FORBIDDEN', 'Missing permission: sprint.manage');
     }
@@ -317,6 +404,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'SPRINT',
       action: 'SPRINT_DELETED',
       resourceType: 'sprint_iteration',
@@ -348,6 +436,8 @@ export class SprintsService {
     if (!sprint) {
       throw notFound('Sprint iteration not found.');
     }
+
+    await this.assertProjectInActiveOrg(sprint.projectId, actor);
 
     const scope = PolicyEvaluator.getEffectiveVisibilityForProject(actor.policy, sprint.projectId);
     if (scope === 'NONE') {
@@ -518,6 +608,8 @@ export class SprintsService {
       throw notFound('Sprint iteration not found.');
     }
 
+    await this.assertProjectInActiveOrg(sprint.projectId, actor, meta);
+
     const canManageTeam = PolicyEvaluator.hasPermission(
       actor.policy,
       'capacity.manage_team',
@@ -590,6 +682,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'SPRINT',
       action: 'CAPACITY_UPDATED',
       resourceType: 'team_capacity',
@@ -616,6 +709,8 @@ export class SprintsService {
       throw notFound('Sprint iteration not found.');
     }
 
+    await this.assertProjectInActiveOrg(sprint.projectId, actor, meta);
+
     if (!PolicyEvaluator.hasPermission(actor.policy, 'capacity.manage_team', sprint.projectId)) {
       throw forbidden('FORBIDDEN', 'Missing permission: capacity.manage_team');
     }
@@ -635,6 +730,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'SPRINT',
       action: 'TEAM_DAY_OFF_ADDED',
       resourceType: 'sprint_iteration',
@@ -664,6 +760,8 @@ export class SprintsService {
     if (!target) {
       throw notFound('Target sprint not found.');
     }
+
+    await this.assertProjectInActiveOrg(target.projectId, actor, meta);
 
     if (!PolicyEvaluator.hasPermission(actor.policy, 'capacity.manage_team', target.projectId)) {
       throw forbidden('FORBIDDEN', 'Missing permission: capacity.manage_team');
@@ -728,6 +826,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'SPRINT',
       action: 'CAPACITY_COPIED',
       resourceType: 'sprint_iteration',
@@ -757,6 +856,8 @@ export class SprintsService {
     if (!story) {
       throw notFound('Work item not found.');
     }
+
+    await this.assertProjectInActiveOrg(story.projectId, actor, meta);
 
     if (!PolicyEvaluator.hasPermission(actor.policy, 'sprint.manage', story.projectId)) {
       throw forbidden('FORBIDDEN', 'Missing permission: sprint.manage');
@@ -820,6 +921,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'SPRINT',
       action: 'STORY_ATOMIC_SPRINT_MOVED',
       resourceType: 'work_item',
@@ -861,9 +963,12 @@ export class SprintsService {
       throw notFound('Work item not found.');
     }
 
+    await this.assertProjectInActiveOrg(existing.projectId, actor, meta);
+
     if (!PolicyEvaluator.hasPermission(actor.policy, 'work_item.reassign', existing.projectId)) {
       await this.auditService.record({
         actorId: actor.userId,
+        organizationId: actor.activeOrganizationId,
         eventCategory: 'SECURITY',
         action: 'WORK_ITEM_REASSIGN_DENIED',
         resourceType: 'work_item',
@@ -901,6 +1006,7 @@ export class SprintsService {
 
     await this.auditService.record({
       actorId: actor.userId,
+      organizationId: actor.activeOrganizationId,
       eventCategory: 'WORK_ITEM',
       action: 'WORK_ITEM_REASSIGNED',
       resourceType: 'work_item',
@@ -933,6 +1039,7 @@ export class SprintsService {
       .innerJoin(projects, eq(workItems.projectId, projects.id))
       .where(
         and(
+          eq(projects.organizationId, actor.activeOrganizationId),
           eq(workItems.assigneeId, actor.userId),
           isNull(workItems.deletedAt),
           isNull(projects.deletedAt),
@@ -983,12 +1090,19 @@ export class SprintsService {
       days?: number | undefined;
     } = {},
   ): Promise<OverlapTimelineResult> {
-    if (targetUserId !== actor.userId && !actor.policy.isGlobalAdmin) {
-      // Viewer must share at least one project with targetUserId where viewer can manage capacity/view team
+    if (targetUserId !== actor.userId && !actor.policy.isGlobalAdmin && !actor.policy.isOrgAdmin) {
+      // Viewer must share at least one project within the active organization with targetUserId
       const targetMemberships = await this.db
         .select({ projectId: projectMembers.projectId })
         .from(projectMembers)
-        .where(eq(projectMembers.userId, targetUserId));
+        .innerJoin(projects, eq(projectMembers.projectId, projects.id))
+        .where(
+          and(
+            eq(projectMembers.userId, targetUserId),
+            eq(projects.organizationId, actor.activeOrganizationId),
+            isNull(projects.deletedAt),
+          ),
+        );
 
       const hasSharedAuthority = targetMemberships.some(
         (m) =>
@@ -1037,6 +1151,7 @@ export class SprintsService {
       .leftJoin(sprintIterations, eq(workItems.iterationId, sprintIterations.id))
       .where(
         and(
+          eq(projects.organizationId, viewer.activeOrganizationId),
           eq(workItems.assigneeId, targetUserId),
           isNull(workItems.deletedAt),
           isNull(projects.deletedAt),
@@ -1110,6 +1225,8 @@ export class SprintsService {
     burndown: BurndownPointDTO[];
     velocity: VelocityBarDTO[];
   }> {
+    await this.assertProjectInActiveOrg(projectId, actor);
+
     const scope = PolicyEvaluator.getEffectiveVisibilityForProject(actor.policy, projectId);
     if (scope === 'NONE') {
       throw forbidden('FORBIDDEN', 'You do not have access to this project.');
@@ -1220,7 +1337,7 @@ export class SprintsService {
     const allProjects = await this.db
       .select()
       .from(projects)
-      .where(isNull(projects.deletedAt))
+      .where(and(eq(projects.organizationId, actor.activeOrganizationId), isNull(projects.deletedAt)))
       .orderBy(asc(projects.name));
 
     const accessibleProjects = allProjects.filter(
@@ -1297,5 +1414,218 @@ export class SprintsService {
           progressPercent,
         };
       });
+  }
+
+  /**
+   * PM / Lead Team Workload Radar — aggregates cross-project overload & overlap timelines
+   * for all members within the PM's authorized projects, ranked automatically by priority risk
+   * (Overloaded -> Multi-Project Overlap / High Load -> Healthy), with privacy-preserving masking.
+   */
+  async getTeamWorkloadRadar(
+    actor: AuthRequestContext,
+    options: {
+      startDate?: string | undefined;
+      endDate?: string | undefined;
+      days?: number | undefined;
+      projectId?: string | undefined;
+    } = {},
+  ): Promise<TeamWorkloadRadarResponse> {
+    const allProjects = await this.db
+      .select({
+        id: projects.id,
+        projectKey: projects.projectKey,
+        name: projects.name,
+      })
+      .from(projects)
+      .where(and(eq(projects.organizationId, actor.activeOrganizationId), isNull(projects.deletedAt)))
+      .orderBy(asc(projects.name));
+
+    const hasGlobalTeamAccess =
+      actor.policy.isGlobalAdmin ||
+      actor.policy.isOrgAdmin ||
+      actor.policy.globalVisibilityScope === 'ALL_TEAMS';
+
+    const authorizedProjects = allProjects.filter(
+      (p) =>
+        hasGlobalTeamAccess ||
+        PolicyEvaluator.hasPermission(actor.policy, 'capacity.manage_team', p.id) ||
+        PolicyEvaluator.hasPermission(actor.policy, 'analytics.view_team', p.id),
+    );
+
+    if (authorizedProjects.length === 0 && !hasGlobalTeamAccess) {
+      throw forbidden(
+        'FORBIDDEN',
+        'You do not have permission to view team workload radar.',
+      );
+    }
+
+    const authorizedProjectIds = new Set(authorizedProjects.map((p) => p.id));
+    if (options.projectId && !authorizedProjectIds.has(options.projectId)) {
+      throw forbidden(
+        'FORBIDDEN',
+        'You do not have permission to view team workload for this project.',
+      );
+    }
+
+    const scopedProjectIds = options.projectId
+      ? [options.projectId]
+      : authorizedProjects.map((p) => p.id);
+
+    const projectById = new Map(allProjects.map((p) => [p.id, p]));
+
+    const memberIds = new Set<string>();
+    if (scopedProjectIds.length > 0) {
+      const pmRows = await this.db
+        .select({ userId: projectMembers.userId })
+        .from(projectMembers)
+        .where(inArray(projectMembers.projectId, scopedProjectIds));
+      for (const r of pmRows) {
+        memberIds.add(r.userId);
+      }
+    }
+
+    if (hasGlobalTeamAccess && !options.projectId) {
+      const assignedUsers = await this.db
+        .select({ assigneeId: workItems.assigneeId })
+        .from(workItems)
+        .innerJoin(projects, eq(workItems.projectId, projects.id))
+        .where(
+          and(
+            eq(projects.organizationId, actor.activeOrganizationId),
+            isNull(projects.deletedAt),
+            isNull(workItems.deletedAt),
+            ne(workItems.state, 'CLOSED'),
+          ),
+        );
+      for (const row of assignedUsers) {
+        if (row.assigneeId) memberIds.add(row.assigneeId);
+      }
+    }
+
+    const today = toIsoDate(new Date());
+    const rangeDays = options.days ?? 14;
+    const startDate = options.startDate ?? today;
+    const endDate = options.endDate ?? addUtcDays(startDate, Math.max(1, rangeDays) - 1);
+
+    const memberUsers =
+      memberIds.size > 0
+        ? await this.db
+            .select({
+              id: users.id,
+              displayName: users.displayName,
+              email: users.email,
+              defaultDailyHours: users.defaultDailyHours,
+            })
+            .from(users)
+            .where(and(inArray(users.id, Array.from(memberIds)), eq(users.isActive, true)))
+            .orderBy(asc(users.displayName))
+        : [];
+
+    const rawEntries: TeamMemberWorkloadDTO[] = [];
+
+    for (const member of memberUsers) {
+      const timeline = await this.computeOverlapForUser(member.id, actor, startDate, endDate);
+
+      let peakDayHours = 0;
+      let peakDayDate: string | null = null;
+      let peakUtilizationPercent = 0;
+      let totalAllocatedInRange = 0;
+      let totalCapacityInRange = 0;
+      const projectLoadMap = new Map<string, TeamMemberProjectLoadDTO>();
+
+      for (const day of timeline.days) {
+        totalAllocatedInRange += day.totalAllocatedHours;
+        totalCapacityInRange += day.personalCapacityHours;
+
+        if (day.totalAllocatedHours > peakDayHours) {
+          peakDayHours = day.totalAllocatedHours;
+          peakDayDate = day.date;
+        }
+
+        const dayUtil =
+          day.personalCapacityHours > 0
+            ? Math.round((day.totalAllocatedHours / day.personalCapacityHours) * 10000) / 100
+            : day.totalAllocatedHours > 0
+              ? 999
+              : 0;
+        if (dayUtil > peakUtilizationPercent) {
+          peakUtilizationPercent = dayUtil;
+        }
+
+        for (const alloc of day.allocations) {
+          const isRestricted = alloc.projectId === EXTERNAL_MASKED_PROJECT_ID;
+          const projMeta = projectById.get(alloc.projectId);
+          const existing = projectLoadMap.get(alloc.projectId) ?? {
+            projectId: alloc.projectId,
+            projectKey: isRestricted ? 'EXT' : (projMeta?.projectKey ?? 'PRJ'),
+            projectName: isRestricted
+              ? alloc.projectName
+              : (projMeta?.name ?? alloc.projectName),
+            isRestricted,
+            allocatedHoursInRange: 0,
+          };
+          existing.allocatedHoursInRange =
+            Math.round((existing.allocatedHoursInRange + alloc.allocatedHours) * 100) / 100;
+          projectLoadMap.set(alloc.projectId, existing);
+        }
+      }
+
+      const avgUtilizationPercent =
+        totalCapacityInRange > 0
+          ? Math.round((totalAllocatedInRange / totalCapacityInRange) * 10000) / 100
+          : totalAllocatedInRange > 0
+            ? 999
+            : 0;
+
+      const projectsInvolved = Array.from(projectLoadMap.values()).sort(
+        (a, b) => b.allocatedHoursInRange - a.allocatedHoursInRange,
+      );
+
+      const { riskLevel, alertReasons } = classifyMemberWorkloadRisk({
+        overloadedDaysCount: timeline.overloadedDaysCount,
+        multiProjectOverlapDaysCount: timeline.multiProjectOverlapDaysCount,
+        peakUtilizationPercent,
+        avgUtilizationPercent,
+        hasRestrictedExternalWork: projectsInvolved.some((p) => p.isRestricted),
+      });
+
+      rawEntries.push({
+        userId: member.id,
+        displayName: member.displayName,
+        email: member.email,
+        defaultDailyHours: Number(member.defaultDailyHours),
+        riskLevel,
+        alertReasons,
+        totalRemainingHours: timeline.totalRemainingHours,
+        overloadedDaysCount: timeline.overloadedDaysCount,
+        multiProjectOverlapDaysCount: timeline.multiProjectOverlapDaysCount,
+        peakDayHours: Math.round(peakDayHours * 100) / 100,
+        peakDayDate,
+        peakUtilizationPercent: Math.round(peakUtilizationPercent),
+        avgUtilizationPercent: Math.round(avgUtilizationPercent),
+        projects: projectsInvolved,
+        timeline,
+      });
+    }
+
+    const sortedMembers = sortTeamWorkloadByPriority(rawEntries);
+
+    const summary = {
+      totalMembers: sortedMembers.length,
+      criticalCount: sortedMembers.filter((m) => m.riskLevel === 'CRITICAL').length,
+      warningCount: sortedMembers.filter((m) => m.riskLevel === 'WARNING').length,
+      healthyCount: sortedMembers.filter((m) => m.riskLevel === 'HEALTHY').length,
+      totalTeamRemainingHours:
+        Math.round(sortedMembers.reduce((sum, m) => sum + m.totalRemainingHours, 0) * 100) / 100,
+    };
+
+    return {
+      rangeStartDate: startDate,
+      rangeEndDate: endDate,
+      days: rangeDays,
+      accessibleProjects: authorizedProjects,
+      summary,
+      members: sortedMembers,
+    };
   }
 }

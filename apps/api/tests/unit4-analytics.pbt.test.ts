@@ -4,7 +4,9 @@ import { describe, it } from 'vitest';
 import {
   EXTERNAL_MASKED_PROJECT_ID,
   buildBurndownSeries,
+  classifyMemberWorkloadRisk,
   maskUnauthorizedOverlapTasks,
+  sortTeamWorkloadByPriority,
 } from '../src/modules/sprints-capacity/analytics-rules.js';
 
 function getPbtParams(): fc.Parameters<unknown> {
@@ -161,6 +163,49 @@ describe('Unit 4 Privacy Overlap Masking & Burndown Trendline (Property-Based Te
             if (i > 0 && val > series[i - 1]!.idealRemaining) return false;
           }
 
+          return true;
+        },
+      ),
+      getPbtParams(),
+    );
+  });
+
+  it('PROP-PM-RADAR-01: sortTeamWorkloadByPriority ALWAYS ranks CRITICAL before WARNING before HEALTHY without losing entries', () => {
+    const riskRank = { CRITICAL: 0, WARNING: 1, HEALTHY: 2 } as const;
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            displayName: fc.string({ minLength: 1, maxLength: 16 }),
+            overloadedDaysCount: fc.integer({ min: 0, max: 14 }),
+            multiProjectOverlapDaysCount: fc.integer({ min: 0, max: 14 }),
+            peakUtilizationPercent: fc.integer({ min: 0, max: 250 }),
+            avgUtilizationPercent: fc.integer({ min: 0, max: 200 }),
+            totalRemainingHours: fc.integer({ min: 0, max: 200 }),
+            hasRestrictedExternalWork: fc.boolean(),
+          }),
+          { minLength: 0, maxLength: 20 },
+        ),
+        (items) => {
+          const classified = items.map((m) => ({
+            ...m,
+            riskLevel: classifyMemberWorkloadRisk(m).riskLevel,
+          }));
+          const sorted = sortTeamWorkloadByPriority(classified);
+          if (sorted.length !== classified.length) return false;
+
+          for (let i = 1; i < sorted.length; i++) {
+            const prev = sorted[i - 1]!;
+            const curr = sorted[i]!;
+            if (riskRank[prev.riskLevel] > riskRank[curr.riskLevel]) return false;
+            if (
+              prev.riskLevel === 'CRITICAL' &&
+              curr.riskLevel === 'CRITICAL' &&
+              prev.overloadedDaysCount < curr.overloadedDaysCount
+            ) {
+              return false;
+            }
+          }
           return true;
         },
       ),

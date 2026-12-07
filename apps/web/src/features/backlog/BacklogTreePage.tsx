@@ -174,11 +174,14 @@ export function BacklogTreePage() {
       setItems((prev) => [...prev, res.item]);
       setInlineTaskTitle('');
       setInlineTaskEst('4');
-      toast.success('แตก Task ย่อยเรียบร้อยแล้ว', res.item.title);
+      toast.success(
+        isTh ? 'แตก Task ย่อยเรียบร้อยแล้ว' : 'Child task created',
+        res.item.title,
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to split task.';
       setError(msg);
-      toast.error('แตก Task ไม่สำเร็จ', msg);
+      toast.error(isTh ? 'แตก Task ไม่สำเร็จ' : 'Failed to split task', msg);
     }
   }
 
@@ -209,11 +212,14 @@ export function BacklogTreePage() {
       setItems((prev) => [...prev, res.item]);
       setShowCreate(false);
       setTitle('');
-      toast.success('สร้างงานใน Backlog เรียบร้อยแล้ว', `[${res.item.type}] ${res.item.title}`);
+      toast.success(
+        isTh ? 'สร้างงานใน Backlog เรียบร้อยแล้ว' : 'Work item created',
+        `[${res.item.type}] ${res.item.title}`,
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to create work item.';
       setError(msg);
-      toast.error('สร้างงานไม่สำเร็จ', msg);
+      toast.error(isTh ? 'สร้างงานไม่สำเร็จ' : 'Failed to create work item', msg);
     }
   }
 
@@ -309,7 +315,11 @@ export function BacklogTreePage() {
             <input
               value={inlineTaskTitle}
               onChange={(e) => setInlineTaskTitle(e.target.value)}
-              placeholder="+ พิมพ์ชื่อ Task ย่อยใต้ Story นี้เพื่อประเมินเวลาทันที..."
+              placeholder={
+                isTh
+                  ? '+ พิมพ์ชื่อ Task ย่อยใต้ Story นี้เพื่อประเมินเวลาทันที...'
+                  : '+ Enter child Task title under this Story...'
+              }
               required
               autoFocus
               className="min-w-[240px] flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs focus:border-cerulean-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:focus:border-cerulean-400"
@@ -323,19 +333,19 @@ export function BacklogTreePage() {
                 onChange={(e) => setInlineTaskEst(e.target.value)}
                 className="w-16 rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-right font-mono text-xs dark:border-zinc-700 dark:bg-zinc-950"
               />
-              <span className="text-[11px] text-zinc-500">ชม.</span>
+              <span className="text-[11px] text-zinc-500">{isTh ? 'ชม.' : 'h'}</span>
               <button
                 type="submit"
                 className="rounded-lg bg-cerulean-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-cerulean-700 dark:bg-cerulean-600 dark:hover:bg-cerulean-500"
               >
-                เพิ่ม
+                {isTh ? 'เพิ่ม' : 'Add'}
               </button>
               <button
                 type="button"
                 onClick={() => setInlineSplitStoryId(null)}
-                className="rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 hover:text-zinc-800"
+                className="rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
               >
-                ปิด
+                {isTh ? 'ปิด' : 'Close'}
               </button>
             </div>
           </form>
@@ -367,8 +377,12 @@ export function BacklogTreePage() {
             onChange={(e) => setSprintFilter(e.target.value)}
             className="h-9 max-w-[240px] rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-medium text-zinc-700 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
           >
-            <option value="ALL">ทุก Sprint & Backlog</option>
-            <option value="BACKLOG">เฉพาะ Backlog (ยังไม่ลง Sprint)</option>
+            <option value="ALL">
+              {isTh ? 'ทุก Sprint & Backlog' : 'All Sprints & Backlog'}
+            </option>
+            <option value="BACKLOG">
+              {isTh ? 'เฉพาะ Backlog (ยังไม่ลง Sprint)' : 'Backlog Only (Unassigned)'}
+            </option>
             {sprints.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.status})
@@ -463,7 +477,9 @@ export function BacklogTreePage() {
               {t('backlog.empty')}
             </div>
             <p className="text-xs text-zinc-400">
-              กดปุ่ม &quot;+ {t('backlog.createItem')}&quot; เพื่อสร้าง Epic, Feature หรือ Story แรกของคุณ
+              {isTh
+                ? `กดปุ่ม "+ ${t('backlog.createItem')}" เพื่อสร้าง Epic, Feature หรือ Story แรกของคุณ`
+                : `Click "+ ${t('backlog.createItem')}" to create your first Epic, Feature, or Story.`}
             </p>
           </div>
         ) : (
@@ -531,8 +547,16 @@ export function BacklogTreePage() {
                     onChange={(e) => setBugLevel(e.target.value as 'TASK_LEVEL' | 'STORY_LEVEL')}
                     className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
                   >
-                    <option value="TASK_LEVEL">TASK_LEVEL (ชั่วโมง / การ์ดบอร์ด)</option>
-                    <option value="STORY_LEVEL">STORY_LEVEL (Story Points / แตก Task)</option>
+                    <option value="TASK_LEVEL">
+                      {isTh
+                        ? 'TASK_LEVEL (ชั่วโมง / การ์ดบอร์ด)'
+                        : 'TASK_LEVEL (Hours / Board Card)'}
+                    </option>
+                    <option value="STORY_LEVEL">
+                      {isTh
+                        ? 'STORY_LEVEL (Story Points / แตก Task)'
+                        : 'STORY_LEVEL (Story Points / Split Tasks)'}
+                    </option>
                   </select>
                 </div>
               )}
@@ -567,7 +591,9 @@ export function BacklogTreePage() {
             {createType !== 'EPIC' && (
               <div>
                 <label className="mb-1 block text-xs font-semibold">
-                  Parent {createType === 'TASK' ? '(บังคับ — Must-Link)' : '(ไม่บังคับ)'}
+                  {isTh
+                    ? `Parent ${createType === 'TASK' ? '(บังคับ — Must-Link)' : '(ไม่บังคับ)'}`
+                    : `Parent ${createType === 'TASK' ? '(Required — Must-Link)' : '(Optional)'}`}
                 </label>
                 <select
                   value={parentId}
@@ -602,14 +628,16 @@ export function BacklogTreePage() {
             {(createType === 'STORY' || createType === 'TASK' || createType === 'BUG') && (
               <div>
                 <label className="mb-1 block text-xs font-semibold">
-                  Sprint ของโปรเจกต์นี้ (ไม่บังคับ)
+                  {isTh ? 'Sprint ของโปรเจกต์นี้ (ไม่บังคับ)' : 'Project Sprint (Optional)'}
                 </label>
                 <select
                   value={createIterationId}
                   onChange={(e) => setCreateIterationId(e.target.value)}
                   className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
                 >
-                  <option value="">— Backlog (ยังไม่กำหนด Sprint) —</option>
+                  <option value="">
+                    {isTh ? '— Backlog (ยังไม่กำหนด Sprint) —' : '— Backlog (No Sprint) —'}
+                  </option>
                   {sprints.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} ({s.status})

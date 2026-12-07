@@ -42,3 +42,16 @@ docker build -f apps/web/Dockerfile -t boardsync-web:0.4.0 .
 - **`pnpm: command not found`**: ใช้ `corepack pnpm ...` แทนการเรียก `pnpm` โดยตรง หรือรัน `corepack enable`
 - **`argon2` native binding error**: ตรวจสอบว่า `pnpm-workspace.yaml` มี `onlyBuiltDependencies: [argon2, esbuild]` แล้วรัน `corepack pnpm rebuild argon2`
 - **`TS2307` หา `@boardsync/shared` ไม่เจอ**: รัน `corepack pnpm --filter @boardsync/shared build` ก่อนรัน Typecheck/Test
+
+
+---
+
+## v2.0 Multi-Tenant Platform & Google OAuth Addendum (Units 5 & 6)
+- **Migrations**: `0002_multitenant_organizations.sql` และ `0003_google_oauth_identities.sql` จะถูกคัดลอกเข้าสู่ `apps/api/dist/db/migrations` อัตโนมัติเมื่อ build Docker image
+- **คำสั่งรัน Migration บน Docker**:
+  ```bash
+  docker compose build api web worker
+  docker compose run --rm api node apps/api/dist/db/migrate.js
+  docker compose up -d api worker web
+  ```
+- **Optional Google OAuth**: ตั้งค่า `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI`, และ `APP_PUBLIC_BASE_URL` ใน `.env` ตามคู่มือ `docs/GOOGLE_OAUTH_SETUP.md` (หากเว้นว่างไว้ ระบบจะซ่อนปุ่ม Google Login โดยอัตโนมัติ)
