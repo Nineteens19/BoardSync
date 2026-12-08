@@ -230,7 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between px-4 pt-4 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
-              src="/boardsync-logo.png"
+              src={`${import.meta.env.BASE_URL}boardsync-logo.png`}
               alt="BoardSync"
               className="h-8 w-8 rounded-xl shadow-xs ring-1 ring-zinc-900/10 dark:ring-white/10"
             />

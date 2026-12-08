@@ -282,7 +282,7 @@ export function SecuritySettingsPage() {
           <div>
             <a
               data-testid="security-google-link-btn"
-              href="/api/v1/auth/google/start?mode=link"
+              href={`${import.meta.env.BASE_URL}api/v1/auth/google/start?mode=link`}
               className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 shadow-2xs transition hover:border-cerulean-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-cerulean-500/40 dark:hover:bg-zinc-800"
             >
               <Link2 className="h-3.5 w-3.5 text-cerulean-600 dark:text-cerulean-400" />

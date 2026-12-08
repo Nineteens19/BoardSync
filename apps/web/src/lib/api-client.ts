@@ -12,13 +12,21 @@ export class ApiError extends Error {
   }
 }
 
+export const APP_BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
+export function withBase(path: string): string {
+  if (!APP_BASE || !path.startsWith('/')) return path;
+  if (path === APP_BASE || path.startsWith(`${APP_BASE}/`)) return path;
+  return `${APP_BASE}${path}`;
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(withBase(path), {
     ...init,
     headers,
     credentials: 'include',

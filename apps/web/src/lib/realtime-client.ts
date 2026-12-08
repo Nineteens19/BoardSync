@@ -81,7 +81,8 @@ export class RealtimeSyncClient {
 
   private buildWsUrl(): string {
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    return `${proto}//${window.location.host}/ws/v1/boards/${encodeURIComponent(this.projectId)}`;
+    const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+    return `${proto}//${window.location.host}${base}/ws/v1/boards/${encodeURIComponent(this.projectId)}`;
   }
 
   private connect(): void {

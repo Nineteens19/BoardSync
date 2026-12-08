@@ -86,7 +86,7 @@ export function MfaChallengePage() {
 
         <div className="relative z-10 flex items-center gap-3 px-10 pt-10">
           <img
-            src="/boardsync-logo.png"
+            src={`${import.meta.env.BASE_URL}boardsync-logo.png`}
             alt="BoardSync Logo"
             className="h-10 w-10 rounded-xl shadow-lg ring-1 ring-white/20"
           />

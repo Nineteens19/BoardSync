@@ -19,6 +19,7 @@ import { ProjectMembersInvitePage } from './features/projects/ProjectMembersInvi
 import { ProjectsListPage } from './features/projects/ProjectsListPage.js';
 import { SecuritySettingsPage } from './features/settings/SecuritySettingsPage.js';
 import { SprintCapacityPage } from './features/sprint-capacity/SprintCapacityPage.js';
+import { APP_BASE } from './lib/api-client.js';
 import { useAuthStore } from './stores/auth.store.js';
 import { useThemeStore } from './stores/theme.store.js';
 
@@ -46,7 +47,7 @@ export function App() {
   }, [applyTheme, fetchMe]);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={APP_BASE || '/'}>
       <ToastViewport />
       <Routes>
         <Route path="/login" element={<LoginPage />} />

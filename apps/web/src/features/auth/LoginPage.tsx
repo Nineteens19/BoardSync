@@ -175,7 +175,7 @@ export function LoginPage() {
         <BlurFade delay={40} className="relative z-10 flex items-center justify-between px-10 pt-10">
           <div className="flex items-center gap-3">
             <img
-              src="/boardsync-logo.png"
+              src={`${import.meta.env.BASE_URL}boardsync-logo.png`}
               alt="BoardSync Logo"
               className="h-10 w-10 rounded-xl shadow-lg ring-1 ring-white/20"
             />
@@ -316,7 +316,7 @@ export function LoginPage() {
         <div className="relative z-10 flex items-center justify-between lg:justify-end">
           <div className="flex items-center gap-2.5 lg:hidden">
             <img
-              src="/boardsync-logo.png"
+              src={`${import.meta.env.BASE_URL}boardsync-logo.png`}
               alt="BoardSync Logo"
               className="h-9 w-9 rounded-xl shadow-xs"
             />
@@ -477,7 +477,7 @@ export function LoginPage() {
 
                 <a
                   data-testid="login-google-button"
-                  href="/api/v1/auth/google/start?mode=login"
+                  href={`${import.meta.env.BASE_URL}api/v1/auth/google/start?mode=login`}
                   className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
                 >
                   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">

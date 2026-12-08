@@ -18,6 +18,29 @@
 		format json
 	}
 
+	# Primary subpath mount: /boardsync/*
+	handle_path /boardsync* {
+		@sub_api path /api/* /ws/* /healthz /readyz
+		handle @sub_api {
+			reverse_proxy api:3000 {
+				header_up X-Forwarded-Proto {scheme}
+				header_up X-Real-IP {remote_host}
+			}
+		}
+
+		@sub_metrics path /metrics
+		handle @sub_metrics {
+			respond 403
+		}
+
+		handle {
+			root * /srv
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
+	# Root health/API passthrough (keeps internal checks working)
 	@api path /api/* /ws/* /healthz /readyz
 	handle @api {
 		reverse_proxy api:3000 {
@@ -32,10 +55,9 @@
 		respond 403
 	}
 
+	# Redirect bare root to /boardsync/
 	handle {
-		root * /srv
-		try_files {path} /index.html
-		file_server
+		redir * /boardsync{uri} 302
 	}
 }
 
