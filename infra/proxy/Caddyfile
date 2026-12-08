@@ -18,8 +18,8 @@
 		format json
 	}
 
-	# Primary subpath mount: /boardsync/*
-	handle_path /boardsync* {
+	# Support requests arriving with /boardsync/ prefix intact (trailing slash prevents matching /boardsync-logo.png!)
+	handle_path /boardsync/* {
 		@sub_api path /api/* /ws/* /healthz /readyz
 		handle @sub_api {
 			reverse_proxy api:3000 {
@@ -40,7 +40,7 @@
 		}
 	}
 
-	# Root health/API passthrough (keeps internal checks working)
+	# Support requests arriving with /boardsync already stripped (e.g. Tailscale Funnel --set-path=/boardsync)
 	@api path /api/* /ws/* /healthz /readyz
 	handle @api {
 		reverse_proxy api:3000 {
@@ -55,9 +55,10 @@
 		respond 403
 	}
 
-	# Redirect bare root to /boardsync/
 	handle {
-		redir * /boardsync{uri} 302
+		root * /srv
+		try_files {path} /index.html
+		file_server
 	}
 }
 
